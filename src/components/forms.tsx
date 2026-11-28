@@ -170,10 +170,19 @@ export function NovaSenhaForm() {
 }
 
 /* ---------- Meus dados ---------- */
-export function PerfilForm({ p, escolas }: { p: { apelido: string; nome: string | null; whatsapp: string | null; escola: string | null }; escolas: string[] }) {
+export function PerfilForm({ p, escolas, alunoId }: { p: { apelido: string; nome: string | null; whatsapp: string | null; escola: string | null }; escolas: string[]; alunoId?: string }) {
   const [state, action] = useActionState(salvarPerfil, undefined);
   return (
     <form action={action} className="flex flex-col gap-4">
+      {alunoId && (
+        <>
+          <input type="hidden" name="aluno_id" value={alunoId} />
+          <label className={label}>
+            Apelido <span className="font-normal text-muted">(aparece no ranking e no fórum)</span>
+            <input name="apelido" maxLength={40} defaultValue={p.apelido} className={input} />
+          </label>
+        </>
+      )}
       <label className={label}>
         Nome completo
         <input name="nome" required maxLength={80} defaultValue={p.nome ?? ""} className={input} />

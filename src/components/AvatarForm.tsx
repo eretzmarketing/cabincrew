@@ -9,7 +9,7 @@ const SAIDA = 512; // tamanho da foto salva
 type Pos = { x: number; y: number };
 
 /** Envio da foto de perfil com recorte quadrado (arrastar + zoom), salva em WebP 512×512. */
-export default function AvatarForm({ atual, iniciais, obrigatoria }: { atual: string | null; iniciais: string; obrigatoria: boolean }) {
+export default function AvatarForm({ atual, iniciais, obrigatoria, alunoId }: { atual: string | null; iniciais: string; obrigatoria: boolean; alunoId?: string }) {
   const [state, action, enviando] = useActionState(enviarAvatar, undefined);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -81,6 +81,7 @@ export default function AvatarForm({ atual, iniciais, obrigatoria }: { atual: st
       if (!b || b.type !== "image/webp") return setErro("Seu navegador não conseguiu preparar a foto. Atualize o navegador e tente de novo.");
       const fd = new FormData();
       fd.append("foto", new File([b], "avatar.webp", { type: "image/webp" }));
+      if (alunoId) fd.append("aluno_id", alunoId);
       startTransition(() => action(fd));
       setImg(null);
       if (input.current) input.current.value = "";

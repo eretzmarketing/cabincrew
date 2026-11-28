@@ -44,6 +44,7 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
 - IA: vídeo (`src/lib/ia-video.ts`) e currículo (`src/lib/ia-curriculo.ts`), limite por compra + liberação na ficha do aluno.
 - Admin: `src/app/admin/*`, menu em `src/components/AdminNav.tsx`. Gestão de alunos em Usuários.
   Toda liberação de acesso do aluno fica em `/admin/usuarios/[id]/acessos` (cursos, Questões Plus, IA, reset de módulos).
+  Editar perfil do aluno (dados, apelido, foto, e-mail de login, link de nova senha): `/admin/usuarios/[id]/editar` (SQL 0081, RPCs `admin_trocar_email`, `admin_confirmar_avatar`).
   Acompanhamento por curso (quem estuda/parou/em risco): `/admin/acompanhamento?curso=…` + RPC `admin_acompanhamento` (SQL 0072);
   `/admin/head-hunter/alunos` redireciona para a aba Head Hunter.
 - Questões que mais erram (SQL 0073): `/admin/questoes/erros` + RPC `admin_questoes_erros` (por bloco, período, alternativa mais marcada).

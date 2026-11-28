@@ -152,15 +152,20 @@ export async function salvarPerfil(_: FormState, form: FormData): Promise<FormSt
   if (nome.length < 2 || nome.length > 80) return { erro: "Informe seu nome." };
   if (!whatsapp) return { erro: "WhatsApp inválido. Confira o país e o número com DDD." };
   if (escola.length < 2) return { erro: "Informe sua escola de aviação." };
-  const { supabase, user } = await getUser();
+  const { supabase, user, profile } = await getUser();
   if (!user) redirect("/entrar?modo=entrar");
-  const { error } = await supabase
-    .from("profiles")
-    .update({ nome, whatsapp, escola: escola.slice(0, 120) })
-    .eq("id", user.id);
+  // admin editando o perfil de um aluno
+  const alunoId = String(form.get("aluno_id") ?? "");
+  const alvo = alunoId && profile?.is_admin && /^[0-9a-f-]{36}$/i.test(alunoId) ? alunoId : user.id;
+  const dados: Record<string, string> = { nome, whatsapp, escola: escola.slice(0, 120) };
+  if (alvo !== user.id) {
+    const apelido = String(form.get("apelido") ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
+    if (apelido.length >= 2) dados.apelido = apelido;
+  }
+  const { error } = await supabase.from("profiles").update(dados).eq("id", alvo);
   if (error) return { erro: "Não foi possível salvar." };
   revalidatePath("/", "layout");
-  return { ok: true, msg: "Dados atualizados." };
+  return { ok: true, msg: alvo !== user.id ? "Dados do aluno atualizados." : "Dados atualizados." };
 }
 
 /* ---------- Relatos ---------- */
@@ -309,8 +314,10 @@ function seguro(caminho: string) {
 
 /* ---------- Foto de perfil (avatar) ---------- */
 export async function enviarAvatar(_: FormState, form: FormData): Promise<FormState> {
-  const { supabase, user } = await getUser();
+  const { supabase, user, profile } = await getUser();
   if (!user) redirect("/entrar?modo=entrar&next=/conta");
+  const alunoId = String(form.get("aluno_id") ?? "");
+  if (alunoId && profile?.is_admin && /^[0-9a-f-]{36}$/i.test(alunoId) && alunoId !== user.id) return enviarAvatarAluno(supabase, alunoId, form);
   const foto = form.get("foto");
   if (!(foto instanceof File) || foto.size === 0) return { erro: "Escolha uma foto." };
   if (foto.type !== "image/webp" || foto.size > 600 * 1024) return { erro: "Não foi possível preparar a foto. Tente outra imagem." };
@@ -329,6 +336,59 @@ export async function enviarAvatar(_: FormState, form: FormData): Promise<FormSt
   }
   revalidatePath("/", "layout");
   return { ok: true, msg: "Foto salva." };
+}
+
+/** Admin: envia ou troca a foto de um aluno. */
+async function enviarAvatarAluno(supabase: Awaited<ReturnType<typeof getUser>>["supabase"], alunoId: string, form: FormData): Promise<FormState> {
+  const foto = form.get("foto");
+  if (!(foto instanceof File) || foto.size === 0) return { erro: "Escolha uma foto." };
+  if (foto.type !== "image/webp" || foto.size > 600 * 1024) return { erro: "Não foi possível preparar a foto. Tente outra imagem." };
+  const { error } = await supabase.storage.from("avatares").upload(`${alunoId}/avatar.webp`, foto, { upsert: true, contentType: "image/webp", cacheControl: "3600" });
+  if (error) return { erro: error.message.toLowerCase().includes("policy") ? "Falta rodar o SQL 0081_admin_editar_perfil.sql no Supabase." : "Não foi possível enviar a foto agora." };
+  const { error: e2 } = await supabase.rpc("admin_confirmar_avatar", { p_user: alunoId, p_tem: true });
+  if (e2) return { erro: "A foto foi enviada, mas não conseguimos salvar no perfil do aluno." };
+  revalidatePath("/", "layout");
+  return { ok: true, msg: "Foto do aluno salva." };
+}
+
+/** Admin: remove a foto de um aluno. */
+export async function removerAvatarAluno(alunoId: string): Promise<FormState> {
+  const { supabase, profile } = await getUser();
+  if (!profile?.is_admin || !/^[0-9a-f-]{36}$/i.test(alunoId)) return { erro: "Acesso negado." };
+  await supabase.storage.from("avatares").remove([`${alunoId}/avatar.webp`]);
+  const { error } = await supabase.rpc("admin_confirmar_avatar", { p_user: alunoId, p_tem: false });
+  if (error) return { erro: "Falta rodar o SQL 0081_admin_editar_perfil.sql no Supabase." };
+  revalidatePath("/", "layout");
+  return { ok: true, msg: "Foto removida." };
+}
+
+/** Admin: troca o e-mail de acesso (login) do aluno. */
+export async function trocarEmailAluno(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase, profile } = await getUser();
+  const alunoId = String(form.get("aluno_id") ?? "");
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (!profile?.is_admin || !/^[0-9a-f-]{36}$/i.test(alunoId)) return { erro: "Acesso negado." };
+  if (!EMAIL_RE.test(email)) return { erro: "Digite um e-mail válido." };
+  const { error } = await supabase.rpc("admin_trocar_email", { p_user: alunoId, p_email: email });
+  if (error) {
+    if (error.message.includes("já é usado")) return { erro: "Esse e-mail já é usado por outra conta." };
+    if (error.message.includes("admin_trocar_email")) return { erro: "Falta rodar o SQL 0081_admin_editar_perfil.sql no Supabase." };
+    return { erro: "Não foi possível trocar o e-mail." };
+  }
+  revalidatePath("/admin/usuarios", "layout");
+  return { ok: true, msg: `E-mail trocado ✓ O aluno agora entra com ${email} (a senha continua a mesma).` };
+}
+
+/** Admin: manda para o aluno o link de criar uma nova senha. */
+export async function enviarLinkSenhaAluno(email: string): Promise<FormState> {
+  const { supabase, profile } = await getUser();
+  if (!profile?.is_admin) return { erro: "Acesso negado." };
+  if (!EMAIL_RE.test(email)) return { erro: "O aluno não tem um e-mail válido." };
+  const h = await headers();
+  const origem = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origem}/auth/callback?next=/conta/nova-senha` });
+  if (error) return { erro: "Não foi possível enviar agora. Tente de novo em alguns minutos." };
+  return { ok: true, msg: `Link enviado para ${email} ✓` };
 }
 
 /* ---------- Excluir a própria conta ---------- */
