@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { INTERVALOS, type PessoaAluno } from "@/lib/campanhas";
+import { INTERVALOS, INTERVALO_SMS, type PessoaAluno } from "@/lib/campanhas";
+import { enviarSMS, numeroSMS, smsConfigurado } from "@/lib/sms";
 import { getUser } from "@/lib/supabase/server";
-import { enviarWhatsapp, preencher, urlPublicaMidia } from "@/lib/whatsapp";
+import { enviarWhatsapp, preencher, urlPublicaMidia, type ResultadoEnvio } from "@/lib/whatsapp";
 
 type Estado = { ok?: boolean; msg?: string; erro?: string };
 
@@ -48,7 +49,9 @@ export async function criarCampanha(_: Estado, form: FormData): Promise<Estado> 
   let ids: string[] = [];
   try { ids = (JSON.parse(String(form.get("ids") ?? "[]")) as string[]).filter((x) => /^[0-9a-f-]{36}$/i.test(x)); } catch { /* vazio */ }
   const templateId = Number(form.get("template_id"));
-  const intervalo = INTERVALOS.find((i) => i.id === String(form.get("intervalo"))) ?? INTERVALOS[1];
+  const canal = String(form.get("canal")) === "sms" ? "sms" : "whatsapp";
+  const intervalo = canal === "sms" ? INTERVALO_SMS : INTERVALOS.find((i) => i.id === String(form.get("intervalo"))) ?? INTERVALOS[1];
+  if (canal === "sms" && !smsConfigurado()) return { erro: "O SMS não está ligado. Configure em WhatsApp e SMS › SMS." };
   if (!ids.length) return { erro: "Selecione pelo menos uma pessoa." };
   if (!Number.isInteger(templateId)) return { erro: "Escolha o modelo da mensagem." };
 
@@ -67,15 +70,16 @@ export async function criarCampanha(_: Estado, form: FormData): Promise<Estado> 
     const { data } = await supabase.from("interessados").select("id, nome, telefone").in("id", ids.slice(0, 20000));
     destinatarios = (data ?? []).map((p) => ({ user_id: null, nome: p.nome as string, telefone: p.telefone as string }));
   }
+  if (canal === "sms") destinatarios = destinatarios.filter((d) => numeroSMS(d.telefone));
   const vistos = new Set<string>();
   destinatarios = destinatarios.filter((d) => { const k = d.telefone.replace(/\D/g, ""); if (vistos.has(k)) return false; vistos.add(k); return true; });
-  if (!destinatarios.length) return { erro: "Nenhuma das pessoas selecionadas tem WhatsApp cadastrado." };
+  if (!destinatarios.length) return { erro: canal === "sms" ? "Nenhuma das pessoas selecionadas tem celular do Brasil cadastrado." : "Nenhuma das pessoas selecionadas tem WhatsApp cadastrado." };
 
   const { data: c, error } = await supabase.from("whatsapp_campanhas").insert({
-    nome: t.nome, texto: t.texto, imagem: t.imagem, fonte, filtros: { selecionados: ids.length },
+    nome: t.nome, texto: t.texto, imagem: canal === "sms" ? null : t.imagem, fonte, ...(canal === "sms" ? { canal } : {}), filtros: { selecionados: ids.length },
     intervalo_min: intervalo.min, intervalo_max: intervalo.max, status: "pausada", total: destinatarios.length, criado_por: user!.id,
   }).select("id").single();
-  if (error || !c) return { erro: "Não foi possível criar a campanha." };
+  if (error || !c) return { erro: canal === "sms" && error?.message.includes("canal") ? "Falta rodar o SQL 0084_campanhas_sms.sql no Supabase." : "Não foi possível criar a campanha." };
   for (let i = 0; i < destinatarios.length; i += 500) {
     const { error: e2 } = await supabase.from("whatsapp_campanha_envios").insert(destinatarios.slice(i, i + 500).map((d) => ({ campanha_id: c.id, ...d })));
     if (e2) return { erro: "Não foi possível montar a lista de envio." };
@@ -110,10 +114,17 @@ export async function enviarProximo(id: number): Promise<{ estado: "enviou" | "a
   if (r.acao === "fim") { revalidatePath("/admin/campanhas"); return { estado: "fim", aguardar: 0, contagem: await contar(supabase, id) }; }
   if (r.acao === "aguardar") return { estado: "aguardar", aguardar: Math.max(1, r.aguardar) };
 
-  const { data: c } = await supabase.from("whatsapp_campanhas").select("texto, imagem, intervalo_min, intervalo_max").eq("id", id).single();
+  const { data: c } = await supabase.from("whatsapp_campanhas").select("*").eq("id", id).single();
   // sem nome (número digitado à mão): "Olá, !" vira "Olá!"
   const texto = preencher(c!.texto, { nome: (r.nome ?? "").split(" ")[0] }).replace(/(Olá|Oi), !/g, "$1!");
-  const res = await enviarWhatsapp(r.telefone!, texto, c!.imagem ? urlPublicaMidia(c!.imagem) : null);
+  let res: ResultadoEnvio;
+  if (c!.canal === "sms") {
+    const s = await enviarSMS(r.telefone!, texto, `campanha-${id}-${r.envio_id}`);
+    await supabase.rpc("sms_registrar", { p_evento: "campanha", p_telefone: r.telefone!, p_texto: texto, p_status: s.ok ? "enviada" : "erro", p_erro: s.ok ? null : s.erro });
+    res = s.ok ? { ok: true } : { ok: false, status: "erro", erro: s.erro };
+  } else {
+    res = await enviarWhatsapp(r.telefone!, texto, c!.imagem ? urlPublicaMidia(c!.imagem) : null);
+  }
   await supabase.from("whatsapp_campanha_envios")
     .update({ status: res.ok ? "enviada" : res.status, erro: res.ok ? null : res.erro, enviado_em: new Date().toISOString() })
     .eq("id", r.envio_id!);

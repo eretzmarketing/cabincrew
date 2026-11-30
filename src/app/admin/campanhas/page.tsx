@@ -8,12 +8,12 @@ import { whatsappConfigurado } from "@/lib/whatsapp";
 export const metadata: Metadata = { title: "Campanhas" };
 export const dynamic = "force-dynamic";
 
-type Camp = { id: number; nome: string; fonte: string; status: string; total: number; created_at: string; intervalo_min: number; intervalo_max: number };
+type Camp = { id: number; nome: string; fonte: string; status: string; total: number; created_at: string; intervalo_min: number; intervalo_max: number; canal?: string };
 
 export default async function CampanhasPage() {
   const { supabase } = await getUser();
   const [{ data, error }, { data: env }] = await Promise.all([
-    supabase.from("whatsapp_campanhas").select("id, nome, fonte, status, total, created_at, intervalo_min, intervalo_max").order("created_at", { ascending: false }).limit(100),
+    supabase.from("whatsapp_campanhas").select("*").order("created_at", { ascending: false }).limit(100),
     supabase.from("whatsapp_campanha_envios").select("campanha_id, status").neq("status", "pendente").limit(100000),
   ]);
   const feitos = new Map<number, number>();
@@ -23,9 +23,10 @@ export default async function CampanhasPage() {
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <Titulo sub="Mensagens de WhatsApp para vários alunos de uma vez (promoções, avisos, lançamentos), com intervalo entre os envios para proteger o seu número.">Campanhas</Titulo>
+        <Titulo sub="Mensagens de WhatsApp ou SMS para vários alunos de uma vez (promoções, avisos, lançamentos). No WhatsApp há intervalo entre os envios para proteger o seu número.">Campanhas</Titulo>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/campanhas/modelos" className={btnSecundario}>Modelos de mensagem</Link>
+          <Link href="/admin/campanhas/nova?canal=sms" className={btnSecundario}>📱 Campanha por SMS</Link>
           <Link href="/admin/campanhas/nova" className={btnPrimario}>+ Nova campanha</Link>
         </div>
       </div>
@@ -42,7 +43,7 @@ export default async function CampanhasPage() {
               {lista.map((c) => (
                 <tr key={c.id} className="border-b border-[#eceef3] last:border-0">
                   <td className="p-3 whitespace-nowrap">{new Date(c.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })}</td>
-                  <td className="p-3"><Link href={`/admin/campanhas/${c.id}`} className="font-semibold text-navy underline-offset-4 hover:underline">{c.nome}</Link></td>
+                  <td className="p-3"><Link href={`/admin/campanhas/${c.id}`} className="font-semibold text-navy underline-offset-4 hover:underline"><span aria-label={c.canal === "sms" ? "SMS" : "WhatsApp"}>{c.canal === "sms" ? "📱" : "💬"}</span> {c.nome}</Link></td>
                   <td className="p-3">{c.fonte === "alunos" ? "Alunos" : c.fonte === "manual" ? "Alunos e números avulsos" : "Lista Em breve"}</td>
                   <td className="p-3">{feitos.get(c.id) ?? 0} de {c.total}</td>
                   <td className="p-3"><span className={`inline-block rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${STATUS_CAMPANHA[c.status]?.cor ?? ""}`}>{STATUS_CAMPANHA[c.status]?.rotulo ?? c.status}</span></td>

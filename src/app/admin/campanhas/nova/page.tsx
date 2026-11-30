@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Titulo } from "@/components/admin-ui";
 import { SelecaoPublico } from "@/components/Campanhas";
-import { CURSOS, SITUACOES_CAMPANHA, type Destinatario, type PessoaAluno, type PessoaLista } from "@/lib/campanhas";
+import { CURSOS, ORIGENS, SITUACOES_CAMPANHA, type Destinatario, type PessoaAluno, type PessoaLista } from "@/lib/campanhas";
 import { COMPANHIAS } from "@/lib/jornada";
 import { diasDesde } from "@/lib/painel-alunos";
 import { getUser } from "@/lib/supabase/server";
@@ -10,7 +10,7 @@ import { getUser } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Nova campanha" };
 export const dynamic = "force-dynamic";
 
-type Busca = { f?: string; q?: string; escola?: string; curso?: string; sit?: string; cia?: string; de?: string; ate?: string };
+type Busca = { f?: string; q?: string; origem?: string; canal?: string; escola?: string; curso?: string; sit?: string; cia?: string; de?: string; ate?: string };
 
 const campo = "min-h-11 rounded-xl border border-[#c9cedb] bg-white px-3 text-[15px]";
 const noDia = (iso: string, de?: string, ate?: string) => {
@@ -37,10 +37,11 @@ export default async function NovaCampanhaPage({ searchParams }: { searchParams:
       .filter((p) => !sp.curso || !CURSOS[sp.curso] || CURSOS[sp.curso].testa(p))
       .filter((p) => !sp.sit || !SITUACOES_CAMPANHA[sp.sit] || SITUACOES_CAMPANHA[sp.sit].testa(diasDesde(p.ultima)))
       .filter((p) => !sp.cia || p.companhia === sp.cia)
+      .filter((p) => !sp.origem || (sp.origem === "cabincrew" ? !p.origem : p.origem === sp.origem))
       .filter((p) => noDia(p.cadastro, sp.de, sp.ate))
       .map((p) => ({
         id: p.id, nome: p.nome ?? "Sem nome", telefone: p.whatsapp, email: p.email, escola: p.escola, cadastro: p.cadastro,
-        detalhe: [p.companhia ? COMPANHIAS.find((c) => c.slug === p.companhia)?.nome : "sem check-in", `${p.aulas} aulas`, p.compras ? `${p.compras} compra(s)` : null].filter(Boolean).join(" · "),
+        detalhe: [p.origem === "papo-de-galley" ? "Papo de Galley" : null, p.companhia ? COMPANHIAS.find((c) => c.slug === p.companhia)?.nome : "sem check-in", `${p.aulas} aulas`, p.compras ? `${p.compras} compra(s)` : null].filter(Boolean).join(" · "),
       }));
   } else {
     const { data } = await supabase.from("interessados").select("id, nome, telefone, pais, created_at").order("created_at", { ascending: false }).limit(20000);
@@ -65,6 +66,7 @@ export default async function NovaCampanhaPage({ searchParams }: { searchParams:
 
       <form className="grid gap-3 rounded-2xl border border-line bg-white p-4 md:grid-cols-3 lg:grid-cols-4">
         <input type="hidden" name="f" value={fonte} />
+        {sp.canal === "sms" && <input type="hidden" name="canal" value="sms" />}
         <label className="flex flex-col gap-1 text-[13px] font-semibold md:col-span-2">Buscar<input name="q" defaultValue={sp.q} placeholder="Nome, e-mail ou WhatsApp" className={campo} /></label>
         {fonte === "alunos" && (
           <>
@@ -76,6 +78,9 @@ export default async function NovaCampanhaPage({ searchParams }: { searchParams:
             </label>
             <label className="flex flex-col gap-1 text-[13px] font-semibold">Situação
               <select name="sit" defaultValue={sp.sit ?? ""} className={campo}><option value="">Todas</option>{Object.entries(SITUACOES_CAMPANHA).map(([k, v]) => <option key={k} value={k}>{v.rotulo}</option>)}</select>
+            </label>
+            <label className="flex flex-col gap-1 text-[13px] font-semibold">Origem da conta
+              <select name="origem" defaultValue={sp.origem ?? ""} className={campo}><option value="">Todas</option>{Object.entries(ORIGENS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
             </label>
             <label className="flex flex-col gap-1 text-[13px] font-semibold">Companhia-alvo
               <select name="cia" defaultValue={sp.cia ?? ""} className={campo}><option value="">Todas</option>{COMPANHIAS.map((c) => <option key={c.slug} value={c.slug}>{c.nome}</option>)}</select>
@@ -90,7 +95,7 @@ export default async function NovaCampanhaPage({ searchParams }: { searchParams:
         </div>
       </form>
 
-      <SelecaoPublico key={JSON.stringify(sp)} fonte={fonte} pessoas={pessoas} templates={templates} />
+      <SelecaoPublico key={JSON.stringify(sp)} fonte={fonte} pessoas={pessoas} templates={templates} canalInicial={sp.canal === "sms" ? "sms" : "whatsapp"} />
     </>
   );
 }

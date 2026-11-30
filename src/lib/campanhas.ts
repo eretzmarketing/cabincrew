@@ -1,7 +1,7 @@
 /** Campanhas de WhatsApp: público, filtros e rótulos. */
 export type PessoaAluno = {
   id: string; nome: string | null; email: string | null; whatsapp: string | null; escola: string | null; cadastro: string;
-  bloqueado: boolean; companhia: string | null; ultima: string | null; aulas: number; ingles: number; compras: number; produtos: string[];
+  bloqueado: boolean; companhia: string | null; ultima: string | null; aulas: number; ingles: number; compras: number; produtos: string[]; origem?: string | null;
 };
 export type PessoaLista = { id: string; nome: string; telefone: string; pais: string; created_at: string };
 
@@ -23,6 +23,21 @@ export const SITUACOES_CAMPANHA: Record<string, { rotulo: string; testa: (dias: 
   esfriando: { rotulo: "Esfriando (3 a 6 dias)", testa: (d) => d !== null && d >= 3 && d <= 6 },
   parado: { rotulo: "Parado (7 dias ou mais)", testa: (d) => d !== null && d >= 7 },
 };
+
+/** De onde veio a conta (marca gravada na importação). */
+export const ORIGENS: Record<string, string> = { "papo-de-galley": "Veio do Papo de Galley (site antigo)", cabincrew: "Cadastro no Cabin Crew" };
+
+/** SMS: não há risco de bloqueio como no WhatsApp, então o intervalo é curto. */
+export const INTERVALO_SMS = { id: "sms", min: 5, max: 8 };
+
+/** Tamanho do SMS: 160 caracteres por parte (70 se tiver emoji ou caractere especial, que viram UCS-2). */
+export function infoSMS(texto: string) {
+  const especial = /[^\x00-\x7F\u00A0-\u00FF]/.test(texto);
+  const limite = especial ? 70 : 160;
+  const multi = especial ? 67 : 153;
+  const n = [...texto].length;
+  return { n, especial, partes: n <= limite ? 1 : Math.ceil(n / multi) };
+}
 
 export const INTERVALOS = [
   { id: "15-30", min: 15, max: 30, rotulo: "15 a 30 segundos (rápido, mais risco)" },

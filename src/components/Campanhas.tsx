@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { criarCampanha, enviarProximo, mudarStatusCampanha, salvarTemplate, type Contagem } from "@/app/campanhas-actions";
-import { INTERVALOS, duracaoEstimada, type Destinatario } from "@/lib/campanhas";
+import { INTERVALOS, INTERVALO_SMS, duracaoEstimada, infoSMS, type Destinatario } from "@/lib/campanhas";
 
 const campo = "w-full rounded-xl border border-[#c9cedb] bg-white px-4 text-[15px] outline-none focus:border-navy";
 const btnNavy = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-navy px-5 font-semibold text-white hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-40";
@@ -25,6 +25,22 @@ export function Previa({ texto, imagem, nome = "Ana" }: { texto: string; imagem?
         {imagem && <img src={`/midia/${imagem}`} alt="Imagem da campanha" className="block max-h-[320px] w-full object-cover" />}
         <p className="px-3 py-2 text-[14px] leading-snug whitespace-pre-wrap text-[#111b21]">{texto.replace(/\{nome\}/g, nome).replace(/\{link\}/g, "https://cabincrew.com.br") || "Sua mensagem aparece aqui."}</p>
       </div>
+    </div>
+  );
+}
+
+/** Balão no estilo SMS (sem imagem), com contagem de caracteres e partes. */
+export function PreviaSMS({ texto, nome = "Ana" }: { texto: string; nome?: string }) {
+  const t = texto.replace(/\{nome\}/g, nome).replace(/\{link\}/g, "https://cabincrew.com.br");
+  const i = infoSMS(t);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="rounded-2xl bg-[#f2f2f7] p-4">
+        <p className="mr-auto max-w-[300px] rounded-2xl rounded-bl-sm bg-[#e5e5ea] px-3 py-2 text-[14px] leading-snug whitespace-pre-wrap text-[#111]">{t || "Sua mensagem aparece aqui."}</p>
+      </div>
+      <p className={`text-[13px] ${i.especial || i.partes > 1 ? "font-semibold text-[#7a5a00]" : "text-muted"}`}>
+        {i.n} caracteres · {i.partes} SMS por pessoa{i.especial ? " · tem emoji ou caractere especial: cada SMS cabe só 70 caracteres. Tire os emojis para gastar menos." : i.partes > 1 ? " · acima de 160 caracteres, vira mais de um SMS (custa mais)." : ""}
+      </p>
     </div>
   );
 }
@@ -92,11 +108,13 @@ export function TemplateForm({ t }: { t?: { id: number; nome: string; texto: str
 }
 
 /* ---------------------------------------------------------------- seleção de público */
-export function SelecaoPublico({ fonte, pessoas, templates }: {
+export function SelecaoPublico({ fonte, pessoas, templates, canalInicial = "whatsapp" }: {
   fonte: "alunos" | "interessados";
   pessoas: Destinatario[];
   templates: { id: number; nome: string; texto: string; imagem: string | null }[];
+  canalInicial?: "whatsapp" | "sms";
 }) {
+  const [canal, setCanal] = useState<"whatsapp" | "sms">(canalInicial);
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
   const [s, acao, pend] = useActionState(criarCampanha, {});
   const [tpl, setTpl] = useState<number | "">(templates[0]?.id ?? "");
@@ -125,7 +143,7 @@ export function SelecaoPublico({ fonte, pessoas, templates }: {
         <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
           <input type="checkbox" className="h-5 w-5 accent-[#c8102e]" checked={todos}
             onChange={() => setMarcados(todos ? new Set() : new Set(comWhats.map((p) => p.id)))} />
-          Selecionar todos ({comWhats.length} com WhatsApp)
+          Selecionar todos ({comWhats.length} com {canal === "sms" ? "celular" : "WhatsApp"})
         </label>
         <span className="text-[15px]"><strong>{sel.length}</strong> selecionado(s)</span>
       </div>
@@ -152,7 +170,7 @@ export function SelecaoPublico({ fonte, pessoas, templates }: {
       </div>
 
       {sel.length > 0 && (
-        <section aria-labelledby="enviar-titulo" className="flex flex-col gap-4 rounded-[22px] border-2 border-[#25d366] bg-white p-5 md:p-6">
+        <section aria-labelledby="enviar-titulo" className={`flex flex-col gap-4 rounded-[22px] border-2 bg-white p-5 md:p-6 ${canal === "sms" ? "border-navy" : "border-[#25d366]"}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="enviar-titulo" className="font-display text-xl font-extrabold">Enviar para {sel.length} pessoa{sel.length > 1 ? "s" : ""}</h2>
             <button type="button" onClick={baixarCsv} className="inline-flex min-h-11 cursor-pointer items-center rounded-full border-2 border-navy px-5 font-semibold text-navy hover:bg-soft">⬇ Exportar seleção (CSV)</button>
@@ -164,13 +182,27 @@ export function SelecaoPublico({ fonte, pessoas, templates }: {
               <div className="flex flex-col gap-4">
                 <input type="hidden" name="fonte" value={fonte} />
                 <input type="hidden" name="ids" value={JSON.stringify(sel.map((p) => p.id))} />
+                <input type="hidden" name="canal" value={canal} />
+                <fieldset className="flex flex-col gap-2">
+                  <legend className="pb-1 text-[14px] font-semibold">Enviar por</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {([["whatsapp", "💬 WhatsApp"], ["sms", "📱 SMS"]] as const).map(([k, r]) => (
+                      <label key={k} className={`relative flex min-h-11 cursor-pointer items-center rounded-full border-2 px-5 font-semibold ${canal === k ? "border-navy bg-navy text-white" : "border-[#c9cedb] text-navy"}`}>
+                        <input type="radio" name="canal_escolha" value={k} checked={canal === k} onChange={() => setCanal(k)} className="sr-only" />{r}
+                      </label>
+                    ))}
+                  </div>
+                  {canal === "sms" && <span className="text-[13px] text-muted">Vai pelo smsmais, só para celulares do Brasil. Sem imagem e sem risco de bloquear o seu WhatsApp. Cada SMS gasta créditos do smsmais.</span>}
+                </fieldset>
                 <div className="flex flex-col gap-1">
                   <label htmlFor="tpl" className="text-[14px] font-semibold">Modelo da mensagem</label>
                   <select id="tpl" name="template_id" value={tpl} onChange={(e) => setTpl(Number(e.target.value))} className={`${campo} min-h-12`}>
                     {templates.map((x) => <option key={x.id} value={x.id}>{x.nome}{x.imagem ? " (com imagem)" : ""}</option>)}
                   </select>
                 </div>
-                {sel.length > 1 && (
+                {canal === "sms" && <input type="hidden" name="intervalo" value="sms" />}
+                {canal === "sms" && sel.length > 1 && <p className="text-[14px] text-ink-2">Os SMS saem a cada {INTERVALO_SMS.min} a {INTERVALO_SMS.max} segundos. Duração estimada: <strong>{duracaoEstimada(sel.length, INTERVALO_SMS.min, INTERVALO_SMS.max)}</strong>.</p>}
+                {canal === "whatsapp" && sel.length > 1 && (
                   <fieldset className="flex flex-col gap-2">
                     <legend className="pb-1 text-[14px] font-semibold">Intervalo entre as mensagens</legend>
                     {INTERVALOS.map((x) => (
@@ -182,14 +214,15 @@ export function SelecaoPublico({ fonte, pessoas, templates }: {
                     <span className="text-[13px] text-muted">O tempo varia ao acaso dentro da faixa, o que parece mais natural. Duração estimada: <strong>{duracaoEstimada(sel.length, iv.min, iv.max)}</strong>.</span>
                   </fieldset>
                 )}
-                {sel.length <= 1 && <input type="hidden" name="intervalo" value="30-60" />}
-                <p className="rounded-xl bg-[#fff8e6] px-4 py-3 text-[14px] text-[#7a5a00]">
+                {canal === "whatsapp" && sel.length <= 1 && <input type="hidden" name="intervalo" value="30-60" />}
+                {canal === "sms" && t?.imagem && <p className="text-[13px] text-muted">A imagem do modelo não vai no SMS, só o texto.</p>}
+                <p className={`rounded-xl bg-[#fff8e6] px-4 py-3 text-[14px] text-[#7a5a00] ${canal === "sms" ? "hidden" : ""}`}>
                   Para evitar bloqueio: prefira intervalos maiores, mande só para quem conhece a Cabin Crew e evite disparar para milhares de números no mesmo dia. A página da campanha precisa ficar aberta enquanto envia.
                 </p>
                 <Aviso s={s} />
-                <button className={`${btnVerde} self-start`} disabled={pend}>{pend ? "Preparando…" : "Criar campanha e abrir o envio"}</button>
+                <button className={`${btnVerde} self-start`} disabled={pend}>{pend ? "Preparando…" : canal === "sms" ? "Criar campanha de SMS e abrir o envio" : "Criar campanha e abrir o envio"}</button>
               </div>
-              {t && <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Prévia</span><Previa texto={t.texto} imagem={t.imagem} nome={sel[0]?.nome.split(" ")[0]} /></div>}
+              {t && <div className="flex flex-col gap-2"><span className="text-[14px] font-semibold">Prévia</span>{canal === "sms" ? <PreviaSMS texto={t.texto} nome={sel[0]?.nome.split(" ")[0]} /> : <Previa texto={t.texto} imagem={t.imagem} nome={sel[0]?.nome.split(" ")[0]} />}</div>}
             </form>
           )}
         </section>
