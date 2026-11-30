@@ -2,18 +2,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { BarraInferior, MenuMobile, type DadosMenu } from "@/components/MenuMobile";
 import { getConfig } from "@/lib/config";
+import { ehInstrutor } from "@/lib/instrutor";
 import { avatarUrl, getUser } from "@/lib/supabase/server";
 
 export default async function Header() {
   const [{ supabase, user, profile }, { forum_ativo, manutencao }] = await Promise.all([getUser(), getConfig()]);
-  const naoLidas = user
-    ? ((await supabase.from("notificacoes").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("lida_em", null)).count ?? 0)
-    : 0;
+  const [naoLidas, instrutor] = user
+    ? await Promise.all([
+        supabase.from("notificacoes").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("lida_em", null).then((r) => r.count ?? 0),
+        profile?.is_admin ? Promise.resolve(false) : ehInstrutor(supabase, user.id),
+      ])
+    : [0, false];
   const link = "text-navy hover:text-brand-strong inline-flex min-h-10 items-center md:min-h-0";
   const dados: DadosMenu = {
     logado: !!user, admin: !!profile?.is_admin, nome: profile?.nome || profile?.apelido || "Minha conta",
     iniciais: profile?.apelido?.slice(0, 2) ?? "CC", avatar: user ? avatarUrl(user.id, profile?.avatar_em) ?? null : null,
-    forum: !!forum_ativo, publico: !manutencao, naoLidas,
+    forum: !!forum_ativo, publico: !manutencao, naoLidas, instrutor,
   };
 
   return (
@@ -34,6 +38,7 @@ export default async function Header() {
             <Link href="/loja" className={link}>Loja</Link>
             {forum_ativo && <Link href="/forum" className={link}>Fórum de Seleções</Link>}
             {profile?.is_admin && <Link href="/admin" className={link}>Admin</Link>}
+            {instrutor && <Link href="/instrutor/questoes" className={link}>Instrutor</Link>}
           </nav>
         )}
 

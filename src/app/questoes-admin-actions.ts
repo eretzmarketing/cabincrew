@@ -194,3 +194,13 @@ export async function responderComoEquipe(form: FormData) {
   revalidatePath("/admin/questoes/comentarios");
   redirect(comMsg(volta, "ok", "Resposta publicada como Equipe Cabin Crew."));
 }
+
+/** Admin: dá ou tira o acesso de instrutor (painel de questões que mais erram, só leitura). */
+export async function marcarInstrutor(form: FormData) {
+  const { supabase } = await admin();
+  const id = String(form.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  if (form.get("acao") === "dar") await supabase.from("instrutores").upsert({ user_id: id }, { onConflict: "user_id", ignoreDuplicates: true });
+  else await supabase.from("instrutores").delete().eq("user_id", id);
+  revalidatePath(`/admin/usuarios/${id}/acessos`);
+}

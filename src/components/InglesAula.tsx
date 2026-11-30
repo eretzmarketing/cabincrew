@@ -168,7 +168,7 @@ function useVoz() {
       s.speak(u);
     });
     setFalando(id);
-  }, [falando, suportado, vozPara, frases]);
+  }, [falando, suportado, vozPara, frases, L.lang]);
 
   return { falar, parar, falando, linha, suportado };
 }

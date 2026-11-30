@@ -6,7 +6,8 @@ import { Card, Titulo } from "@/components/admin-ui";
 import { CursosAluno, ModulosAluno } from "@/components/GestaoAcessosAluno";
 import { LiberarIAForm } from "@/components/IAForm";
 import { dadosGestaoAluno } from "@/app/alunos-actions";
-import { liberarPlus, removerPlus } from "@/app/questoes-admin-actions";
+import { liberarPlus, marcarInstrutor, removerPlus } from "@/app/questoes-admin-actions";
+import { ehInstrutor } from "@/lib/instrutor";
 import { getConfig } from "@/lib/config";
 import { POR_ALUNO_PADRAO, configIA, saldoVideoIA } from "@/lib/ia-video";
 import { nomeAluno, type LinhaAluno } from "@/lib/painel-alunos";
@@ -38,6 +39,7 @@ export default async function AcessosAluno({ params, searchParams }: { params: P
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase } = await getUser();
+  const instrutor = await ehInstrutor(supabase, id);
   const cfgIA = configIA();
   const [{ data: linha }, d, { data: plusAluno, error: semPlus }, cfgSite, saldoIA, saldoCV] = await Promise.all([
     supabase.rpc("admin_hh_alunos", { p_busca: "", p_id: id }),
@@ -131,6 +133,21 @@ export default async function AcessosAluno({ params, searchParams }: { params: P
             </div>
           ))}
         </div>
+      </Secao>
+
+      <Secao id="instrutor" icone="🎓" titulo="Instrutor" sub="Instrutores veem o painel “Questões que mais erram” só para leitura (sem editar), para gravar vídeos explicando as questões.">
+        <form action={marcarInstrutor} className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="id" value={id} />
+          {instrutor ? (
+            <>
+              <span className="rounded-full bg-[#e5f6ec] px-3 py-1 text-sm font-semibold text-[#0f6b3a]">✓ É instrutor</span>
+              <span className="text-[14px] text-ink-2">Acessa pelo menu <strong>Instrutor</strong> ou em cabincrew.com.br/instrutor/questoes</span>
+              <button name="acao" value="tirar" className="inline-flex min-h-11 cursor-pointer items-center rounded-full border-2 border-line px-4 text-sm font-semibold text-navy hover:border-navy">Tirar acesso de instrutor</button>
+            </>
+          ) : (
+            <button name="acao" value="dar" className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-navy px-5 text-sm font-semibold text-white hover:bg-navy-deep">Tornar instrutor</button>
+          )}
+        </form>
       </Secao>
 
       <Secao id="progresso" icone="🔄" titulo="Progresso nos cursos" sub="Veja quantas aulas o aluno concluiu em cada módulo e, se precisar, resete um módulo.">

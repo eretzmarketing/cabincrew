@@ -11,6 +11,7 @@ export type DadosMenu = {
   logado: boolean; admin: boolean; nome: string; iniciais: string; avatar: string | null;
   forum: boolean; publico: boolean; // publico = site aberto (sem modo manutenção)
   naoLidas?: number;
+  instrutor?: boolean;
 };
 
 
@@ -160,6 +161,7 @@ export function MenuMobile({ d }: { d: DadosMenu }) {
                   {d.publico && lk("/entrar?modo=cadastro", "Criar conta grátis", I.conta)}
                 </>
               )}
+              {d.instrutor && <>{titulo("Instrutor")}{lk("/instrutor/questoes", "Questões que mais erram", I.simulado)}</>}
               {lk("/ajuda", "Central de ajuda", I.suporte)}
               {d.forum && lk("/forum", "Fórum de Seleções", I.suporte)}
               {!noAdmin && blocoAdmin}
