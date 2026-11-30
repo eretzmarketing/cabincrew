@@ -23,21 +23,28 @@ const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const corErro = (p: number) => (p >= 60 ? "bg-brand-strong" : p >= 40 ? "bg-[#e0a100]" : "bg-[#2e9d5b]");
 const textoErro = (p: number) => (p >= 60 ? "text-brand-strong" : p >= 40 ? "text-[#7a5a00]" : "text-[#0f6b3a]");
 
-export default async function QuestoesErros({ searchParams }: { searchParams: Promise<{ bloco?: string; dias?: string; min?: string; ordem?: string; n?: string }> }) {
+export default async function QuestoesErros({ searchParams }: { searchParams: Promise<{ bloco?: string; dias?: string; min?: string; ordem?: string; n?: string; pag?: string }> }) {
   const sp = await searchParams;
   const bloco = BLOCOS.includes(sp.bloco ?? "") ? sp.bloco! : null;
   const dias = ["7", "30", "90"].includes(sp.dias ?? "") ? Number(sp.dias) : null;
   const min = MINIMOS.includes(Number(sp.min)) ? Number(sp.min) : 5;
   const ordem = sp.ordem === "alunos" ? "alunos" : "taxa";
-  const limite = [50, 100, 200].includes(Number(sp.n)) ? Number(sp.n) : 50;
+  const limite = [50, 100, 500].includes(Number(sp.n)) ? Number(sp.n) : 50;
+  const pagina = Math.max(1, Math.floor(Number(sp.pag)) || 1);
 
   const { supabase } = await getUser();
-  const { data, error } = await supabase.rpc("admin_questoes_erros", { p_bloco: bloco, p_dias: dias, p_min: min, p_ordem: ordem, p_limite: limite });
+  let { data, error } = await supabase.rpc("admin_questoes_erros", { p_bloco: bloco, p_dias: dias, p_min: min, p_ordem: ordem, p_limite: limite, p_offset: (pagina - 1) * limite });
+  const semPaginas = !!error; // antes do SQL 0082 a função não tem p_offset
+  if (error) ({ data, error } = await supabase.rpc("admin_questoes_erros", { p_bloco: bloco, p_dias: dias, p_min: min, p_ordem: ordem, p_limite: limite }));
   const d = data as Dados | null;
+  const total = (d?.faixas ?? []).reduce((t, f) => t + f.n, 0);
+  const paginas = semPaginas ? 1 : Math.max(1, Math.ceil(total / limite));
+  const inicio = semPaginas ? 0 : (pagina - 1) * limite;
 
-  const params = { ...(bloco ? { bloco } : {}), ...(dias ? { dias: String(dias) } : {}), ...(min !== 5 ? { min: String(min) } : {}), ...(ordem !== "taxa" ? { ordem } : {}), ...(limite !== 50 ? { n: String(limite) } : {}) };
+  const params = { ...(bloco ? { bloco } : {}), ...(dias ? { dias: String(dias) } : {}), ...(min !== 5 ? { min: String(min) } : {}), ...(ordem !== "taxa" ? { ordem } : {}), ...(limite !== 50 ? { n: String(limite) } : {}), ...(pagina > 1 ? { pag: String(pagina) } : {}) };
   const link = (mudar: Record<string, string | null>) => {
     const p = new URLSearchParams(params);
+    if (!("pag" in mudar)) p.delete("pag"); // trocar filtro volta para a página 1
     for (const [k, v] of Object.entries(mudar)) if (v) p.set(k, v); else p.delete(k);
     return `/admin/questoes/erros${p.size ? `?${p}` : ""}`;
   };
@@ -140,6 +147,7 @@ export default async function QuestoesErros({ searchParams }: { searchParams: Pr
           <section className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-xl font-extrabold">Ranking {bloco ? `· ${bloco}` : ""}</h2>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <nav aria-label="Ordenar" className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold">Ordenar por:</span>
                 <span className="inline-flex rounded-xl bg-white p-1 ring-1 ring-line">
@@ -149,7 +157,18 @@ export default async function QuestoesErros({ searchParams }: { searchParams: Pr
                   ))}
                 </span>
               </nav>
+              <nav aria-label="Questões por página" className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold">Por página:</span>
+                <span className="inline-flex rounded-xl bg-white p-1 ring-1 ring-line">
+                  {[50, 100, 500].map((n) => (
+                    <Link key={n} href={link({ n: n === 50 ? null : String(n) })} aria-current={limite === n ? "true" : undefined}
+                      className={`inline-flex min-h-10 min-w-12 items-center justify-center rounded-lg px-3 text-sm font-semibold ${limite === n ? "bg-navy text-white" : "text-ink-2 hover:text-navy"}`}>{n}</Link>
+                  ))}
+                </span>
+              </nav>
+              </div>
             </div>
+            {!semPaginas && total > 0 && <p className="text-[14px] text-ink-2">Mostrando <strong>{inicio + 1}–{Math.min(inicio + limite, total)}</strong> de {total} questões</p>}
             {!d.questoes.length ? (
               <Card><p className="text-ink-2">Nenhuma questão com pelo menos {min} {min === 1 ? "resposta" : "respostas"} neste filtro. Diminua o mínimo de respostas ou aumente o período.</p></Card>
             ) : (
@@ -162,7 +181,7 @@ export default async function QuestoesErros({ searchParams }: { searchParams: Pr
                     <li key={q.id} className="rounded-2xl border border-line bg-white">
                       <details className="group">
                         <summary className="flex cursor-pointer list-none flex-wrap items-start gap-x-4 gap-y-2 p-4">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-soft font-display font-extrabold text-navy">{i + 1}</span>
+                          <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full bg-soft px-1 font-display font-extrabold text-navy">{inicio + i + 1}</span>
                           <span className="flex min-w-0 flex-[1_1_320px] flex-col gap-1">
                             <span className="flex flex-wrap items-center gap-2 text-[12px]">
                               <span className="rounded-full bg-[#eef1ff] px-2 py-0.5 font-bold text-navy">{q.bloco}</span>
@@ -213,8 +232,20 @@ export default async function QuestoesErros({ searchParams }: { searchParams: Pr
                 })}
               </ol>
             )}
-            {d.questoes.length >= limite && limite < 200 && (
-              <Link href={link({ n: String(limite === 50 ? 100 : 200) })} className={`${btnSecundario} self-center`}>Mostrar mais questões</Link>
+            {paginas > 1 && (
+              <nav aria-label="Páginas" className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                {pagina > 1 && <Link href={link({ pag: pagina - 1 > 1 ? String(pagina - 1) : null })} className="inline-flex min-h-11 items-center rounded-full border-2 border-line bg-white px-4 text-sm font-semibold text-navy hover:border-navy">← Anterior</Link>}
+                {Array.from({ length: paginas }, (_, k) => k + 1)
+                  .filter((n) => n === 1 || n === paginas || Math.abs(n - pagina) <= 2)
+                  .map((n, k, arr) => (
+                    <span key={n} className="flex items-center gap-2">
+                      {k > 0 && n - arr[k - 1] > 1 && <span className="text-muted">…</span>}
+                      <Link href={link({ pag: n > 1 ? String(n) : null })} aria-current={n === pagina ? "page" : undefined}
+                        className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm font-semibold ${n === pagina ? "bg-navy text-white" : "border-2 border-line bg-white text-navy hover:border-navy"}`}>{n}</Link>
+                    </span>
+                  ))}
+                {pagina < paginas && <Link href={link({ pag: String(pagina + 1) })} className="inline-flex min-h-11 items-center rounded-full border-2 border-line bg-white px-4 text-sm font-semibold text-navy hover:border-navy">Próxima →</Link>}
+              </nav>
             )}
           </section>
         </>
