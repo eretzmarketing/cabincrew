@@ -33,7 +33,9 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
 - **Não mostrar quantidade de questões/perguntas** do banco em nenhuma tela de aluno ou material
   (o formato da prova, como “20 questões em 30 min”, pode).
 - **Não anunciar “garantia de 7 dias”** (a Política de Reembolso legal continua nas páginas de Termos/Reembolso).
-- Conteúdo importado entra como rascunho, salvo pedido contrário. Da Horsky, só ler conteúdo; nunca dados de alunos.
+- Conteúdo importado entra como rascunho, salvo pedido contrário.
+- Horsky (horsky.com.br) também é do Daniel (único dono, confirmado em 30/11/2026). Migrar alunos de lá foi autorizado
+  (só quem fez simulados ANAC), com marca `origem = 'horsky'` e aviso claro de que a Horsky agora faz parte do Cabin Crew.
 - Prints e materiais de divulgação usam a conta de exemplo, nunca dados de aluno real.
 
 ## Mapa rápido

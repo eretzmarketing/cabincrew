@@ -41,7 +41,7 @@ export default async function NovaCampanhaPage({ searchParams }: { searchParams:
       .filter((p) => noDia(p.cadastro, sp.de, sp.ate))
       .map((p) => ({
         id: p.id, nome: p.nome ?? "Sem nome", telefone: p.whatsapp, email: p.email, escola: p.escola, cadastro: p.cadastro,
-        detalhe: [p.origem === "papo-de-galley" ? "Papo de Galley" : null, p.companhia ? COMPANHIAS.find((c) => c.slug === p.companhia)?.nome : "sem check-in", `${p.aulas} aulas`, p.compras ? `${p.compras} compra(s)` : null].filter(Boolean).join(" · "),
+        detalhe: [p.origem === "papo-de-galley" ? "Papo de Galley" : p.origem === "horsky" ? "Horsky" : null, p.companhia ? COMPANHIAS.find((c) => c.slug === p.companhia)?.nome : "sem check-in", `${p.aulas} aulas`, p.compras ? `${p.compras} compra(s)` : null].filter(Boolean).join(" · "),
       }));
   } else {
     const { data } = await supabase.from("interessados").select("id, nome, telefone, pais, created_at").order("created_at", { ascending: false }).limit(20000);

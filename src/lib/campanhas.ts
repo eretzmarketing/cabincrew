@@ -25,7 +25,7 @@ export const SITUACOES_CAMPANHA: Record<string, { rotulo: string; testa: (dias: 
 };
 
 /** De onde veio a conta (marca gravada na importação). */
-export const ORIGENS: Record<string, string> = { "papo-de-galley": "Veio do Papo de Galley (site antigo)", cabincrew: "Cadastro no Cabin Crew" };
+export const ORIGENS: Record<string, string> = { "papo-de-galley": "Veio do Papo de Galley (site antigo)", horsky: "Veio da Horsky", cabincrew: "Cadastro no Cabin Crew" };
 
 /** SMS: não há risco de bloqueio como no WhatsApp, então o intervalo é curto. */
 export const INTERVALO_SMS = { id: "sms", min: 5, max: 8 };
