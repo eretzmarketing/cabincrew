@@ -11,10 +11,21 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-export default async function MateriaisPage({ searchParams }: { searchParams: Promise<{ baixar?: string }> }) {
-  const { baixar } = await searchParams;
-  const { user } = await getUser();
-  const pedido = user ? MATERIAIS.find((m) => m.slug === baixar) : undefined;
+const TOLERANCIA_MS = 10 * 60 * 1000;
+const dataBR = (d: string) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+
+export default async function MateriaisPage({ searchParams }: { searchParams: Promise<{ baixar?: string; ja?: string }> }) {
+  const { baixar, ja } = await searchParams;
+  const { supabase, user, profile } = await getUser();
+  // downloads já feitos por este aluno (1 por material; o admin pode liberar de novo)
+  const baixados = new Map<string, string>();
+  if (user && !profile?.is_admin) {
+    const { data } = await supabase.from("material_downloads").select("material, baixado_em").eq("user_id", user.id);
+    for (const d of data ?? []) baixados.set(d.material, d.baixado_em);
+  }
+  const bloqueado = (slug: string) => { const em = baixados.get(slug); return !!em && Date.now() - new Date(em).getTime() > TOLERANCIA_MS; };
+  const pedido = user ? MATERIAIS.find((m) => m.slug === baixar && !bloqueado(m.slug)) : undefined;
+  const jaBaixou = user ? MATERIAIS.find((m) => (m.slug === ja || m.slug === baixar) && bloqueado(m.slug)) : undefined;
 
   return (
     <main className="bg-soft pb-20">
@@ -37,6 +48,12 @@ export default async function MateriaisPage({ searchParams }: { searchParams: Pr
           </div>
         )}
 
+        {jaBaixou && (
+          <p role="status" className="rounded-[20px] border border-[#f0c36d] bg-[#fffaf0] p-5 text-[16px] text-[#7a5a00]">
+            Você já baixou “{jaBaixou.titulo}” em {dataBR(baixados.get(jaBaixou.slug)!)}. Cada material pode ser baixado uma vez por conta. Procure o arquivo na pasta <strong>Downloads</strong> do seu celular ou computador. Se não encontrar, fale com o <a href="/contato" className="font-semibold underline">suporte</a>.
+          </p>
+        )}
+
         <ul className="grid gap-6" aria-label="Materiais">
           {MATERIAIS.map((m) => (
             <li key={m.slug} className="grid overflow-hidden rounded-[24px] border border-line bg-white md:grid-cols-[300px_1fr]">
@@ -54,7 +71,9 @@ export default async function MateriaisPage({ searchParams }: { searchParams: Pr
                   {m.topicos.map((t) => <li key={t} className="flex gap-2"><span aria-hidden className="font-bold text-brand-strong">✓</span>{t}</li>)}
                 </ul>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
-                  {user ? (
+                  {user && bloqueado(m.slug) ? (
+                    <span className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#e5f6ec] px-6 font-display font-bold text-[#0f6b3a]">✓ Você já baixou em {dataBR(baixados.get(m.slug)!)}</span>
+                  ) : user ? (
                     <a href={`/materiais/${m.slug}/baixar`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-strong px-7 font-display font-bold text-white hover:bg-brand-deep">⬇ Baixar grátis</a>
                   ) : (
                     <>

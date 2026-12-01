@@ -9,9 +9,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   const { slug } = await params;
   const m = material(slug);
   if (!m) return new NextResponse("Material não encontrado", { status: 404 });
-  const { user, profile } = await getUser();
+  const { supabase, user, profile } = await getUser();
   if (!user) return NextResponse.redirect(new URL(`/entrar?next=${encodeURIComponent(`/materiais?baixar=${m.slug}`)}`, req.url));
   if (profile?.bloqueado && !profile.is_admin) return NextResponse.redirect(new URL("/bloqueado", req.url));
+  // 1 download por pessoa (com 10 minutos de tolerância, caso o primeiro falhe). Admin baixa sempre.
+  if (!profile?.is_admin) {
+    const { data: situacao, error } = await supabase.rpc("registrar_download", { p_material: m.slug });
+    if (!error && situacao === "bloqueado") return NextResponse.redirect(new URL(`/materiais?ja=${m.slug}`, req.url));
+  }
   try {
     const pdf = await readFile(path.join(process.cwd(), "materiais", m.arquivo));
     return new NextResponse(new Uint8Array(pdf), {

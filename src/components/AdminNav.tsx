@@ -79,6 +79,7 @@ export const GRUPOS: Grupo[] = [
     id: "site", label: "Fórum de Seleções", secao: "Site",
     itens: [
       { href: "/admin/forum", label: "Fórum de Seleções" },
+      { href: "/admin/materiais", label: "Materiais grátis" },
     ],
   },
   {
