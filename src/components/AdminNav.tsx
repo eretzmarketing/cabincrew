@@ -39,6 +39,7 @@ export const GRUPOS: Grupo[] = [
       { href: "/admin/anac", label: "Simulados" },
       { href: "/admin/questoes", label: "Banco de questões", exato: true },
       { href: "/admin/questoes/erros", label: "Questões que mais erram" },
+      { href: "/admin/questoes/explicacoes", label: "Explicações" },
       { href: "/admin/questoes/reportes", label: "Questões reportadas" },
       { href: "/admin/questoes/comentarios", label: "Comentários" },
       { href: "/admin/questoes/plus", label: "Questões Plus" },

@@ -1,0 +1,122 @@
+"use client";
+
+import { useActionState, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { btnPrimario, btnSecundario } from "@/components/admin-ui";
+import { gerarLoteExplicacoes, marcarRevisada, regerarExplicacao, salvarExplicacao } from "@/app/explicacoes-actions";
+
+/** Botão que gera, em lotes e na ordem dos blocos, todas as explicações que faltam. */
+export function GerarExplicacoes({ faltam: faltamInicial }: { faltam: number }) {
+  const router = useRouter();
+  const [rodando, setRodando] = useState(false);
+  const [faltam, setFaltam] = useState(faltamInicial);
+  const [feitas, setFeitas] = useState(0);
+  const [tokens, setTokens] = useState(0);
+  const [bloco, setBloco] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const parar = useRef(false);
+
+  async function comecar() {
+    parar.current = false;
+    setRodando(true); setAviso(null);
+    let falhasSeguidas = 0;
+    try {
+      while (!parar.current) {
+        const r = await gerarLoteExplicacoes();
+        if (r.erro) { setAviso(r.erro); break; }
+        setFeitas((n) => n + r.feitas); setTokens((n) => n + r.tokens); setFaltam(r.faltam); setBloco(r.bloco);
+        if (r.erros.length) setAviso(r.erros.join(" "));
+        falhasSeguidas = r.feitas === 0 ? falhasSeguidas + 1 : 0;
+        if (r.faltam === 0 || !r.bloco) { setAviso(null); break; }
+        if (falhasSeguidas >= 3) { setAviso(`Parei depois de 3 tentativas sem sucesso. ${r.erros.join(" ")}`); break; }
+      }
+    } catch {
+      setAviso("A conexão caiu. Clique em continuar para seguir de onde parou.");
+    }
+    setRodando(false);
+    router.refresh();
+  }
+
+  if (faltam === 0 && !rodando) return <p className="rounded-xl bg-[#e5f6ec] px-4 py-3 font-semibold text-[#0f6b3a]">✓ Todas as questões ativas da ANAC já têm explicação. Agora é só revisar.</p>;
+
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl bg-soft p-4">
+      <p className="text-[15px]">
+        Faltam <strong>{faltam}</strong> explicações. A IA escreve na ordem dos blocos (1 → 4), algumas por vez, e salva cada uma assim que fica pronta.
+        As explicações que vocês escreveram não são alteradas.
+      </p>
+      {(rodando || feitas > 0) && (
+        <p role="status" className="text-[14px] text-ink-2">
+          {rodando ? "⏳ Gerando" : "Parado"}{bloco ? ` · bloco atual: ${bloco}` : ""} · {feitas} geradas nesta sessão · {Math.round(tokens / 1000)} mil tokens usados
+          {feitas > 0 && faltam > 0 ? ` (≈ ${Math.round((tokens / feitas) * faltam / 1000)} mil tokens para terminar)` : ""}
+        </p>
+      )}
+      {aviso && <p role="alert" className="rounded-xl bg-[#fff8e6] px-4 py-2.5 text-[14px] text-[#7a5a00]">{aviso}</p>}
+      <div className="flex flex-wrap gap-2">
+        {rodando
+          ? <button type="button" onClick={() => { parar.current = true; }} className={btnSecundario}>⏸ Pausar (termina o lote atual)</button>
+          : <button type="button" onClick={comecar} className={btnPrimario}>{feitas > 0 ? "▶ Continuar gerando" : "✨ Gerar explicações que faltam"}</button>}
+      </div>
+      <p className="text-[13px] text-muted">Pode fechar a página a qualquer momento: o que já foi gerado fica salvo e, ao clicar de novo, continua de onde parou.</p>
+    </div>
+  );
+}
+
+type QRevisao = {
+  id: string; categoria: string | null; enunciado: string; contexto: string | null;
+  alternativas: { letra: string; texto: string }[]; correta: string | null;
+  explicacao: string | null; explicacao_revisada: boolean; explicacao_ia: boolean; explicacao_alerta: string | null;
+};
+
+/** Uma questão na lista de revisão: enunciado, gabarito e a explicação editável. */
+export function RevisaoExplicacao({ numero, q }: { numero: number; q: QRevisao }) {
+  const router = useRouter();
+  const [estado, salvar, salvando] = useActionState(salvarExplicacao, {});
+  const [pend, start] = useTransition();
+  const [erro, setErro] = useState<string | null>(null);
+  const tem = !!q.explicacao?.trim();
+
+  return (
+    <li className={`flex flex-col gap-3 rounded-2xl border p-4 md:p-5 ${q.explicacao_alerta ? "border-[#f0c36d] bg-[#fffaf0]" : "border-line bg-white"}`}>
+      <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold">
+        <span className="rounded-full bg-soft px-2.5 py-1 text-navy">#{numero}</span>
+        {tem && (q.explicacao_revisada
+          ? <span className="rounded-full bg-[#e5f6ec] px-2.5 py-1 text-[#0f6b3a]">✓ Revisada</span>
+          : <span className="rounded-full bg-[#fff1d6] px-2.5 py-1 text-[#7a5a00]">A revisar</span>)}
+        {tem && q.explicacao_ia && <span className="rounded-full bg-[#eef1ff] px-2.5 py-1 text-navy">Escrita pela IA</span>}
+        {!tem && <span className="rounded-full bg-brand-soft px-2.5 py-1 text-brand-strong">Sem explicação</span>}
+      </div>
+      {q.contexto && <p className="rounded-xl bg-soft px-4 py-3 text-[14px] whitespace-pre-line text-ink-2">{q.contexto}</p>}
+      <p className="text-[15px] font-semibold whitespace-pre-line">{q.enunciado}</p>
+      <ul className="flex flex-col gap-1.5 text-[14px]">
+        {q.alternativas.map((a) => (
+          <li key={a.letra} className={`rounded-lg px-3 py-2 ${a.letra === q.correta ? "bg-[#e5f6ec] font-semibold text-[#0f4d2c]" : "bg-soft text-ink-2"}`}>
+            {a.letra}) {a.texto}{a.letra === q.correta ? "  ✓ gabarito" : ""}
+          </li>
+        ))}
+      </ul>
+      {q.explicacao_alerta && <p className="rounded-xl bg-[#fff1d6] px-4 py-2.5 text-[14px] font-semibold text-[#7a5a00]">⚠ {q.explicacao_alerta}</p>}
+      <form action={salvar} className="flex flex-col gap-2">
+        <input type="hidden" name="id" value={q.id} />
+        <label htmlFor={`exp-${q.id}`} className="text-[13px] font-semibold">Explicação que o aluno vê</label>
+        <textarea id={`exp-${q.id}`} name="explicacao" rows={4} defaultValue={q.explicacao ?? ""} key={q.explicacao ?? ""}
+          className="w-full rounded-xl border-2 border-line px-3 py-2 text-[15px] leading-relaxed focus:border-navy focus:outline-none" />
+        <div className="flex flex-wrap items-center gap-2">
+          <button className={btnPrimario} disabled={salvando}>{salvando ? "Salvando…" : "Salvar e marcar revisada"}</button>
+          {tem && (
+            <button type="button" disabled={pend} className={btnSecundario}
+              onClick={() => start(async () => { await marcarRevisada(q.id, !q.explicacao_revisada); router.refresh(); })}>
+              {q.explicacao_revisada ? "Desmarcar revisada" : "✓ Está certa, marcar revisada"}
+            </button>
+          )}
+          <button type="button" disabled={pend} className={btnSecundario}
+            onClick={() => start(async () => { setErro(null); const r = await regerarExplicacao(q.id); if (r.erro) setErro(r.erro); router.refresh(); })}>
+            {pend ? "Aguarde…" : tem ? "↻ Gerar de novo" : "✨ Gerar"}
+          </button>
+          {estado.ok && <span role="status" className="text-[14px] font-semibold text-[#0f6b3a]">Salvo ✓</span>}
+          {(estado.erro || erro) && <span role="alert" className="text-[14px] text-brand-deep">{estado.erro || erro}</span>}
+        </div>
+      </form>
+    </li>
+  );
+}

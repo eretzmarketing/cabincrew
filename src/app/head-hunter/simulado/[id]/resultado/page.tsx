@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ExplicacaoInstrutor from "@/components/ExplicacaoInstrutor";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { iniciarSimulado, iniciarTreino } from "@/app/crew-actions";
@@ -175,9 +176,7 @@ export default async function ResultadoPage({ params, searchParams }: { params: 
                       );
                     })}
                   </ul>
-                  {q.explicacao && (
-                    <p className="rounded-xl bg-soft px-4 py-3 text-[15px] leading-relaxed"><strong>Explicação: </strong>{q.explicacao}</p>
-                  )}
+                  {q.explicacao && <ExplicacaoInstrutor texto={q.explicacao} />}
                   {plus.pronto && (
                     <div className="border-t border-line pt-4">
                       <AcoesQuestao questao={{ id: q.id, enunciado: q.enunciado, alternativas: q.alternativas, correta: q.correta }}

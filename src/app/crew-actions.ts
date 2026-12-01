@@ -328,6 +328,8 @@ export async function salvarQuestao(_: FormState, form: FormData): Promise<FormS
 
   if (UUID.test(id)) {
     const { error } = await supabase.from("questoes").update(dados).eq("id", id);
+    // explicação salva pela equipe conta como revisada (ignora se o banco ainda não tem o SQL 0085)
+    if (!error && dados.explicacao) await supabase.from("questoes").update({ explicacao_revisada: true, explicacao_alerta: null }).eq("id", id);
     if (error) return { erro: "Não foi possível salvar a questão." };
     revalidatePath("/admin/questoes", "layout");
     return { ok: true, msg: "Questão salva." };

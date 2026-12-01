@@ -1,5 +1,6 @@
 "use client";
 
+import ExplicacaoInstrutor from "@/components/ExplicacaoInstrutor";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { conferirQuestao, finalizarSimulado, registrarSaidaAba, responderComCorrecao, responderQuestao } from "@/app/crew-actions";
 import AcoesQuestao, { type PlusTela } from "@/components/AcoesQuestao";
@@ -250,10 +251,10 @@ export default function Prova({
           </fieldset>
           {corrige && correcao[q.id] && (
             <div role="status" className={`rounded-xl px-4 py-3 text-[15px] leading-relaxed ${correcao[q.id].correta === respostas[q.id] ? "bg-[#e5f6ec] text-[#0f6b3a]" : "bg-brand-soft text-brand-deep"}`}>
-              <strong>{correcao[q.id].correta === respostas[q.id] ? "Acertou! " : `Resposta certa: ${correcao[q.id].correta}. `}</strong>
-              {correcao[q.id].explicacao}
+              <strong>{correcao[q.id].correta === respostas[q.id] ? "Acertou!" : `Resposta certa: ${correcao[q.id].correta}.`}</strong>
             </div>
           )}
+          {corrige && correcao[q.id]?.explicacao && <ExplicacaoInstrutor key={`exp-${q.id}`} texto={correcao[q.id].explicacao!} />}
           {plus && corrige && correcao[q.id] && (
             <div className="border-t border-line pt-4">
               <AcoesQuestao key={q.id} questao={{ id: q.id, enunciado: q.enunciado, alternativas: q.alternativas, correta: correcao[q.id].correta }}
