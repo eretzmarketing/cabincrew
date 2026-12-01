@@ -71,10 +71,17 @@ type QRevisao = {
 /** Uma questão na lista de revisão: enunciado, gabarito e a explicação editável. */
 export function RevisaoExplicacao({ numero, q }: { numero: number; q: QRevisao }) {
   const router = useRouter();
-  const [estado, salvar, salvando] = useActionState(salvarExplicacao, {});
+  const [editando, setEditando] = useState(false);
+  const [estado, salvar, salvando] = useActionState(async (anterior: { ok?: boolean; erro?: string }, form: FormData) => {
+    const r = await salvarExplicacao(anterior, form);
+    if (r.ok) { setEditando(false); router.refresh(); }
+    return r;
+  }, {});
   const [pend, start] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
+  const [correta, setCorreta] = useState(q.correta ?? "");
   const tem = !!q.explicacao?.trim();
+  const campo = "w-full [field-sizing:content] rounded-xl border-2 border-line bg-white px-3 py-2 text-[15px] leading-relaxed focus:border-navy focus:outline-none";
 
   return (
     <li className={`flex flex-col gap-3 rounded-2xl border p-4 md:p-5 ${q.explicacao_alerta ? "border-[#f0c36d] bg-[#fffaf0]" : "border-line bg-white"}`}>
@@ -87,22 +94,45 @@ export function RevisaoExplicacao({ numero, q }: { numero: number; q: QRevisao }
         {!tem && <span className="rounded-full bg-brand-soft px-2.5 py-1 text-brand-strong">Sem explicação</span>}
       </div>
       {q.contexto && <p className="rounded-xl bg-soft px-4 py-3 text-[14px] whitespace-pre-line text-ink-2">{q.contexto}</p>}
-      <p className="text-[15px] font-semibold whitespace-pre-line">{q.enunciado}</p>
-      <ul className="flex flex-col gap-1.5 text-[14px]">
-        {q.alternativas.map((a) => (
-          <li key={a.letra} className={`rounded-lg px-3 py-2 ${a.letra === q.correta ? "bg-[#e5f6ec] font-semibold text-[#0f4d2c]" : "bg-soft text-ink-2"}`}>
-            {a.letra}) {a.texto}{a.letra === q.correta ? "  ✓ gabarito" : ""}
-          </li>
-        ))}
-      </ul>
-      {q.explicacao_alerta && <p className="rounded-xl bg-[#fff1d6] px-4 py-2.5 text-[14px] font-semibold text-[#7a5a00]">⚠ {q.explicacao_alerta}</p>}
-      <form action={salvar} className="flex flex-col gap-2">
+      <form action={salvar} className="flex flex-col gap-3">
         <input type="hidden" name="id" value={q.id} />
+        {editando ? (
+          <>
+            <label className="flex flex-col gap-1 text-[13px] font-semibold">Enunciado
+              <textarea name="enunciado" rows={4} defaultValue={q.enunciado} className={campo} />
+            </label>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="pb-1 text-[13px] font-semibold">Alternativas (marque a correta)</legend>
+              {q.alternativas.map((a) => (
+                <div key={a.letra} className={`flex items-start gap-2 rounded-xl p-2 ${correta === a.letra ? "bg-[#e5f6ec]" : "bg-soft"}`}>
+                  <label className="relative flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 px-1 text-[14px] font-bold text-navy">
+                    <input type="radio" name="correta" value={a.letra} checked={correta === a.letra} onChange={() => setCorreta(a.letra)} className="h-4 w-4 accent-[#0f6b3a]" />
+                    {a.letra})
+                  </label>
+                  <textarea name={`alt_${a.letra}`} rows={2} defaultValue={a.texto} aria-label={`Texto da alternativa ${a.letra}`} className={`${campo} py-1.5`} />
+                </div>
+              ))}
+            </fieldset>
+          </>
+        ) : (
+          <>
+            <p className="text-[15px] font-semibold whitespace-pre-line">{q.enunciado}</p>
+            <ul className="flex flex-col gap-1.5 text-[14px]">
+              {q.alternativas.map((a) => (
+                <li key={a.letra} className={`rounded-lg px-3 py-2 ${a.letra === q.correta ? "bg-[#e5f6ec] font-semibold text-[#0f4d2c]" : "bg-soft text-ink-2"}`}>
+                  {a.letra}) {a.texto}{a.letra === q.correta ? "  ✓ gabarito" : ""}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {q.explicacao_alerta && <p className="rounded-xl bg-[#fff1d6] px-4 py-2.5 text-[14px] font-semibold text-[#7a5a00]">⚠ {q.explicacao_alerta}</p>}
         <label htmlFor={`exp-${q.id}`} className="text-[13px] font-semibold">Explicação que o aluno vê</label>
-        <textarea id={`exp-${q.id}`} name="explicacao" rows={4} defaultValue={q.explicacao ?? ""} key={q.explicacao ?? ""}
-          className="w-full rounded-xl border-2 border-line px-3 py-2 text-[15px] leading-relaxed focus:border-navy focus:outline-none" />
+        <textarea id={`exp-${q.id}`} name="explicacao" rows={5} defaultValue={q.explicacao ?? ""} key={q.explicacao ?? ""} className={campo} />
         <div className="flex flex-wrap items-center gap-2">
           <button className={btnPrimario} disabled={salvando}>{salvando ? "Salvando…" : "Salvar e marcar revisada"}</button>
+          {!editando && <button type="button" onClick={() => setEditando(true)} className={btnSecundario}>✏️ Editar questão</button>}
+          {editando && <button type="button" onClick={() => { setEditando(false); setCorreta(q.correta ?? ""); }} className={btnSecundario}>Cancelar edição</button>}
           {tem && (
             <button type="button" disabled={pend} className={btnSecundario}
               onClick={() => start(async () => { await marcarRevisada(q.id, !q.explicacao_revisada); router.refresh(); })}>

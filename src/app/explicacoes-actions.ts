@@ -63,7 +63,19 @@ export async function salvarExplicacao(_: unknown, form: FormData): Promise<{ ok
   const texto = String(form.get("explicacao") ?? "").replace(/\r/g, "").trim().slice(0, 4000);
   if (!UUID.test(id)) return { erro: "Questão inválida." };
   if (!texto) return { erro: "Escreva a explicação (ou use “Gerar de novo”)." };
-  const { error } = await supabase.from("questoes").update({ explicacao: texto, explicacao_revisada: true, explicacao_alerta: null }).eq("id", id);
+  const dados: Record<string, unknown> = { explicacao: texto, explicacao_revisada: true, explicacao_alerta: null };
+  if (form.has("enunciado")) {
+    const enunciado = String(form.get("enunciado") ?? "").replace(/\r/g, "").trim();
+    const correta = String(form.get("correta") ?? "");
+    if (!enunciado) return { erro: "O enunciado não pode ficar vazio." };
+    const { data: atual } = await supabase.from("questoes").select("alternativas").eq("id", id).single();
+    const antigas = (atual?.alternativas ?? []) as { letra: string; texto: string; imagem_url?: string | null }[];
+    const alternativas = antigas.map((a) => ({ ...a, texto: String(form.get(`alt_${a.letra}`) ?? a.texto).replace(/\r/g, "").trim() }));
+    if (alternativas.some((a) => !a.texto && !a.imagem_url)) return { erro: "Nenhuma alternativa pode ficar vazia." };
+    if (!alternativas.some((a) => a.letra === correta)) return { erro: "Marque qual alternativa é a correta." };
+    Object.assign(dados, { enunciado, alternativas, correta });
+  }
+  const { error } = await supabase.from("questoes").update(dados).eq("id", id);
   if (error) return { erro: "Não foi possível salvar." };
   revalidatePath("/admin/questoes/explicacoes");
   return { ok: true };
