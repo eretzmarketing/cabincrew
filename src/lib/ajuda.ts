@@ -20,6 +20,7 @@ export const AJUDA: Categoria[] = [
     id: "simulados", icone: "📝", titulo: "Simulados ANAC", resumo: "Treinos, simulados, gabarito e modo Prova real.",
     itens: [
       { p: "Os simulados da ANAC são grátis?", r: "Sim. Basta ter cadastro para treinar e fazer os [simulados da ANAC](/simulados-anac), por bloco da prova." },
+      { p: "Vocês têm material gratuito para baixar?", r: "Sim. Em [Materiais grátis](/materiais) você baixa e-books em PDF, como o Guia dos Testes SHL nas seleções aéreas. É só estar logado na sua conta (o cadastro é grátis)." },
       { p: "Como funciona um simulado?", r: "Cada simulado segue o formato da prova: 20 questões sorteadas do bloco, em 30 minutos. Ao terminar você vê a nota, o gabarito e quais questões errou.", dicas: ["Faça em um lugar tranquilo e sem interrupções.", "Revise cada questão errada no gabarito antes de fazer outro.", "Treine também no modo Prova real."] },
       { p: "O que é o modo Prova real?", r: "É o simulado feito como na prova de verdade: com tempo correndo e registro de cada vez que você sai da página. Nas provas online das companhias, sair da página é detectado e pode eliminar, então vale treinar assim.", dicas: ["Feche outras abas e avisos do computador antes de começar.", "Teste câmera e microfone antes das provas das companhias."] },
       { p: "Encontrei um erro numa questão. Como aviso?", r: "Depois de ver o gabarito, use o botão “Reportar erro” na própria questão. A nossa equipe confere e, se a resposta estiver errada, corrige no sistema." },

@@ -162,6 +162,7 @@ export function MenuMobile({ d }: { d: DadosMenu }) {
                 </>
               )}
               {d.instrutor && <>{titulo("Instrutor")}{lk("/instrutor/questoes", "Questões que mais erram", I.simulado)}</>}
+              {lk("/materiais", "Materiais grátis", I.cursos)}
               {lk("/ajuda", "Central de ajuda", I.suporte)}
               {d.forum && lk("/forum", "Fórum de Seleções", I.suporte)}
               {!noAdmin && blocoAdmin}

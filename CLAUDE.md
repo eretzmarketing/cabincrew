@@ -54,6 +54,8 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Liga/desliga na ficha do aluno › Acessos › Instrutor (`marcarInstrutor`).
 - Visão geral do admin (`src/app/admin/page.tsx`): indicadores, gráficos (`src/components/PainelGraficos.tsx`), cursos via `admin_acompanhamento`, rankings.
 - Painel do aluno: `src/app/conta/page.tsx` + `src/lib/painel-aluno.ts`.
+- Materiais grátis: `/materiais` (lista em `src/lib/materiais.ts`). PDFs em `materiais/` (fora do public); download só logado em `/materiais/<slug>/baixar`.
+  Guia SHL: fonte em `materiais/fonte/guia-testes-shl.html`, gerar com `NODE_PATH=<playwright> node scripts/gerar-guia-shl.cjs` (PDF + capa em `public/img/materiais/`).
 - Central de ajuda pública: `/ajuda` (perguntas em `src/lib/ajuda.ts`, busca em `src/components/CentralAjuda.tsx`). Atualize ao mudar regras.
 - Questões (SQL 0070): Reportar erro (grátis, `questao_reportes`), Comentários e Favoritas = "Questões Plus"
   (`src/components/AcoesQuestao.tsx`, `src/app/questoes-actions.ts`, `src/lib/plus.ts`). Cobrança: chave `plus_cobrar`

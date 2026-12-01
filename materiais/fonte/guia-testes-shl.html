@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia dos Testes SHL nas seleções aéreas · Cabin Crew</title>
+<!-- Fonte do PDF gratuito. Para gerar o PDF: node scripts/gerar-guia-shl.cjs -->
+<style>
+@font-face { font-family: "Montserrat"; src: url("montserrat.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Inter"; src: url("inter.woff2") format("woff2"); font-weight: 100 900; }
+@page { size: A4; margin: 0; }
+:root { --brand: #ef0036; --brand-strong: #d10030; --brand-soft: #fff4f6; --brand-line: #ffd3dd; --navy: #313950; --navy-deep: #232a3d; --ink: #1d2233; --ink-2: #4a5168; --muted: #5b6276; --line: #e3e6ee; --soft: #f5f6f9; --ok: #0f6b3a; --ok-soft: #e5f6ec; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { font-family: "Inter", system-ui, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pg { width: 210mm; height: 297mm; padding: 20mm 18mm 22mm; position: relative; page-break-after: always; overflow: hidden; background: #fff; }
+.pg:last-child { page-break-after: auto; }
+h1, h2, h3, .disp { font-family: "Montserrat", system-ui, sans-serif; }
+h2 { font-size: 22pt; font-weight: 800; line-height: 1.15; color: var(--navy-deep); margin-bottom: 4mm; }
+h3 { font-size: 12.5pt; font-weight: 800; color: var(--navy); margin: 5mm 0 2mm; }
+p { margin-bottom: 3mm; }
+.kicker { font-family: "Montserrat"; font-size: 8.5pt; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--brand-strong); margin-bottom: 2.5mm; }
+.lead { font-size: 12pt; color: var(--ink-2); margin-bottom: 6mm; }
+.rodape { position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3mm; }
+.rodape b { color: var(--navy); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.card { border: 1px solid var(--line); border-radius: 4mm; padding: 4.5mm 5mm; background: #fff; }
+.card.soft { background: var(--soft); border-color: transparent; }
+.card h4 { font-family: "Montserrat"; font-size: 11pt; font-weight: 800; color: var(--navy-deep); margin-bottom: 1.5mm; display: flex; gap: 2.5mm; align-items: center; }
+.card p:last-child { margin-bottom: 0; }
+.ico { width: 8mm; height: 8mm; border-radius: 50%; background: var(--brand-soft); color: var(--brand-strong); display: inline-grid; place-items: center; font-size: 11pt; flex: none; }
+.meta { display: flex; gap: 3mm; flex-wrap: wrap; margin: 1mm 0 5mm; }
+.chip { font-size: 8.5pt; font-weight: 700; color: var(--navy); background: #eef1ff; border-radius: 99px; padding: 1mm 3.5mm; }
+.chip.red { background: var(--brand-soft); color: var(--brand-strong); }
+.questao { border: 1.5px solid var(--navy); border-radius: 4mm; padding: 5mm 6mm; margin: 2mm 0 4mm; }
+.questao .enun { font-weight: 600; margin-bottom: 3mm; }
+.alts { list-style: none; display: grid; gap: 1.6mm; }
+.alts li { padding: 1.6mm 3mm; border-radius: 2.5mm; background: var(--soft); }
+.alts.duas { grid-template-columns: 1fr 1fr; }
+.resp { border-radius: 4mm; padding: 4.5mm 6mm; background: var(--ok-soft); margin-bottom: 4mm; }
+.resp b.t { font-family: "Montserrat"; color: var(--ok); display: block; margin-bottom: 1mm; font-size: 10.5pt; }
+.resp p:last-child { margin-bottom: 0; }
+.dica { border-left: 4px solid var(--brand); background: var(--brand-soft); border-radius: 0 4mm 4mm 0; padding: 4mm 5mm; }
+.dica b.t { font-family: "Montserrat"; color: var(--brand-strong); display: block; margin-bottom: 1mm; }
+.dica p:last-child { margin-bottom: 0; }
+table.dados { width: 100%; border-collapse: collapse; margin: 1mm 0 3mm; font-size: 10pt; }
+table.dados th, table.dados td { border: 1px solid var(--line); padding: 2mm 3mm; text-align: left; }
+table.dados th { background: var(--soft); font-family: "Montserrat"; font-weight: 700; color: var(--navy); }
+table.dados td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.vf { display: grid; grid-template-columns: 1fr 34mm; gap: 0; border: 1px solid var(--line); border-radius: 3mm; overflow: hidden; margin-bottom: 4mm; }
+.vf div { padding: 2.4mm 3.5mm; border-bottom: 1px solid var(--line); }
+.vf div:nth-last-child(-n+2) { border-bottom: 0; }
+.vf .r { background: var(--ok-soft); font-weight: 700; color: var(--ok); font-size: 9.5pt; }
+.vf .h { background: var(--soft); font-family: "Montserrat"; font-weight: 700; color: var(--navy); font-size: 9pt; }
+ol.lista, ul.lista { padding-left: 5mm; display: grid; gap: 1.8mm; }
+.figs { display: flex; gap: 4mm; align-items: center; margin: 2mm 0 4mm; }
+.figs .q { width: 24mm; height: 24mm; }
+.figs .num { font-size: 8pt; color: var(--muted); text-align: center; margin-top: 1mm; }
+.figs .sep { font-size: 18pt; color: var(--muted); }
+.opcoes { display: flex; gap: 6mm; }
+.opcoes .op { text-align: center; font-family: "Montserrat"; font-weight: 800; color: var(--navy); }
+.bloco { border: 1px solid var(--line); border-radius: 4mm; overflow: hidden; margin: 2mm 0 4mm; }
+.bloco .l { display: grid; grid-template-columns: 1fr 22mm 22mm; border-bottom: 1px solid var(--line); }
+.bloco .l:last-child { border-bottom: 0; }
+.bloco .l > div { padding: 2.6mm 4mm; }
+.bloco .l > div + div { border-left: 1px solid var(--line); text-align: center; color: var(--muted); }
+.bloco .l.h > div { background: var(--soft); font-family: "Montserrat"; font-weight: 700; color: var(--navy); font-size: 9pt; }
+.escala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; margin: 2mm 0 4mm; }
+.escala div { border: 1px solid var(--line); border-radius: 2.5mm; padding: 2mm; text-align: center; font-size: 8.5pt; color: var(--ink-2); }
+.dicas { counter-reset: d; display: grid; gap: 3.2mm; }
+.dicas .d { display: grid; grid-template-columns: 10mm 1fr; gap: 3mm; align-items: start; }
+.dicas .d::before { counter-increment: d; content: counter(d); font-family: "Montserrat"; font-weight: 800; font-size: 13pt; color: #fff; background: var(--brand-strong); width: 10mm; height: 10mm; border-radius: 50%; display: grid; place-items: center; }
+.dicas .d b { font-family: "Montserrat"; color: var(--navy-deep); }
+.nota { font-size: 8pt; color: var(--muted); }
+/* capa e fim */
+.escura { background: var(--navy-deep); color: #fff; }
+.escura .rodape { border-color: rgba(255,255,255,.15); color: #c9cedb; }
+.escura .rodape b { color: #fff; }
+.capa { display: flex; flex-direction: column; justify-content: space-between; padding: 22mm 20mm; background: radial-gradient(120% 80% at 100% 0%, #3d4663 0%, var(--navy-deep) 55%); }
+.capa .logo { width: 62mm; }
+.capa .tag { display: inline-block; font-family: "Montserrat"; font-weight: 800; font-size: 9pt; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--brand); border-radius: 99px; padding: 1.6mm 4.5mm; margin-bottom: 7mm; }
+.capa h1 { font-size: 40pt; line-height: 1.04; font-weight: 900; margin-bottom: 6mm; }
+.capa h1 span { color: var(--brand); }
+.capa .sub { font-size: 14pt; color: #d7dbe6; max-width: 140mm; }
+.capa .itens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.capa .itens div { border: 1px solid rgba(255,255,255,.18); border-radius: 4mm; padding: 4mm; font-size: 9.5pt; color: #d7dbe6; }
+.capa .itens b { display: block; font-family: "Montserrat"; color: #fff; font-size: 11pt; margin-bottom: 1mm; }
+.capa .rota { position: absolute; right: -10mm; top: 70mm; width: 120mm; opacity: .16; }
+.fim h2 { color: #fff; font-size: 28pt; }
+.fim .lead { color: #d7dbe6; }
+.fim .card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); color: #d7dbe6; }
+.fim .card h4 { color: #fff; }
+.fim .card .ico { background: var(--brand); color: #fff; }
+.botao { display: inline-block; font-family: "Montserrat"; font-weight: 800; font-size: 13pt; background: var(--brand); color: #fff; border-radius: 99px; padding: 4.5mm 9mm; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- 1 · CAPA -->
+<section class="pg escura capa">
+  <svg class="rota" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="1.4" aria-hidden="true">
+    <path d="M10 170 C 60 160, 80 60, 190 30" stroke-dasharray="4 5"/>
+    <path d="M178 22 l14 8 -16 4 -4 10 -5 -3 3 -8 -10 -4 3 -4 9 1 z" fill="#fff" stroke="none"/>
+    <circle cx="10" cy="170" r="4" fill="#fff" stroke="none"/>
+  </svg>
+  <img class="logo" src="logo-branco.png" alt="Cabin Crew">
+  <div>
+    <span class="tag">Material gratuito</span>
+    <h1>Testes SHL nas<br>seleções <span>aéreas</span></h1>
+    <p class="sub">Guia prático para comissários(as) de voo: o que cai, como funciona e como treinar para chegar à próxima etapa.</p>
+  </div>
+  <div class="itens">
+    <div><b>Aptidão</b>numérico, verbal, indutivo, dedutivo e cálculo</div>
+    <div><b>Comportamento</b>personalidade, motivação e julgamento situacional</div>
+    <div><b>Exemplos resolvidos</b>com situações do dia a dia da aviação</div>
+  </div>
+</section>
+
+<!-- 2 · O QUE É -->
+<section class="pg">
+  <p class="kicker">Antes de tudo</p>
+  <h2>O que é um teste SHL<br>e por que ele aparece na seleção</h2>
+  <p class="lead">A SHL é uma empresa internacional de avaliação de pessoas. Os testes dela são usados por grandes empresas, inclusive companhias aéreas, para filtrar candidatos de forma rápida e padronizada, normalmente logo no início do processo seletivo.</p>
+  <p>Na prática, o teste SHL é a primeira "conversa" que a companhia tem com você. Antes de olhar para a sua postura ou para a sua comunicação na dinâmica, ela quer saber duas coisas:</p>
+  <div class="grid2" style="margin:2mm 0 6mm">
+    <div class="card soft"><h4><span class="ico">🧠</span>Você raciocina bem sob pressão?</h4><p>Os testes de aptidão medem como você lida com números, textos e lógica com o relógio correndo, como acontece a bordo.</p></div>
+    <div class="card soft"><h4><span class="ico">🤝</span>O seu jeito combina com a função?</h4><p>Os testes de comportamento mostram como você costuma agir: com pessoas, com regras, com mudanças e com conflitos.</p></div>
+  </div>
+  <h3>O que você vai encontrar neste guia</h3>
+  <ul class="lista">
+    <li>Como o teste funciona: formato, tempo e como a nota é calculada.</li>
+    <li>Os cinco tipos de teste de aptidão, cada um com um exemplo resolvido e explicado.</li>
+    <li>Os testes de personalidade, motivação e julgamento situacional, e o que o recrutador observa.</li>
+    <li>Oito dicas para se preparar e não perder pontos bobos no dia.</li>
+  </ul>
+  <div class="dica" style="margin-top:7mm"><b class="t">Por que treinar faz diferença</b><p>As questões não são difíceis quando você tem tempo. O desafio é o tempo curto. Quem já conhece o formato não perde minutos entendendo o enunciado, e esses minutos viram acertos.</p></div>
+  <p class="nota" style="margin-top:8mm">SHL, OPQ e Verify são marcas da SHL Group. Este guia é independente e não tem ligação com a SHL nem com nenhuma companhia aérea. Todos os exemplos foram criados pelo Cabin Crew para estudo e não são questões reais de prova.</p>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>2</span></div>
+</section>
+
+<!-- 3 · COMO FUNCIONA -->
+<section class="pg">
+  <p class="kicker">Como funciona</p>
+  <h2>O formato do teste</h2>
+  <p class="lead">Cada empresa monta a sua combinação de testes, mas algumas regras valem quase sempre.</p>
+  <div class="grid2" style="margin-bottom:6mm">
+    <div class="card"><h4><span class="ico">💻</span>Online e cronometrado</h4><p>Você recebe um link por e-mail e faz em casa, no computador. Cada parte tem um tempo limite e um cronômetro na tela.</p></div>
+    <div class="card"><h4><span class="ico">📊</span>Nota comparada</h4><p>O resultado sai em percentil: a sua nota é comparada com a de um grupo de candidatos parecido com você. Não basta "ir bem", é preciso ir melhor que a média.</p></div>
+    <div class="card"><h4><span class="ico">✅</span>Contam os acertos</h4><p>Em geral, os testes de aptidão contam só as respostas certas, sem desconto por erro. Leia as instruções da sua prova para confirmar.</p></div>
+    <div class="card"><h4><span class="ico">🔁</span>Pode haver confirmação</h4><p>Algumas empresas aplicam depois uma versão curta, presencial ou supervisionada, para confirmar o resultado. Por isso, nunca faça o teste com ajuda de outra pessoa.</p></div>
+  </div>
+  <h3>Os dois grandes grupos de testes</h3>
+  <table class="dados">
+    <tr><th style="width:30%">Grupo</th><th>O que mede</th><th style="width:26%">Tem resposta certa?</th></tr>
+    <tr><td><b>Aptidão</b></td><td>Raciocínio numérico, verbal, indutivo, dedutivo e cálculo rápido</td><td>Sim. Tem tempo curto.</td></tr>
+    <tr><td><b>Comportamento</b></td><td>Personalidade, motivação e julgamento situacional</td><td>Não existe "certa", mas existe o perfil que a função pede.</td></tr>
+  </table>
+  <div class="dica" style="margin-top:4mm"><b class="t">Na aviação</b><p>As companhias aéreas costumam combinar um ou dois testes de raciocínio com um questionário de comportamento. Quem passa segue para as etapas presenciais: dinâmica de grupo, entrevista e, dependendo da empresa, avaliação de inglês.</p></div>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>3</span></div>
+</section>
+
+<!-- 4 · NUMÉRICO -->
+<section class="pg">
+  <p class="kicker">Aptidão · 1 de 5</p>
+  <h2>Raciocínio numérico</h2>
+  <div class="meta"><span class="chip">Tabelas e gráficos</span><span class="chip">Porcentagem e proporção</span><span class="chip red">Pouco mais de 1 minuto por questão</span></div>
+  <p>Você recebe uma tabela ou um gráfico e tira conclusões com contas simples (porcentagem, média, razão). A matemática é básica: o que pega é ler os dados rápido.</p>
+  <div class="questao">
+    <p class="enun">A tabela mostra três voos de uma base no mesmo sábado. Qual voo teve a maior taxa de ocupação?</p>
+    <table class="dados">
+      <tr><th>Voo</th><th>Assentos</th><th>Passageiros embarcados</th></tr>
+      <tr><td>Rota A</td><td class="n">174</td><td class="n">159</td></tr>
+      <tr><td>Rota B</td><td class="n">186</td><td class="n">177</td></tr>
+      <tr><td>Rota C</td><td class="n">220</td><td class="n">198</td></tr>
+    </table>
+    <ul class="alts duas"><li>A) Rota A</li><li>B) Rota B</li><li>C) Rota C</li><li>D) As três tiveram a mesma ocupação</li></ul>
+  </div>
+  <div class="resp"><b class="t">Resposta: B) Rota B</b><p>Ocupação = passageiros ÷ assentos. A: 159 ÷ 174 ≈ 91,4%. B: 177 ÷ 186 ≈ 95,2%. C: 198 ÷ 220 = 90,0%. A Rota C levou mais gente, mas a pergunta é sobre a taxa, não sobre o total.</p></div>
+  <div class="questao" style="margin-top:0;padding:4mm 6mm">
+    <p class="enun">E se a Rota C tivesse embarcado 11 passageiros a mais, qual seria a ocupação dela?</p>
+    <ul class="alts duas"><li>A) 92,5%</li><li>B) 94,0%</li><li>C) 95,0%</li><li>D) 96,5%</li></ul>
+  </div>
+  <div class="resp"><b class="t">Resposta: C) 95,0%</b><p>198 + 11 = 209 passageiros. 209 ÷ 220 = 0,95, ou seja, 95,0%.</p></div>
+  <div class="dica"><b class="t">Dica</b><p>Estime antes de calcular. Com alternativas bem separadas, uma conta aproximada já mostra a resposta e sobra tempo para as difíceis.</p></div>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>4</span></div>
+</section>
+
+<!-- 5 · VERBAL -->
+<section class="pg">
+  <p class="kicker">Aptidão · 2 de 5</p>
+  <h2>Raciocínio verbal</h2>
+  <div class="meta"><span class="chip">Interpretação de texto</span><span class="chip">Verdadeiro, Falso ou Não é possível afirmar</span></div>
+  <p>Você lê um texto curto e avalia frases sobre ele. O formato mais comum tem três respostas: <b>Verdadeiro</b> (o texto confirma), <b>Falso</b> (o texto contradiz) ou <b>Não é possível afirmar</b> (o texto não dá informação suficiente).</p>
+  <div class="questao">
+    <p class="enun">Bagagem de mão em voos lotados</p>
+    <p style="font-style:italic;color:var(--ink-2)">Em voos com ocupação próxima de 100%, o espaço dos compartimentos superiores costuma acabar antes do fim do embarque. Por isso, muitas companhias aéreas oferecem despachar a bagagem de mão no portão, sem custo para o passageiro. A medida ajuda a evitar atrasos: o embarque termina mais rápido quando os passageiros não precisam procurar espaço dentro da cabine. Quem leva remédios ou documentos na mala deve retirá-los antes de entregá-la.</p>
+  </div>
+  <div class="vf">
+    <div class="h">Frase</div><div class="h">Resposta</div>
+    <div>1. Todas as companhias aéreas cobram para despachar a bagagem de mão no portão.</div><div class="r">Falso</div>
+    <div>2. Embarques em que os passageiros não procuram espaço para as malas tendem a terminar mais rápido.</div><div class="r">Verdadeiro</div>
+    <div>3. A maioria dos passageiros prefere despachar a bagagem de mão.</div><div class="r">Não é possível afirmar</div>
+  </div>
+  <div class="resp"><b class="t">Por quê?</b><p><b>1.</b> O texto diz que muitas companhias oferecem o despacho sem custo, o que contradiz "todas cobram". <b>2.</b> É exatamente o que o texto afirma sobre o embarque. <b>3.</b> O texto não fala da preferência dos passageiros. Pode até ser verdade, mas não dá para afirmar com base no texto.</p></div>
+  <div class="dica"><b class="t">Dica</b><p>Vale só o que está escrito. O erro mais comum é usar o próprio conhecimento ("eu sei que isso é verdade") e marcar Verdadeiro quando a resposta é Não é possível afirmar.</p></div>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>5</span></div>
+</section>
+
+<!-- 6 · INDUTIVO -->
+<section class="pg">
+  <p class="kicker">Aptidão · 3 de 5</p>
+  <h2>Raciocínio indutivo</h2>
+  <div class="meta"><span class="chip">Sequências de figuras</span><span class="chip">Descobrir a regra</span><span class="chip red">Não exige conta</span></div>
+  <p>Aparece uma sequência de figuras e você escolhe a próxima. Não há números nem texto: o teste mede a sua capacidade de enxergar padrões, como movimento, rotação, alternância e contagem.</p>
+  <div class="questao">
+    <p class="enun">Qual figura completa a sequência?</p>
+    <div class="figs">
+      <div><svg class="q" viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="4" fill="#fff" stroke="#313950" stroke-width="2"/><circle cx="13" cy="13" r="5" fill="#d10030"/><line x1="18" y1="30" x2="42" y2="30" stroke="#313950" stroke-width="3"/></svg><div class="num">1</div></div>
+      <span class="sep">›</span>
+      <div><svg class="q" viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="4" fill="#fff" stroke="#313950" stroke-width="2"/><circle cx="47" cy="13" r="5" fill="#d10030"/><line x1="30" y1="18" x2="30" y2="42" stroke="#313950" stroke-width="3"/></svg><div class="num">2</div></div>
+      <span class="sep">›</span>
+      <div><svg class="q" viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="4" fill="#fff" stroke="#313950" stroke-width="2"/><circle cx="47" cy="47" r="5" fill="#d10030"/><line x1="18" y1="30" x2="42" y2="30" stroke="#313950" stroke-width="3"/></svg><div class="num">3</div></div>
+      <span class="sep">›</span>
+      <div><svg class="q" viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="4" fill="#fff" stroke="#313950" stroke-width="2"/><circle cx="13" cy="47" r="5" fill="#d10030"/><line x1="30" y1="18" x2="30" y2="42" stroke="#313950" stroke-width="3"/></svg><div class="num">4</div></div>
+      <span class="sep">›</span>
+      <div><svg class="q" viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="4" fill="#f5f6f9" stroke="#5b6276" stroke-width="2" stroke-dasharray="4 3"/><text x="30" y="38" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="22" fill="#5b6276">?</text></svg><div class="num">5</div></div>
+    </div>
+    <div class="opcoes">
+      <div class="op"><svg class="q" style="width:20mm;height:20mm" viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="4" fill="#fff" stroke="#313950" stroke-width="2"/><circle cx="13" cy="13" r="5" fill="#d10030"/><line x1="18" y1="30" x2="42" y2="30" stroke="#313950" stroke-width="3"/></svg><div>A</div></div>
+      <div class="op"><svg class="q" style="width:20mm;height:20mm" viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="4" fill="#fff" stroke="#313950" stroke-width="2"/><circle cx="13" cy="13" r="5" fill="#d10030"/><line x1="30" y1="18" x2="30" y2="42" stroke="#313950" stroke-width="3"/></svg><div>B</div></div>
+      <div class="op"><svg class="q" style="width:20mm;height:20mm" viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="4" fill="#fff" stroke="#313950" stroke-width="2"/><circle cx="47" cy="13" r="5" fill="#d10030"/><line x1="18" y1="30" x2="42" y2="30" stroke="#313950" stroke-width="3"/></svg><div>C</div></div>
+      <div class="op"><svg class="q" style="width:20mm;height:20mm" viewBox="0 0 60 60"><rect x="3" y="3" width="54" height="54" rx="4" fill="#fff" stroke="#313950" stroke-width="2"/><circle cx="13" cy="47" r="5" fill="#d10030"/><line x1="18" y1="30" x2="42" y2="30" stroke="#313950" stroke-width="3"/></svg><div>D</div></div>
+    </div>
+  </div>
+  <div class="resp"><b class="t">Resposta: A</b><p>Existem duas regras ao mesmo tempo. <b>A bolinha</b> anda um canto no sentido horário a cada figura (cima-esquerda, cima-direita, baixo-direita, baixo-esquerda) e volta para cima-esquerda. <b>A linha</b> alterna entre deitada e em pé. Na figura 5, a bolinha volta para cima-esquerda e a linha fica deitada, como na figura 1. Só a alternativa A respeita as duas regras: B erra a linha, C erra a bolinha e D erra a bolinha.</p></div>
+  <div class="dica"><b class="t">Dica</b><p>Olhe um elemento de cada vez. Primeiro descubra a regra da bolinha e elimine as alternativas erradas. Depois faça o mesmo com a linha. Duas eliminações costumam resolver a questão.</p></div>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>6</span></div>
+</section>
+
+<!-- 7 · DEDUTIVO -->
+<section class="pg">
+  <p class="kicker">Aptidão · 4 de 5</p>
+  <h2>Raciocínio dedutivo</h2>
+  <div class="meta"><span class="chip">Regras e condições</span><span class="chip">Escalas e agendas</span><span class="chip">Lógica</span></div>
+  <p>Você recebe um conjunto de regras e precisa chegar a uma conclusão que obrigatoriamente decorre delas. É muito parecido com montar uma escala de voo: várias restrições ao mesmo tempo.</p>
+  <div class="questao">
+    <p class="enun">A chefe de cabine precisa marcar um treinamento de um dia com quatro comissários, na semana de segunda a sexta. Todos precisam estar presentes.</p>
+    <ul class="lista" style="margin-bottom:3mm">
+      <li>Ana está de férias na segunda e na terça.</li>
+      <li>Bruno está escalado em um voo na quarta-feira.</li>
+      <li>Carla está escalada em um voo na quinta-feira.</li>
+      <li>Diego só fica disponível a partir de quarta-feira.</li>
+    </ul>
+    <p class="enun">Em qual dia o treinamento pode acontecer?</p>
+    <ul class="alts duas"><li>A) Quarta-feira</li><li>B) Quinta-feira</li><li>C) Sexta-feira</li><li>D) Não há dia possível</li></ul>
+  </div>
+  <table class="dados" style="font-size:9.5pt">
+    <tr><th></th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th></tr>
+    <tr><td><b>Ana</b></td><td>✗</td><td>✗</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td><b>Bruno</b></td><td>✓</td><td>✓</td><td>✗</td><td>✓</td><td>✓</td></tr>
+    <tr><td><b>Carla</b></td><td>✓</td><td>✓</td><td>✓</td><td>✗</td><td>✓</td></tr>
+    <tr><td><b>Diego</b></td><td>✗</td><td>✗</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  </table>
+  <div class="resp"><b class="t">Resposta: C) Sexta-feira</b><p>Segunda e terça caem por causa da Ana (e do Diego). Quarta cai por causa do Bruno, e quinta por causa da Carla. Sobra a sexta, o único dia em que os quatro estão livres.</p></div>
+  <div class="dica"><b class="t">Dica</b><p>Monte uma tabela rápida no rascunho, como a de cima, e vá riscando. Em questões com muitas regras, isso evita reler o enunciado várias vezes. Tenha papel e caneta à mão no dia do teste, se as instruções permitirem.</p></div>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>7</span></div>
+</section>
+
+<!-- 8 · CÁLCULO -->
+<section class="pg">
+  <p class="kicker">Aptidão · 5 de 5</p>
+  <h2>Cálculo e agilidade</h2>
+  <div class="meta"><span class="chip">Quatro operações</span><span class="chip">Horários</span><span class="chip red">Muitas questões em poucos minutos</span></div>
+  <p>Contas diretas de somar, subtrair, multiplicar e dividir, sem calculadora e com tempo bem curto. Mede rapidez e precisão. Na aviação, aparecem bem em situações com horários, quantidades de serviço de bordo e trocos.</p>
+  <div class="grid2">
+    <div class="questao" style="margin:0">
+      <p class="enun">312 + ? = 590</p>
+      <ul class="alts"><li>A) 178</li><li>B) 268</li><li>C) 278</li><li>D) 288</li></ul>
+    </div>
+    <div class="questao" style="margin:0">
+      <p class="enun">Um voo decolou às 14h50 e durou 2h35. A que horas pousou?</p>
+      <ul class="alts"><li>A) 16h85</li><li>B) 17h15</li><li>C) 17h25</li><li>D) 17h35</li></ul>
+    </div>
+  </div>
+  <div class="resp" style="margin-top:4mm"><b class="t">Respostas</b><p><b>1. C) 278.</b> É só fazer a conta inversa: 590 − 312 = 278.</p><p><b>2. C) 17h25.</b> 14h50 + 2h = 16h50. 16h50 + 35 min = 17h25. Cuidado com a pegadinha da alternativa A: minuto não passa de 59.</p></div>
+  <div class="questao">
+    <p class="enun">Um voo tem 168 passageiros e cada carrinho de serviço atende 42 pessoas. Quantos carrinhos são necessários para atender todos de uma vez?</p>
+    <ul class="alts duas"><li>A) 3</li><li>B) 4</li><li>C) 5</li><li>D) 6</li></ul>
+  </div>
+  <div class="resp"><b class="t">Resposta: B) 4</b><p>168 ÷ 42 = 4. Dica de cálculo mental: 42 × 4 = 40 × 4 + 2 × 4 = 160 + 8 = 168.</p></div>
+  <div class="dica"><b class="t">Dica</b><p>Treine tabuada e contas com horas por alguns minutos ao dia nas semanas antes do teste. Parece básico, mas é o tipo de prova em que quem treina ganha muito tempo.</p></div>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>8</span></div>
+</section>
+
+<!-- 9 · PERSONALIDADE E MOTIVAÇÃO -->
+<section class="pg">
+  <p class="kicker">Comportamento · 1 de 2</p>
+  <h2>Personalidade e motivação</h2>
+  <div class="meta"><span class="chip">Sem tempo apertado</span><span class="chip">Sem resposta certa</span><span class="chip red">Coerência é tudo</span></div>
+  <h3 style="margin-top:0">Questionário de personalidade (estilo OPQ)</h3>
+  <p>Aparecem blocos de afirmações e você escolhe a que <b>mais</b> parece com você e a que <b>menos</b> parece. Como todas as frases são "boas", não dá para escolher a mais bonita: você precisa priorizar.</p>
+  <div class="bloco">
+    <div class="l h"><div>Afirmação</div><div>Mais</div><div>Menos</div></div>
+    <div class="l"><div>Gosto de conversar com pessoas que acabei de conhecer.</div><div>○</div><div>○</div></div>
+    <div class="l"><div>Prefiro seguir um procedimento claro a improvisar.</div><div>○</div><div>○</div></div>
+    <div class="l"><div>Mantenho a calma quando os planos mudam de última hora.</div><div>○</div><div>○</div></div>
+    <div class="l"><div>Gosto de organizar as tarefas do grupo.</div><div>○</div><div>○</div></div>
+  </div>
+  <p>Ao longo do questionário, os mesmos traços aparecem várias vezes, com frases diferentes. O sistema cruza as respostas para montar o seu perfil e para checar se você foi coerente.</p>
+  <h3>Questionário de motivação</h3>
+  <p>Você lê uma situação de trabalho e diz quanto ela aumenta ou diminui a sua motivação. Exemplo: <i>"Trabalhar em escalas que mudam com frequência…"</i></p>
+  <div class="escala"><div>Diminui muito</div><div>Diminui um pouco</div><div>Não faz diferença</div><div>Aumenta um pouco</div><div>Aumenta muito</div></div>
+  <div class="dica"><b class="t">O que o recrutador observa</b><p>Para comissários, contam muito a comunicação com pessoas, a calma sob pressão, o trabalho em equipe e o respeito a procedimentos. Mesmo assim, não tente "montar" um perfil: respostas forçadas costumam ficar incoerentes e chamam mais atenção do que um traço fraco. Seja honesto e pense em como você age no trabalho, não em casa.</p></div>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>9</span></div>
+</section>
+
+<!-- 10 · JULGAMENTO SITUACIONAL -->
+<section class="pg">
+  <p class="kicker">Comportamento · 2 de 2</p>
+  <h2>Julgamento situacional</h2>
+  <div class="meta"><span class="chip">Cenários de trabalho</span><span class="chip">Escolha a melhor atitude</span></div>
+  <p>O teste apresenta situações do dia a dia e pergunta o que você faria. Às vezes você escolhe uma resposta. Em outras versões, escolhe a atitude <b>mais eficaz</b> e a <b>menos eficaz</b>.</p>
+  <div class="questao">
+    <p class="enun">Durante o embarque, um passageiro conta que tem uma conexão apertada e pede para sentar numa fileira da frente que está vazia, mas pertence a uma tarifa mais cara. A chefe de cabine está na cabine de comando, conversando com o comandante. O que você faz?</p>
+    <ul class="alts">
+      <li>A) Troca o passageiro de lugar, já que o assento está vazio e ele tem pressa.</li>
+      <li>B) Explica com gentileza que não pode fazer a troca sozinho, anota o pedido e leva à chefe de cabine assim que ela estiver disponível, explicando ao passageiro o que será feito.</li>
+      <li>C) Diz que não é possível e segue com o embarque.</li>
+      <li>D) Vai até a cabine de comando e interrompe a conversa para perguntar à chefe de cabine.</li>
+    </ul>
+  </div>
+  <div class="resp"><b class="t">Mais eficaz: B. Menos eficaz: A.</b><p><b>B</b> resolve o problema do passageiro sem passar por cima do procedimento nem da hierarquia: acolhe, encaminha e dá retorno. <b>A</b> é a pior porque descumpre a regra por conta própria e pode gerar problema com outros passageiros e com a empresa. <b>C</b> respeita a regra, mas abandona o passageiro sem alternativa. <b>D</b> interrompe a cabine de comando sem necessidade, por um assunto que pode esperar alguns minutos.</p></div>
+  <div class="dica"><b class="t">Como pensar nessas questões</b><p>A melhor resposta quase sempre junta três coisas: segurança e procedimento em primeiro lugar, respeito à hierarquia e cuidado real com o passageiro. Desconfie das alternativas extremas, tanto a que "resolve tudo" quebrando regras quanto a que só diz não.</p></div>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>10</span></div>
+</section>
+
+<!-- 11 · DICAS -->
+<section class="pg">
+  <p class="kicker">Preparação</p>
+  <h2>8 dicas para o dia do teste</h2>
+  <p class="lead">A maior parte dos pontos perdidos no SHL não vem da dificuldade das questões, mas de detalhes que dá para evitar.</p>
+  <div class="dicas">
+    <div class="d"><div><b>Treine com cronômetro.</b> Saber resolver não basta: é preciso resolver no tempo. Faça simulados cronometrados nas semanas antes.</div></div>
+    <div class="d"><div><b>Prepare o ambiente.</b> Computador (não o celular), internet estável, lugar silencioso e celular no modo silencioso. Avise quem mora com você.</div></div>
+    <div class="d"><div><b>Leia as instruções com calma.</b> Elas dizem se pode usar calculadora e papel, se dá para voltar às questões e quanto tempo há em cada parte. O cronômetro geralmente só começa depois delas.</div></div>
+    <div class="d"><div><b>Não trave numa questão.</b> Se uma estiver tomando tempo demais, escolha a melhor opção e siga. Uma questão difícil vale o mesmo que uma fácil.</div></div>
+    <div class="d"><div><b>Responda tudo.</b> Se as instruções não falam em desconto por erro, não deixe nada em branco no fim do tempo.</div></div>
+    <div class="d"><div><b>No verbal, vale só o texto.</b> Esqueça o que você sabe sobre o assunto e responda apenas com base no que está escrito.</div></div>
+    <div class="d"><div><b>No comportamental, seja coerente.</b> Responda rápido, pela primeira impressão, pensando em como você age no trabalho.</div></div>
+    <div class="d"><div><b>Cuide de você na véspera.</b> Durma bem, coma antes e escolha um horário em que você costuma render. Cansaço e ansiedade derrubam muito o desempenho em prova cronometrada.</div></div>
+  </div>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>11</span></div>
+</section>
+
+<!-- 12 · FIM -->
+<section class="pg escura fim" style="display:flex;flex-direction:column;justify-content:center;gap:6mm;padding:24mm 20mm">
+  <img src="logo-branco.png" alt="Cabin Crew" style="width:52mm;margin-bottom:4mm">
+  <h2>Agora é hora de treinar<br>para valer</h2>
+  <p class="lead">No <b style="color:#fff">Head Hunter</b>, o preparatório completo do Cabin Crew, você pratica cada etapa da seleção do jeito que ela acontece.</p>
+  <div class="grid2">
+    <div class="card"><h4><span class="ico">⏱️</span>Testes de raciocínio</h4><p>Lógica, matemática e interpretação com cronômetro, para ganhar velocidade.</p></div>
+    <div class="card"><h4><span class="ico">🧭</span>Perfil comportamental</h4><p>Descubra os seus traços e entenda como o recrutador enxerga o seu perfil.</p></div>
+    <div class="card"><h4><span class="ico">🗣️</span>Dinâmicas e entrevista</h4><p>As dinâmicas usadas nas seleções, simulado de entrevista e postura.</p></div>
+    <div class="card"><h4><span class="ico">✈️</span>Jornada da sua seleção</h4><p>Escolha a companhia que você quer e siga o passo a passo até o dia da prova.</p></div>
+  </div>
+  <div style="margin-top:4mm"><a class="botao" href="https://cabincrew.com.br/head-hunter">Conheça o Head Hunter › cabincrew.com.br/head-hunter</a></div>
+  <p style="color:#c9cedb;font-size:9.5pt">Também é grátis: simulados ANAC para treinar a prova da banca, em cabincrew.com.br/simulados-anac.</p>
+  <div class="rodape"><span><b>cabincrew.com.br</b> · Guia dos Testes SHL</span><span>12</span></div>
+</section>
+
+</body>
+</html>

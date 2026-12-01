@@ -18,6 +18,7 @@ export default async function Footer() {
               <Link href="/planos" className="inline-flex min-h-9 items-center hover:text-white">Planos</Link>
               <Link href="/loja" className="inline-flex min-h-9 items-center hover:text-white">Loja de apostilas</Link>
               <Link href="/simulados-anac" className="inline-flex min-h-9 items-center hover:text-white">Simulados ANAC grátis</Link>
+              <Link href="/materiais" className="inline-flex min-h-9 items-center hover:text-white">Materiais grátis</Link>
               <Link href="/autenticar" className="inline-flex min-h-9 items-center hover:text-white">Autenticar certificado</Link>
               <Link href="/head-hunter" className="inline-flex min-h-9 items-center hover:text-white">Área do aluno</Link>
               <Link href="/conta" className="inline-flex min-h-9 items-center hover:text-white">Minha conta</Link>
