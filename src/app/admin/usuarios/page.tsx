@@ -8,13 +8,14 @@ import { LiberarEmMassa } from "@/components/LiberacaoMassa";
 import { infoCursos } from "@/lib/cursos-dados";
 import { avatarUrl, getUser } from "@/lib/supabase/server";
 import { SLUGS_CURSOS, nomeCurso, siglaCurso } from "@/lib/cursos";
+import { ORIGENS } from "@/lib/campanhas";
 
 export const metadata: Metadata = { title: "Usuários" };
 export const dynamic = "force-dynamic";
 
 const TAMANHOS = [20, 50, 100, 500];
-type Pessoa = { id: string; nome: string | null; email: string | null; whatsapp: string | null; escola: string | null; cadastro: string; bloqueado: boolean; compras: number };
-type Busca = { q?: string; escola?: string; curso?: string; pag?: string; sit?: string; de?: string; ate?: string; p?: string; n?: string; excluido?: string };
+type Pessoa = { id: string; nome: string | null; email: string | null; whatsapp: string | null; escola: string | null; cadastro: string; bloqueado: boolean; compras: number; origem?: string | null };
+type Busca = { q?: string; origem?: string; escola?: string; curso?: string; pag?: string; sit?: string; de?: string; ate?: string; p?: string; n?: string; excluido?: string };
 
 const CURSOS: Record<string, string> = { "head-hunter": "Com Head Hunter", english: "Com Flight Attendant English", spanish: "Com Flight Attendant Spanish", ambos: "Com HH e English", todos: "Com os três cursos", nenhum: "Sem curso", comprou: "Já comprou algo", plus: "Com Questões Plus" };
 const PAGAMENTO: Record<string, string> = { pago: "Pagos", cortesia: "Cortesia (sem pagamento)", reembolsado: "Reembolsados", sem: "Sem curso" };
@@ -65,6 +66,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
   const lista = todos
     .filter((p) => !q || `${p.nome ?? ""} ${p.email ?? ""} ${p.escola ?? ""}`.toLowerCase().includes(q) || (qDig.length >= 4 && (p.whatsapp ?? "").replace(/\D/g, "").includes(qDig)))
     .filter((p) => !sp.escola || p.escola === sp.escola)
+    .filter((p) => !sp.origem || (sp.origem === "cabincrew" ? !p.origem : p.origem === sp.origem))
     .filter((p) => {
       const c = cursos.get(p.id) ?? [];
       switch (sp.curso) {
@@ -118,6 +120,9 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
         </label>
         <label className="flex flex-col gap-1 text-[13px] font-semibold">Curso
           <select name="curso" defaultValue={sp.curso ?? ""} className={campo}><option value="">Todos</option>{Object.entries(CURSOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        </label>
+        <label className="flex flex-col gap-1 text-[13px] font-semibold">Origem
+          <select name="origem" defaultValue={sp.origem ?? ""} className={campo}><option value="">Todas</option>{Object.entries(ORIGENS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         </label>
         <label className="flex flex-col gap-1 text-[13px] font-semibold">Pagamento
           <select name="pag" defaultValue={sp.pag ?? ""} className={campo}><option value="">Todos</option>{Object.entries(PAGAMENTO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
@@ -182,6 +187,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
                 {p.whatsapp && <span>{p.whatsapp}</span>}
               </span>
               <span className="flex w-[150px] flex-wrap items-center gap-1" aria-label="Cursos e recursos">
+                {p.origem && ORIGENS[p.origem] && <span title={ORIGENS[p.origem]} className="rounded-md bg-[#f1ecff] px-1.5 py-0.5 text-[11px] font-bold text-[#4b2a9a]">{p.origem === "horsky" ? "Horsky" : p.origem === "papo-de-galley" ? "PdG" : p.origem}</span>}
                 {cs.map((c) => <span key={c} title={nomeCurso(c)} className="rounded-md bg-[#eef1ff] px-1.5 py-0.5 text-[11px] font-bold text-navy">{siglaCurso(c)}</span>)}
                 {(() => {
                   const t = tipoPagamento(p.id);
