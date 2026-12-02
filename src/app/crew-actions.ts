@@ -1,5 +1,6 @@
 "use server";
 
+import { getConfig } from "@/lib/config";
 import { revalidatePath } from "next/cache";
 import { avisarAluno } from "@/lib/whatsapp";
 import { COMPANHIAS } from "@/lib/jornada";
@@ -183,7 +184,7 @@ export async function excluirAula(form: FormData) {
 export async function alterarConfig(form: FormData) {
   const { supabase } = await admin();
   const chave = String(form.get("chave"));
-  if (!["forum_ativo", "crew_select_aberto", "manutencao", "anac_para_todos", "plus_cobrar"].includes(chave)) return;
+  if (!["forum_ativo", "crew_select_aberto", "manutencao", "anac_para_todos", "plus_cobrar", "foto_comentar", "foto_ranking"].includes(chave)) return;
   await supabase
     .from("configuracoes")
     .update({ valor: form.get("valor") === "true", updated_at: new Date().toISOString() })
@@ -191,14 +192,33 @@ export async function alterarConfig(form: FormData) {
   revalidatePath("/", "layout");
 }
 
+/** A partir de qual Simulado ANAC a foto de perfil passa a ser exigida (0 = nunca). */
+export async function alterarFotoSimulados(form: FormData) {
+  const { supabase } = await admin();
+  const n = Math.min(50, Math.max(0, Math.round(Number(form.get("valor"))) || 0));
+  await supabase.from("configuracoes")
+    .upsert({ chave: "foto_simulado_a_partir", valor: n, descricao: "Exigir foto nos Simulados ANAC a partir deste simulado (0 = nunca)", updated_at: new Date().toISOString() });
+  revalidatePath("/", "layout");
+}
+
 /* ---------- Simulados (aluno) ---------- */
 export async function iniciarSimulado(form: FormData) {
-  const { supabase, user } = await getUser();
+  const { supabase, user, profile } = await getUser();
   const simulado = Number(form.get("simulado_id"));
   const aula = String(form.get("aula_id") ?? "");
   const cursoAula = UUID.test(aula) ? await cursoDaAula(supabase, aula) : "head-hunter";
   const volta = aula ? `${cursoAula === "head-hunter" ? "/head-hunter" : `/curso/${cursoAula}`}/aula/${aula}` : "/simulados-anac";
   if (!user) redirect(`/entrar?modo=entrar&next=${volta}`);
+  // Simulados ANAC: a partir do N-ésimo simulado (Configurações › Geral), pede a foto de perfil antes de começar
+  const cfg = await getConfig();
+  if (cfg.foto_simulado_a_partir > 0 && profile && !profile.is_admin && !profile.avatar_em) {
+    const { data: anac } = await supabase.from("simulados").select("id").like("origem", "cc-anac%");
+    const ids = (anac ?? []).map((s) => s.id as number);
+    if (ids.includes(simulado)) {
+      const { count } = await supabase.from("tentativas").select("id", { count: "exact", head: true }).eq("user_id", user.id).in("simulado_id", ids);
+      if ((count ?? 0) >= cfg.foto_simulado_a_partir - 1) redirect(`/conta?foto=1&next=${encodeURIComponent("/simulados-anac")}#foto`);
+    }
+  }
   const { data, error } = await supabase.rpc("iniciar_simulado", { p_simulado: simulado });
   if (error || !data) redirect(`${volta}?erro=simulado`);
   // opções escolhidas no aviso antes de começar (Simulados ANAC)

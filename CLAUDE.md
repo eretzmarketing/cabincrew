@@ -61,8 +61,9 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Painel `/admin/materiais` (lista, filtros, CSV, "Liberar novo download" apaga o registro).
   Guia SHL: fonte em `materiais/fonte/guia-testes-shl.html`, gerar com `NODE_PATH=<playwright> node scripts/gerar-guia-shl.cjs` (PDF + capa em `public/img/materiais/`).
 - Central de ajuda pública: `/ajuda` (perguntas em `src/lib/ajuda.ts`, busca em `src/components/CentralAjuda.tsx`). Atualize ao mudar regras.
-- Foto de perfil (SQL 0087): obrigatória para comentar questões (`comentar_questao` levanta 'foto' → aviso com "Colocar foto" em `AcoesQuestao`)
-  e para aparecer no ranking (`ranking_semana`). Simulados continuam livres sem foto.
+- Foto de perfil (SQL 0087/0088): chaves em Configurações › Geral: `foto_comentar` e `foto_ranking` (padrão ligado; SQL usa `config_ligada`)
+  e `foto_simulado_a_partir` (N; 0 = nunca; checado em `iniciarSimulado` só para simulados `cc-anac%`, conta as tentativas ANAC do aluno).
+  Sem foto ao comentar: `comentar_questao` levanta 'foto' → aviso com "Colocar foto" em `AcoesQuestao`. Head Hunter/cursos pagos sempre pedem foto (`crew-gate`).
 - Questões (SQL 0070): Reportar erro (grátis, `questao_reportes`), Comentários e Favoritas = "Questões Plus"
   (`src/components/AcoesQuestao.tsx`, `src/app/questoes-actions.ts`, `src/lib/plus.ts`). Cobrança: chave `plus_cobrar`
   (desligada = grátis para todos); liberação manual em `plus_assinantes` (Admin › Simulados ANAC › Questões Plus ou ficha do aluno).

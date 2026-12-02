@@ -8,16 +8,27 @@ export type Config = {
   anac_para_todos: boolean;
   /** Questões Plus (comentários e favoritas): desligado = grátis para todos */
   plus_cobrar: boolean;
+  /** Foto de perfil obrigatória para comentar questões / aparecer no ranking */
+  foto_comentar: boolean;
+  foto_ranking: boolean;
+  /** Simulados ANAC: pede a foto a partir deste simulado (0 = nunca) */
+  foto_simulado_a_partir: number;
 };
 
-const PADRAO: Config = { forum_ativo: false, crew_select_aberto: true, manutencao: false, anac_para_todos: false, plus_cobrar: false };
+const PADRAO: Config = {
+  forum_ativo: false, crew_select_aberto: true, manutencao: false, anac_para_todos: false, plus_cobrar: false,
+  foto_comentar: true, foto_ranking: true, foto_simulado_a_partir: 0,
+};
 
 /** Chaves liga/desliga do site, lidas uma vez por requisição (funciona também para visitantes). */
 export const getConfig = cache(async (): Promise<Config> => {
   const supabase = await createClient();
   const cfg = { ...PADRAO };
   const aplicar = (chave: string, valor: unknown) => {
-    if (chave in cfg) (cfg as Record<string, unknown>)[chave] = valor === true || valor === "true";
+    if (!(chave in cfg)) return;
+    (cfg as Record<string, unknown>)[chave] = typeof PADRAO[chave as keyof Config] === "number"
+      ? Math.max(0, Math.round(Number(valor)) || 0)
+      : valor === true || valor === "true";
   };
 
   const { data, error } = await supabase.rpc("config_publica");
