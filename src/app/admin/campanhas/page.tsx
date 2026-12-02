@@ -26,6 +26,7 @@ export default async function CampanhasPage() {
         <Titulo sub="Mensagens de WhatsApp ou SMS para vários alunos de uma vez (promoções, avisos, lançamentos). No WhatsApp há intervalo entre os envios para proteger o seu número.">Campanhas</Titulo>
         <div className="flex flex-wrap gap-2">
           <Link href="/admin/campanhas/modelos" className={btnSecundario}>Modelos de mensagem</Link>
+          <Link href="/admin/campanhas/avulsa" className={btnSecundario}>✉️ Mensagem avulsa</Link>
           <Link href="/admin/campanhas/nova?canal=sms" className={btnSecundario}>📱 Campanha por SMS</Link>
           <Link href="/admin/campanhas/nova" className={btnPrimario}>+ Nova campanha</Link>
         </div>

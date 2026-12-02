@@ -138,3 +138,45 @@ export async function mudarStatusCampanha(id: number, status: "enviando" | "paus
   revalidatePath(`/admin/campanhas/${id}`);
   revalidatePath("/admin/campanhas");
 }
+
+/* ---------------------------------------------------------------- mensagem avulsa (texto livre) */
+export type ResultadoAvulsa = { ok?: string; erro?: string };
+
+/** Telefone digitado à mão: 10–11 dígitos viram +55 (Brasil); com código do país, mantém. */
+function normalizarTelefone(t: string) {
+  const d = t.replace(/\D/g, "");
+  if (d.length === 10 || d.length === 11) return `+55${d}`;
+  if (d.length >= 12 && d.length <= 15) return `+${d}`;
+  return null;
+}
+
+/** Admin: envia um texto livre para um aluno (ou número digitado) pelo WhatsApp ou por SMS, e registra no histórico. */
+export async function enviarMensagemLivre(_: ResultadoAvulsa, form: FormData): Promise<ResultadoAvulsa> {
+  const { supabase } = await admin();
+  const canal = String(form.get("canal")) === "sms" ? "sms" : "whatsapp";
+  const userId = /^[0-9a-f-]{36}$/i.test(String(form.get("user_id") ?? "")) ? String(form.get("user_id")) : null;
+  const nome = String(form.get("nome") ?? "").split(" ")[0];
+  const telefone = normalizarTelefone(String(form.get("telefone") ?? ""));
+  if (!telefone) return { erro: "Número inválido. Digite com DDD, por exemplo (11) 98765-4321." };
+  const texto = preencher(String(form.get("texto") ?? "").replace(/\r/g, "").trim(), { nome }).replace(/(Olá|Oi), !/g, "$1!");
+  if (texto.length < 2) return { erro: "Escreva a mensagem." };
+
+  if (canal === "sms") {
+    if (!smsConfigurado()) return { erro: "O SMS não está ligado (Configurações › WhatsApp e SMS)." };
+    if (!numeroSMS(telefone)) return { erro: "SMS só vai para celulares do Brasil." };
+    if (texto.length > 480) return { erro: "O SMS pode ter no máximo 480 caracteres." };
+    const r = await enviarSMS(telefone, texto, `avulsa-${Date.now()}`);
+    await supabase.rpc("sms_registrar", { p_evento: "manual", p_telefone: telefone, p_texto: texto, p_status: r.ok ? "enviada" : "erro", p_erro: r.ok ? null : r.erro });
+    revalidatePath("/admin/whatsapp/historico");
+    return r.ok ? { ok: `SMS enviado para ${telefone} ✓` } : { erro: `SMS não enviado: ${r.erro}` };
+  }
+
+  if (texto.length > 3000) return { erro: "A mensagem passou de 3.000 caracteres." };
+  const r = await enviarWhatsapp(telefone, texto);
+  await supabase.from("whatsapp_envios").insert({
+    user_id: userId, evento: "manual", ref: `avulsa-${Date.now()}`,
+    telefone, texto, status: r.ok ? "enviada" : r.status, erro: r.ok ? null : r.erro,
+  });
+  revalidatePath("/admin/whatsapp/historico");
+  return r.ok ? { ok: `WhatsApp enviado para ${telefone} ✓` } : { erro: `WhatsApp não enviado: ${r.erro}` };
+}
