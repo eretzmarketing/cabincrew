@@ -41,6 +41,8 @@ export default async function ConfiguracoesPage() {
         </div>
         <Chave chave="foto_comentar" ligado={cfg.foto_comentar} titulo="Exigir foto para comentar as questões"
           descricao="Ligado: só comenta quem tem foto de perfil. Desligado: qualquer aluno com acesso aos comentários pode comentar." />
+        <Chave chave="foto_reportar" ligado={cfg.foto_reportar} titulo="Exigir foto para reportar questões"
+          descricao="Ligado: só reporta erro em questão quem tem foto de perfil. Ajuda a evitar contas falsas enviando reportes." />
         <Chave chave="foto_ranking" ligado={cfg.foto_ranking} titulo="Exigir foto para aparecer no ranking"
           descricao="Ligado: quem está sem foto não aparece no ranking para os outros (ele continua vendo a própria posição)." />
         <form action={alterarFotoSimulados} className="flex flex-wrap items-end justify-between gap-4">

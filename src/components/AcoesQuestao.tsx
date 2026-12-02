@@ -1,11 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import AvatarAluno from "@/components/AvatarAluno";
 import {
-  apagarComentario, carregarComentarios, comentarQuestao, curtirComentario, editarComentario, favoritarQuestao, reportarQuestao,
-  type Comentario,
+  apagarComentario, carregarComentarios, comentarQuestao, curtirComentario, editarComentario, favoritarQuestao, reportarQuestao, respostasAnteriores,
+  type Comentario, type RespostaAnterior,
 } from "@/app/questoes-actions";
 
 export type QuestaoAcoes = {
@@ -24,8 +25,10 @@ const botao = "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-fu
  * Ações de uma questão já corrigida: Reportar erro (grátis), Comentários e Favoritar (Questões Plus).
  * Favoritar só aparece no gabarito final da prova.
  */
-export default function AcoesQuestao({ questao, tentativaId, comentarios, plus, favorita, aoFavoritar }: {
+export default function AcoesQuestao({ questao, tentativaId, comentarios, plus, favorita, aoFavoritar, explicacao }: {
   questao: QuestaoAcoes;
+  /** explicação da questão: aparece antes do formulário de reporte */
+  explicacao?: string | null;
   tentativaId: string;
   comentarios: number;
   plus: PlusTela;
@@ -65,7 +68,7 @@ export default function AcoesQuestao({ questao, tentativaId, comentarios, plus, 
           className={`${botao} ${forum ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy"}`}>
           <span aria-hidden="true">💬</span>Comentar questão{total ? ` (${total})` : ""}
         </button>
-        <button type="button" onClick={() => dialogo.current?.showModal()}
+        <button type="button" onClick={() => { dialogo.current?.dispatchEvent(new Event("abrir")); dialogo.current?.showModal(); }}
           className={`${botao} border-line bg-white text-ink-2 hover:border-brand hover:text-brand-deep`}>
           <span aria-hidden="true">🚩</span>Reportar questão
         </button>
@@ -75,7 +78,7 @@ export default function AcoesQuestao({ questao, tentativaId, comentarios, plus, 
       {aviso && aviso !== "plus" && <p role="alert" className="text-[14px] font-semibold text-brand-deep">{aviso}</p>}
       {forum && plus.tem && <Forum questaoId={questao.id} aoMudarTotal={setTotal} />}
 
-      <ReportarDialog ref={dialogo} questao={questao} tentativaId={tentativaId} />
+      <ReportarDialog ref={dialogo} questao={questao} tentativaId={tentativaId} explicacao={explicacao ?? null} />
     </div>
   );
 }
@@ -138,7 +141,25 @@ const TIPOS: [string, string][] = [
   ["outro", "Outro problema"],
 ];
 
-function ReportarDialog({ ref, questao, tentativaId }: { ref: React.Ref<HTMLDialogElement>; questao: QuestaoAcoes; tentativaId: string }) {
+const dataBR = (d: string) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+
+function ReportarDialog({ ref, questao, tentativaId, explicacao }: { ref: React.RefObject<HTMLDialogElement | null>; questao: QuestaoAcoes; tentativaId: string; explicacao: string | null }) {
+  // 1º a explicação e as respostas que a equipe já deu; só depois o formulário de reporte
+  const [etapa, setEtapa] = useState<"antes" | "form">(explicacao ? "antes" : "form");
+  const [anteriores, setAnteriores] = useState<RespostaAnterior[] | null>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    const abrir = () => {
+      if (anteriores) { setEtapa(explicacao || anteriores.length ? "antes" : "form"); return; }
+      respostasAnteriores(questao.id).then((r) => {
+        setAnteriores(r);
+        if (r.length) setEtapa("antes");
+      });
+    };
+    d.addEventListener("abrir", abrir);
+    return () => d.removeEventListener("abrir", abrir);
+  }, [ref, questao.id, anteriores, explicacao]);
   const [tipo, setTipo] = useState("gabarito");
   const [msg, setMsg] = useState("");
   const [estado, setEstado] = useState<"" | "ok" | string>("");
@@ -187,6 +208,38 @@ function ReportarDialog({ ref, questao, tentativaId }: { ref: React.Ref<HTMLDial
               </div>
             )}
           </div>
+          {etapa === "antes" ? (
+            <>
+              {explicacao && (
+                <div className="flex items-start gap-3">
+                  <Image src="/img/avatar-cabincrew.png" alt="" width={40} height={40} className="mt-1 shrink-0 rounded-full" />
+                  <div className="flex flex-col gap-1 rounded-2xl rounded-tl-sm border border-line bg-white px-4 py-3">
+                    <strong className="font-display text-[13px] text-brand-strong">Instrutor Cabin Crew explica</strong>
+                    <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink">{explicacao}</p>
+                  </div>
+                </div>
+              )}
+              {anteriores === null && !explicacao && <p className="text-[14px] text-muted">Carregando…</p>}
+              {!!anteriores?.length && (
+                <div className="flex flex-col gap-2 rounded-2xl border border-[#bfe6cf] bg-[#eefaf2] p-4">
+                  <strong className="font-display text-[15px] text-[#0f4d2c]">Esta questão já foi analisada pela nossa equipe</strong>
+                  {anteriores.map((r, i) => (
+                    <div key={i} className="flex flex-col gap-0.5 border-t border-[#bfe6cf] pt-2 first-of-type:border-0 first-of-type:pt-0">
+                      <span className="text-[12px] font-semibold text-[#0f6b3a]">
+                        {r.status === "corrigido" ? "✏️ Questão corrigida" : "✓ Sem erro"} · {dataBR(r.respondido_em)}
+                      </span>
+                      <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink">{r.resposta}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <p className="text-[15px] text-ink-2">Leu e ainda acha que há um erro nesta questão? Conte para a equipe.</p>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <button type="button" onClick={fechar} className="min-h-12 flex-1 cursor-pointer rounded-full bg-navy px-6 font-display font-bold text-white">Entendi, obrigado</button>
+                <button type="button" onClick={() => setEtapa("form")} className="min-h-12 flex-1 cursor-pointer rounded-full border-2 border-line px-6 font-display font-bold text-navy hover:border-brand hover:text-brand-deep">Ainda quero reportar</button>
+              </div>
+            </>
+          ) : (<>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-[15px] font-semibold">O que está errado?</legend>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -203,11 +256,12 @@ function ReportarDialog({ ref, questao, tentativaId }: { ref: React.Ref<HTMLDial
               placeholder="Ex.: pelo RBAC 121, a resposta certa seria a C."
               className="rounded-xl border border-[#c9cedb] px-4 py-3 text-[15px] font-normal outline-none focus:border-navy" />
           </label>
-          {estado && <p role="alert" className="rounded-xl bg-brand-soft px-4 py-3 text-[14px] font-semibold text-brand-deep">{estado}</p>}
+          {estado && <AvisoErro erro={estado} />}
           <button type="button" onClick={enviar} disabled={pend}
             className="min-h-12 cursor-pointer rounded-full bg-brand-strong px-6 py-3 font-display text-[16px] font-bold text-white hover:bg-brand-deep disabled:opacity-60">
             {pend ? "Enviando…" : "Reportar erro"}
           </button>
+          </>)}
         </div>
       )}
     </dialog>
@@ -278,7 +332,7 @@ function AvisoErro({ erro }: { erro: string }) {
   const voltar = typeof window === "undefined" ? "/simulados-anac" : window.location.pathname + window.location.search;
   return (
     <div role="alert" className="flex flex-col gap-2 rounded-xl border border-brand-line bg-brand-soft px-4 py-3 text-[14px] text-brand-deep sm:flex-row sm:items-center sm:justify-between">
-      <span><strong>Falta a sua foto de perfil.</strong> Para comentar, coloque uma foto: assim a turma sabe com quem está conversando.</span>
+      <span><strong>Falta a sua foto de perfil.</strong> Para comentar ou reportar, coloque uma foto de perfil. Isso ajuda a manter a comunidade segura e sem contas falsas.</span>
       <a href={`/conta?foto=1&next=${encodeURIComponent(voltar)}#foto`} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-brand-strong px-4 font-display font-bold text-white hover:bg-brand-deep">Colocar foto</a>
     </div>
   );

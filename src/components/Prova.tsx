@@ -257,7 +257,7 @@ export default function Prova({
           {corrige && correcao[q.id]?.explicacao && <ExplicacaoInstrutor key={`exp-${q.id}`} texto={correcao[q.id].explicacao!} />}
           {plus && corrige && correcao[q.id] && (
             <div className="border-t border-line pt-4">
-              <AcoesQuestao key={q.id} questao={{ id: q.id, enunciado: q.enunciado, alternativas: q.alternativas, correta: correcao[q.id].correta }}
+              <AcoesQuestao key={q.id} explicacao={correcao[q.id].explicacao} questao={{ id: q.id, enunciado: q.enunciado, alternativas: q.alternativas, correta: correcao[q.id].correta }}
                 tentativaId={tentativaId} comentarios={comentarios[q.id] ?? 0} plus={plus} />
             </div>
           )}

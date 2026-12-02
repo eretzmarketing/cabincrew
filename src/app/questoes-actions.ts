@@ -29,6 +29,16 @@ function mensagemErro(m: string | undefined, padrao: string): Erro {
 
 /* ------------------------------------------------------------------ Reportar erro */
 
+export type RespostaAnterior = { resposta: string; status: string; respondido_em: string };
+
+/** Respostas que a equipe já deu a reportes desta questão (mostradas antes de o aluno reportar de novo). */
+export async function respostasAnteriores(questao: string): Promise<RespostaAnterior[]> {
+  if (!UUID.test(questao)) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("respostas_reportes", { p_questao: questao });
+  return error ? [] : ((data ?? []) as RespostaAnterior[]);
+}
+
 export async function reportarQuestao(questao: string, tentativa: string, tipo: string, mensagem: string): Promise<{ ok: true } | Erro> {
   if (!UUID.test(questao)) return { erro: "Questão inválida." };
   const { supabase, user, profile } = await getUser();
