@@ -43,7 +43,7 @@ export default async function ResultadoPage({ params, searchParams }: { params: 
       ])
     : [{} as Record<string, number>, { data: [] }, { maior: 0 }];
   const favoritas = new Set(((favs ?? []) as { questao_id: string }[]).map((f) => f.questao_id));
-  const plusTela = { cobrar: plus.cobrar, preco: plus.preco, tem: plus.tem };
+  const plusTela = { cobrar: plus.cobrar, preco: plus.preco, tem: plus.tem, semFoto: plus.semFoto };
   const nota = tentativa.nota ?? 0;
   const aprovado = nota >= simulado.nota_minima;
   const emBranco = gabarito.filter((q) => !q.resposta).length;

@@ -34,7 +34,7 @@ export const AJUDA: Categoria[] = [
       { p: "O que é o Questões Plus?", r: "São recursos extras nas questões: comentar e tirar dúvidas com outros alunos em cada questão, favoritar as questões que você quer revisar e fazer um simulado só com as suas favoritas." },
       { p: "Como funciona o simulado das favoritas?", r: "Quando você tem 20 questões favoritas no mesmo bloco, libera um simulado daquele bloco com 20 questões sorteadas das suas favoritas, em 30 minutos. Você pode favoritar quantas quiser.", dicas: ["Favorite as questões que errou ou acertou no chute.", "Refaça o simulado das favoritas até acertar quase tudo."] },
       { p: "Quando posso comentar ou favoritar?", r: "Depois de terminar o simulado e ver o gabarito. Assim ninguém vê a resposta antes de tentar." },
-      { p: "Como consigo o Questões Plus?", r: "Ele pode vir liberado pela sua escola parceira ou pela nossa equipe. Para saber como ter, abra um chamado em [Suporte](/conta/suporte)." },
+      { p: "Como consigo o Questões Plus?", r: "É grátis: basta colocar uma foto de perfil em [Minha conta](/conta?foto=1#foto). A foto ajuda a manter a comunidade segura e sem contas falsas. Com ela, os comentários e as favoritas são liberados na hora." },
     ],
   },
   {

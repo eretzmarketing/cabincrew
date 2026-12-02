@@ -184,7 +184,7 @@ export async function excluirAula(form: FormData) {
 export async function alterarConfig(form: FormData) {
   const { supabase } = await admin();
   const chave = String(form.get("chave"));
-  if (!["forum_ativo", "crew_select_aberto", "manutencao", "anac_para_todos", "plus_cobrar", "foto_comentar", "foto_reportar", "foto_ranking"].includes(chave)) return;
+  if (!["forum_ativo", "crew_select_aberto", "manutencao", "anac_para_todos", "plus_cobrar", "foto_comentar", "foto_reportar", "foto_plus", "foto_ranking"].includes(chave)) return;
   await supabase
     .from("configuracoes")
     .update({ valor: form.get("valor") === "true", updated_at: new Date().toISOString() })

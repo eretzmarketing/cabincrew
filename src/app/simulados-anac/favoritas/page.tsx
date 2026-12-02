@@ -23,7 +23,7 @@ export default async function Favoritas({ searchParams }: { searchParams: Promis
   const contagem = new Map<string, number>(ORDEM.map((b) => [b, 0]));
   for (const f of lista) contagem.set(blocoDe(f.categoria), (contagem.get(blocoDe(f.categoria)) ?? 0) + 1);
   const blocos = [...contagem].sort(([a], [b]) => (ORDEM.indexOf(a) + 1 || (a === OUTRAS ? 99 : 50)) - (ORDEM.indexOf(b) + 1 || (b === OUTRAS ? 99 : 50)));
-  const plusTela = { cobrar: plus.cobrar, preco: plus.preco, tem: plus.tem };
+  const plusTela = { cobrar: plus.cobrar, preco: plus.preco, tem: plus.tem, semFoto: plus.semFoto };
 
   return (
     <main className="bg-soft pb-20">

@@ -49,7 +49,7 @@ export default async function SimuladoPage({ params, searchParams }: { params: P
         saidasIniciais={(tentativa as Tentativa & { saidas_aba?: number }).saidas_aba ?? 0}
         gabaritoImediato={!!(tentativa as Tentativa & { gabarito_imediato?: boolean }).gabarito_imediato}
         autoProxima={!!(tentativa as Tentativa & { auto_proxima?: boolean }).auto_proxima}
-        plus={plus.pronto ? { cobrar: plus.cobrar, preco: plus.preco, tem: plus.tem } : null}
+        plus={plus.pronto ? { cobrar: plus.cobrar, preco: plus.preco, tem: plus.tem, semFoto: plus.semFoto } : null}
         comentarios={comentarios}
       />
     </main>

@@ -15,7 +15,7 @@ export type QuestaoAcoes = {
   alternativas: { letra: string; texto: string | null }[];
   correta: string | null;
 };
-export type PlusTela = { cobrar: boolean; preco: number; tem: boolean };
+export type PlusTela = { cobrar: boolean; preco: number; tem: boolean; semFoto?: boolean };
 
 const preco = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -117,6 +117,22 @@ export function BarraFavoritas({ inicial, minimo, plus }: { inicial: number; min
 /* ------------------------------------------------------------------ aviso do plano */
 
 export function AvisoPlus({ plus }: { plus: PlusTela }) {
+  if (plus.semFoto) {
+    const voltar = typeof window === "undefined" ? "/simulados-anac" : window.location.pathname + window.location.search;
+    return (
+      <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#e0a100] bg-[#fffaf0] p-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-1">
+          <strong className="font-display text-[17px] text-navy">⭐ Libere o Questões Plus de graça</strong>
+          <span className="text-[14px] leading-relaxed text-ink-2">
+            Coloque uma foto de perfil e libere na hora os comentários das questões e o seu simulado de favoritas. A foto ajuda a manter a comunidade segura e sem contas falsas.
+          </span>
+        </div>
+        <a href={`/conta?foto=1&next=${encodeURIComponent(voltar)}#foto`} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-navy px-5 text-[14px] font-semibold text-white hover:bg-navy-deep">
+          Colocar foto
+        </a>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#e0a100] bg-[#fffaf0] p-4 md:flex-row md:items-center md:justify-between">
       <div className="flex flex-col gap-1">

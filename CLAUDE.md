@@ -69,6 +69,7 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
 - Questões (SQL 0070): Reportar erro (grátis, `questao_reportes`), Comentários e Favoritas = "Questões Plus"
   (`src/components/AcoesQuestao.tsx`, `src/app/questoes-actions.ts`, `src/lib/plus.ts`). Cobrança: chave `plus_cobrar`
   (desligada = grátis para todos); liberação manual em `plus_assinantes` (Admin › Simulados ANAC › Questões Plus ou ficha do aluno).
+  Desde o SQL 0090 o Plus é liberado por foto de perfil (chave `foto_plus`, padrão ligado; `plus_falta_foto`, `plus_status.sem_foto`): sem foto, `AvisoPlus` convida a colocar foto.
   Cobrança automática mensal pelo Mercado Pago ainda não existe (origem 'compra' já prevista na tabela).
   Simulado de favoritas (SQL 0071): por bloco, 20 sorteadas das favoritas do bloco, 30 min; libera com 20 favoritas no bloco.
 - Liberação em massa e regras por escola (SQL 0075): botão "🎁 Liberar em massa" em `/admin/usuarios` (marcados ou todos do filtro)

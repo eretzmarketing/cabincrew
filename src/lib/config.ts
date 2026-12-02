@@ -11,6 +11,8 @@ export type Config = {
   /** Foto de perfil obrigatória para comentar questões / aparecer no ranking */
   foto_comentar: boolean;
   foto_reportar: boolean;
+  /** Questões Plus só para quem tem foto de perfil */
+  foto_plus: boolean;
   foto_ranking: boolean;
   /** Simulados ANAC: pede a foto a partir deste simulado (0 = nunca) */
   foto_simulado_a_partir: number;
@@ -18,7 +20,7 @@ export type Config = {
 
 const PADRAO: Config = {
   forum_ativo: false, crew_select_aberto: true, manutencao: false, anac_para_todos: false, plus_cobrar: false,
-  foto_comentar: true, foto_reportar: true, foto_ranking: true, foto_simulado_a_partir: 0,
+  foto_comentar: true, foto_reportar: true, foto_plus: true, foto_ranking: true, foto_simulado_a_partir: 0,
 };
 
 /** Chaves liga/desliga do site, lidas uma vez por requisição (funciona também para visitantes). */

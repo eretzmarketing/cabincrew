@@ -39,6 +39,8 @@ export default async function ConfiguracoesPage() {
           <h2 className="font-display text-xl font-extrabold">Foto de perfil</h2>
           <p className="text-[15px] text-ink-2">Quando a foto é obrigatória, o aluno vê um aviso com o botão “Colocar foto” e volta para onde estava depois de enviar. O Head Hunter e os cursos pagos sempre pedem a foto.</p>
         </div>
+        <Chave chave="foto_plus" ligado={cfg.foto_plus} titulo="Questões Plus só para quem tem foto"
+          descricao="Ligado: os comentários das questões e as favoritas (Questões Plus) ficam liberados de graça para quem coloca foto de perfil. Quem está sem foto vê o convite “Libere o Questões Plus de graça” com o botão para colocar a foto." />
         <Chave chave="foto_comentar" ligado={cfg.foto_comentar} titulo="Exigir foto para comentar as questões"
           descricao="Ligado: só comenta quem tem foto de perfil. Desligado: qualquer aluno com acesso aos comentários pode comentar." />
         <Chave chave="foto_reportar" ligado={cfg.foto_reportar} titulo="Exigir foto para reportar questões"

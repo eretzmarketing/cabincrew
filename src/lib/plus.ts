@@ -1,18 +1,18 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Questões Plus: comentários (fórum de cada questão) e favoritas. */
-export type PlusStatus = { cobrar: boolean; preco: number; tem: boolean; ate: string | null };
+export type PlusStatus = { cobrar: boolean; preco: number; tem: boolean; ate: string | null; semFoto: boolean };
 
 export const PLUS_NOME = "Questões Plus";
 export const FAVORITAS_MINIMO = 20;
-export const PLUS_PADRAO: PlusStatus = { cobrar: false, preco: 29.9, tem: true, ate: null };
+export const PLUS_PADRAO: PlusStatus = { cobrar: false, preco: 29.9, tem: true, ate: null, semFoto: false };
 
 /** Situação do aluno logado. Sem o SQL 0070, os recursos ficam escondidos (tem = false, sem cobrança). */
 export async function plusStatus(supabase: SupabaseClient): Promise<PlusStatus & { pronto: boolean }> {
   const { data, error } = await supabase.rpc("plus_status");
-  if (error || !data) return { cobrar: false, preco: 29.9, tem: false, ate: null, pronto: false };
-  const d = data as Partial<PlusStatus>;
-  return { cobrar: !!d.cobrar, preco: Number(d.preco ?? 29.9), tem: !!d.tem, ate: d.ate ?? null, pronto: true };
+  if (error || !data) return { cobrar: false, preco: 29.9, tem: false, ate: null, semFoto: false, pronto: false };
+  const d = data as Partial<PlusStatus> & { sem_foto?: boolean };
+  return { cobrar: !!d.cobrar, preco: Number(d.preco ?? 29.9), tem: !!d.tem, ate: d.ate ?? null, semFoto: !!d.sem_foto, pronto: true };
 }
 
 /** Quantos comentários cada questão tem. */
