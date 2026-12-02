@@ -22,6 +22,7 @@ const TIPOS: Record<string, string> = {
 function mensagemErro(m: string | undefined, padrao: string): Erro {
   if (!m) return { erro: padrao };
   if (m.includes("plus")) return { erro: "plus", plus: true };
+  if (m === "foto") return { erro: "foto" };
   if (/function .* does not exist|Could not find the function/i.test(m)) return { erro: "Recurso em preparação. Tente de novo mais tarde." };
   return { erro: m.length < 160 ? m : padrao };
 }

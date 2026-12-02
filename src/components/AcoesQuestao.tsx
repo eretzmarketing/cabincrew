@@ -272,6 +272,18 @@ function Editor({ valor, setValor, placeholder, rotulo, aoEnviar, aoCancelar, pe
   );
 }
 
+/** Mensagem de erro dos comentários; sem foto de perfil, mostra o botão para colocar a foto e voltar. */
+function AvisoErro({ erro }: { erro: string }) {
+  if (erro !== "foto") return <p role="alert" className="text-[14px] font-semibold text-brand-deep">{erro}</p>;
+  const voltar = typeof window === "undefined" ? "/simulados-anac" : window.location.pathname + window.location.search;
+  return (
+    <div role="alert" className="flex flex-col gap-2 rounded-xl border border-brand-line bg-brand-soft px-4 py-3 text-[14px] text-brand-deep sm:flex-row sm:items-center sm:justify-between">
+      <span><strong>Falta a sua foto de perfil.</strong> Para comentar, coloque uma foto: assim a turma sabe com quem está conversando.</span>
+      <a href={`/conta?foto=1&next=${encodeURIComponent(voltar)}#foto`} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-brand-strong px-4 font-display font-bold text-white hover:bg-brand-deep">Colocar foto</a>
+    </div>
+  );
+}
+
 function Forum({ questaoId, aoMudarTotal }: { questaoId: string; aoMudarTotal: (n: number) => void }) {
   const [itens, setItens] = useState<Comentario[] | null>(null);
   const [erro, setErro] = useState("");
@@ -308,7 +320,7 @@ function Forum({ questaoId, aoMudarTotal }: { questaoId: string; aoMudarTotal: (
         <span className="hidden text-[13px] text-muted sm:inline">Seja gentil e ajude quem está estudando ✈️</span>
       </div>
       <Editor valor={novo} setValor={setNovo} placeholder="Escreva um comentário ou tire sua dúvida…" rotulo="Publicar" aoEnviar={publicar} pend={pend} />
-      {erro && <p role="alert" className="text-[14px] font-semibold text-brand-deep">{erro}</p>}
+      {erro && <AvisoErro erro={erro} />}
       {itens === null ? (
         <p className="text-[14px] text-muted">Carregando comentários…</p>
       ) : !principais.length ? (
@@ -396,7 +408,7 @@ function ItemComentario({ c, questaoId, recarregar, podeResponder }: { c: Coment
             ) : <button type="button" onClick={() => setApagar(true)} className="min-h-9 cursor-pointer rounded-full px-2 text-muted hover:text-brand-deep">Apagar</button>)}
           </div>
         )}
-        {erro && <p role="alert" className="text-[13px] font-semibold text-brand-deep">{erro}</p>}
+        {erro && <AvisoErro erro={erro} />}
         {resp && (
           <div className="mt-1">
             <Editor valor={txtResp} setValor={setTxtResp} placeholder={`Responder ${c.autor}…`} rotulo="Responder" pend={pend} autoFocus

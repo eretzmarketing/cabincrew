@@ -88,7 +88,7 @@ export default async function ContaPage({ searchParams }: { searchParams: Promis
   const { supabase, user, profile } = await getUser();
   if (!user || !profile) redirect("/entrar?modo=entrar&next=/conta");
 
-  const voltar = sp.next?.startsWith("/head-hunter") ? sp.next : sp.foto ? "/head-hunter" : null;
+  const voltar = sp.next && /^\/(?![/\\])/.test(sp.next) ? sp.next : sp.foto ? "/head-hunter" : null;
   const [r, nomesCert, { data: certs }, { data: pedidosLoja }, { count: chamados }] = await Promise.all([
     resumoAluno(supabase, user.id),
     nomesCursos(),
@@ -107,11 +107,11 @@ export default async function ContaPage({ searchParams }: { searchParams: Promis
     <section id="foto" className="flex scroll-mt-6 flex-col gap-4 rounded-[20px] border border-line bg-white p-6">
       <div className="flex flex-col gap-1">
         <h2 className="font-display text-xl font-bold">Foto de perfil</h2>
-        <p className="text-[15px] text-ink-2">Obrigatória para usar o Head Hunter e os simulados.</p>
+        <p className="text-[15px] text-ink-2">Obrigatória para usar o Head Hunter, comentar as questões e aparecer no ranking.</p>
       </div>
       <AvatarForm atual={avatarUrl(user.id, profile.avatar_em)} iniciais={iniciais} obrigatoria={precisaFoto} />
       {profile.avatar_em && voltar && (
-        <Link href={voltar} className="inline-flex min-h-12 items-center self-start rounded-full bg-brand-strong px-6 font-display font-bold text-white hover:bg-brand-deep">Continuar para o Head Hunter →</Link>
+        <Link href={voltar} className="inline-flex min-h-12 items-center self-start rounded-full bg-brand-strong px-6 font-display font-bold text-white hover:bg-brand-deep">Continuar de onde parei →</Link>
       )}
     </section>
   );
