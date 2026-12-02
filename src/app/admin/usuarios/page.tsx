@@ -9,6 +9,7 @@ import { infoCursos } from "@/lib/cursos-dados";
 import { avatarUrl, getUser } from "@/lib/supabase/server";
 import { SLUGS_CURSOS, nomeCurso, siglaCurso } from "@/lib/cursos";
 import { ORIGENS } from "@/lib/campanhas";
+import { MATERIAIS } from "@/lib/materiais";
 
 export const metadata: Metadata = { title: "Usuários" };
 export const dynamic = "force-dynamic";
@@ -28,14 +29,21 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
   const POR_PAGINA = TAMANHOS.includes(Number(sp.n)) ? Number(sp.n) : 50;
   const paginaPedida = Math.max(1, Number(sp.p) || 1);
   const { supabase } = await getUser();
-  const [{ data: pessoas }, { data: admins }, { data: acs }, listaCursos, { data: plusRows }, { data: comprasRows }] = await Promise.all([
+  const [{ data: pessoas }, { data: admins }, { data: acs }, listaCursos, { data: plusRows }, { data: comprasRows }, { data: downloadsRows }] = await Promise.all([
     supabase.rpc("admin_publico_campanha"),
     supabase.from("profiles").select("id, nome, apelido, whatsapp, escola, created_at, avatar_em").eq("is_admin", true),
     supabase.from("acessos").select("user_id, produto, status, expira_em"),
     infoCursos(),
     supabase.from("plus_assinantes").select("user_id, ate"),
     supabase.from("compras").select("user_id, email, valor, status"),
+    supabase.from("material_downloads").select("user_id, material, baixado_em"), // sem o SQL 0086, volta vazio
   ]);
+  // quem baixou materiais grátis (📄 ao lado do nome)
+  const baixou = new Map<string, string[]>();
+  for (const d of (downloadsRows ?? []) as { user_id: string; material: string; baixado_em: string }[]) {
+    const t = `${MATERIAIS.find((m) => m.slug === d.material)?.titulo ?? d.material} em ${new Date(d.baixado_em).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}`;
+    baixou.set(d.user_id, [...(baixou.get(d.user_id) ?? []), t]);
+  }
   const agora = new Date().toISOString();
   const cursos = new Map<string, string[]>();
   for (const a of (acs ?? []) as { user_id: string; produto: string; status: string; expira_em: string | null }[]) {
@@ -178,7 +186,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
               <Link href={`/admin/usuarios/${p.id}`} className="flex min-w-0 flex-[1_1_230px] items-center gap-3" aria-label={`Ver ficha de ${nome}`}>
                 <AvatarAluno src={avatarUrl(p.id, fotoDe.get(p.id) ?? null)} nome={nome} />
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate font-semibold text-navy">{nome}{p.bloqueado && <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 align-middle text-[11px] font-bold text-brand-deep">BANIDO</span>}</span>
+                  <span className="truncate font-semibold text-navy">{nome}{baixou.has(p.id) && <span role="img" aria-label={`Baixou: ${baixou.get(p.id)!.join("; ")}`} title={`Baixou: ${baixou.get(p.id)!.join("; ")}`} className="ml-1.5 align-middle text-[15px]">📄</span>}{p.bloqueado && <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 align-middle text-[11px] font-bold text-brand-deep">BANIDO</span>}</span>
                   <span className="truncate text-[13px] text-muted">{p.email ?? ""}{p.escola ? ` · ${p.escola}` : ""}</span>
                 </span>
               </Link>
