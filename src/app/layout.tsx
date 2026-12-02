@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import RegistrarApp from "@/components/RegistrarApp";
 import localFont from "next/font/local";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -31,7 +32,11 @@ export const metadata: Metadata = {
     "O preparatório que acompanha você em cada fase da seleção para comissário de voo.",
   openGraph: { siteName: "Cabin Crew", locale: "pt_BR", type: "website" },
   twitter: { card: "summary_large_image" },
+  applicationName: "Cabin Crew",
+  appleWebApp: { capable: true, title: "Cabin Crew", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#232a3d" };
 
 /** Em manutenção, só passam administradores, o login da equipe (/entrar?equipe) e o retorno do login. */
 function liberadoNaManutencao(path: string, search: string) {
@@ -56,6 +61,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="pt-BR" className={`${inter.variable} ${montserrat.variable}`}>
       <body className="font-sans antialiased min-h-screen flex flex-col">
         <Suspense fallback={null}><BarraNavegacao /></Suspense>
+        <RegistrarApp />
         {bloqueado ? (
           <EmBreve logado={!!user} />
         ) : (

@@ -60,6 +60,8 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Downloads (SQL 0086): tabela `material_downloads`, 1 por aluno e material (RPC `registrar_download`, 10 min de tolerância; admin baixa sempre).
   Painel `/admin/materiais` (lista, filtros, CSV, "Liberar novo download" apaga o registro).
   Guia SHL: fonte em `materiais/fonte/guia-testes-shl.html`, gerar com `NODE_PATH=<playwright> node scripts/gerar-guia-shl.cjs` (PDF + capa em `public/img/materiais/`).
+- App (PWA): `src/app/manifest.ts`, ícones em `public/icons/`, service worker `public/sw.js` (só guarda `public/offline.html`; o resto sempre da rede).
+  Registro + convite de instalação: `RegistrarApp` (layout) e `InstalarApp` (cartão em /conta e passo a passo em `/app`). Push ainda não existe.
 - Central de ajuda pública: `/ajuda` (perguntas em `src/lib/ajuda.ts`, busca em `src/components/CentralAjuda.tsx`). Atualize ao mudar regras.
 - Foto de perfil (SQL 0087/0088): chaves em Configurações › Geral: `foto_comentar` e `foto_ranking` (padrão ligado; SQL usa `config_ligada`)
   e `foto_simulado_a_partir` (N; 0 = nunca; checado em `iniciarSimulado` só para simulados `cc-anac%`, conta as tentativas ANAC do aluno).

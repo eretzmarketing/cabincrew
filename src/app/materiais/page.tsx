@@ -12,6 +12,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const TOLERANCIA_MS = 10 * 60 * 1000;
+/** hora atual (página dinâmica: calculada a cada acesso) */
+const agora = () => Date.now();
 const dataBR = (d: string) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
 export default async function MateriaisPage({ searchParams }: { searchParams: Promise<{ baixar?: string; ja?: string }> }) {
@@ -23,7 +25,7 @@ export default async function MateriaisPage({ searchParams }: { searchParams: Pr
     const { data } = await supabase.from("material_downloads").select("material, baixado_em").eq("user_id", user.id);
     for (const d of data ?? []) baixados.set(d.material, d.baixado_em);
   }
-  const bloqueado = (slug: string) => { const em = baixados.get(slug); return !!em && Date.now() - new Date(em).getTime() > TOLERANCIA_MS; };
+  const bloqueado = (slug: string) => { const em = baixados.get(slug); return !!em && agora() - new Date(em).getTime() > TOLERANCIA_MS; };
   const pedido = user ? MATERIAIS.find((m) => m.slug === baixar && !bloqueado(m.slug)) : undefined;
   const jaBaixou = user ? MATERIAIS.find((m) => (m.slug === ja || m.slug === baixar) && bloqueado(m.slug)) : undefined;
 

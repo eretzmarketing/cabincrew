@@ -10,6 +10,8 @@ export const dynamic = "force-dynamic";
 
 type Busca = { material?: string; q?: string; de?: string; ate?: string; pag?: string };
 const POR_PAGINA = 50;
+/** hora atual (página dinâmica: calculada a cada acesso) */
+const agora = () => Date.now();
 const dataHora = (d: string) => new Date(d).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const ORIGEM: Record<string, string> = { horsky: "Horsky", "papo-de-galley": "PdG" };
 
@@ -19,7 +21,7 @@ export default async function MateriaisAdminPage({ searchParams }: { searchParam
   const { linhas, erro } = await listaDownloads(supabase);
   const titulo = (slug: string) => MATERIAIS.find((m) => m.slug === slug)?.titulo ?? slug;
 
-  const semana = Date.now() - 7 * 864e5;
+  const semana = agora() - 7 * 864e5;
   const resumo = MATERIAIS.map((m) => {
     const ls = linhas.filter((l) => l.material === m.slug);
     return { m, total: ls.length, semana: ls.filter((l) => new Date(l.baixado_em).getTime() >= semana).length };

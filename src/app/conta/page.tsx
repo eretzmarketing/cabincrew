@@ -1,4 +1,5 @@
 import { listaEscolas } from "@/lib/escolas-dados";
+import InstalarApp from "@/components/InstalarApp";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -142,6 +143,7 @@ export default async function ContaPage({ searchParams }: { searchParams: Promis
 
       <div className="mx-auto flex max-w-[1040px] flex-col gap-10 px-4 pt-8 md:px-6">
         {precisaFoto && fotoSecao}
+        {!precisaFoto && <InstalarApp modo="cartao" />}
 
         {(chamados ?? 0) > 0 && (
           <Link href="/conta/suporte?aba=meus" className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-brand-line bg-white px-5 hover:border-brand">
