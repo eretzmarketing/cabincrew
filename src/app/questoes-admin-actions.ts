@@ -1,5 +1,6 @@
 "use server";
 
+import { enviarPush } from "@/lib/push";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -134,6 +135,8 @@ export async function resolverReporte(form: FormData) {
     avisados = porAluno.length;
 
     after(async () => {
+      // 0) notificação no celular (de quem ativou)
+      await enviarPush(supabase, ids, { titulo, texto: `${SITUACAO[status]}${resposta ? ` · ${trecho(resposta)}` : ""}`, url: "/conta/notificacoes" }).catch(() => null);
       for (const r of porAluno) {
         const p = perfil.get(r.aluno_id);
         const nome = (p?.nome || p?.apelido || r.aluno || "").split(" ")[0];

@@ -92,6 +92,7 @@ export const GRUPOS: Grupo[] = [
       { href: "/admin/pagamentos", label: "Pagamentos" },
       { href: "/admin/envios", label: "Envios (SuperFrete)" },
       { href: "/admin/ia", label: "Inteligência artificial" },
+      { href: "/admin/push", label: "Notificações no celular" },
     ],
   },
 ];

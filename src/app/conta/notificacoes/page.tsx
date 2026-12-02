@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import AtivarNotificacoes from "@/components/AtivarNotificacoes";
+import { configPush } from "@/lib/push";
 import Link from "next/link";
 import { MarcarLidas } from "@/components/MarcarLidas";
 import { exigirLogin } from "@/lib/supabase/server";
@@ -22,6 +24,7 @@ export default async function Notificacoes() {
           <h1 className="font-display text-[32px] font-extrabold">Notificações</h1>
           <p className="text-ink-2">{novas ? `Você tem ${novas} ${novas === 1 ? "notificação nova" : "notificações novas"}.` : "Respostas da equipe e avisos importantes aparecem aqui."}</p>
         </div>
+        <AtivarNotificacoes chave={configPush()?.publicKey ?? null} />
         {novas > 0 && <MarcarLidas />}
         {(error || !lista.length) && (
           <p className="rounded-[20px] border border-line bg-white p-6 text-ink-2">Nenhuma notificação por enquanto. 🔔</p>

@@ -26,6 +26,7 @@ Ficam em arquivos do servidor (modo 600), gravados pelas telas do admin:
 - SuperFrete `~/.cabincrew-superfrete.json` (Configurações › Envios)
 - OpenAI `~/.cabincrew-openai.json` (Configurações › Inteligência artificial)
 - E-mail SMTP e WhatsApps da equipe `~/.cabincrew-suporte.json` (Suporte › E-mail e avisos)
+- Notificações no celular (chaves VAPID) `~/.cabincrew-push.json` (Configurações › Notificações no celular)
 - WhatsApp (Wawp) e ElevenLabs: pelo admin / console da Hostinger.
 Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avise para trocar.
 
@@ -61,7 +62,11 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Painel `/admin/materiais` (lista, filtros, CSV, "Liberar novo download" apaga o registro).
   Guia SHL: fonte em `materiais/fonte/guia-testes-shl.html`, gerar com `NODE_PATH=<playwright> node scripts/gerar-guia-shl.cjs` (PDF + capa em `public/img/materiais/`).
 - App (PWA): `src/app/manifest.ts`, ícones em `public/icons/`, service worker `public/sw.js` (só guarda `public/offline.html`; o resto sempre da rede).
-  Registro + convite de instalação: `RegistrarApp` (layout) e `InstalarApp` (cartão em /conta e passo a passo em `/app`). Push ainda não existe.
+  Registro + convite de instalação: `RegistrarApp` (layout) e `InstalarApp` (cartão em /conta e passo a passo em `/app`).
+- Notificações no celular (SQL 0091, Web Push com `web-push`): chaves VAPID em `~/.cabincrew-push.json` (geradas em `/admin/push`, modo 600),
+  inscrições em `push_inscricoes`, envio por `enviarPush()` em `src/lib/push.ts` (apaga inscrição 404/410). Aluno ativa em `AtivarNotificacoes`
+  (/conta e /conta/notificacoes; iPhone só com o app instalado). Automático hoje: resposta de reporte (`resolverReporte`). Admin envia aviso para todos em `/admin/push`.
+  Segredos: adicionar `~/.cabincrew-push.json` à lista acima.
 - Central de ajuda pública: `/ajuda` (perguntas em `src/lib/ajuda.ts`, busca em `src/components/CentralAjuda.tsx`). Atualize ao mudar regras.
 - Foto de perfil (SQL 0087/0088): chaves em Configurações › Geral: `foto_comentar` e `foto_ranking` (padrão ligado; SQL usa `config_ligada`)
   e `foto_simulado_a_partir` (N; 0 = nunca; checado em `iniciarSimulado` só para simulados `cc-anac%`, conta as tentativas ANAC do aluno).

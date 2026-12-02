@@ -40,13 +40,13 @@ export default function InstalarApp({ modo }: { modo: "cartao" | "pagina" }) {
   if (modo === "cartao") {
     if (fechado || situacao === "instalado" || situacao === "outro") return null;
     return (
-      <section aria-labelledby="app-titulo" className="flex items-center gap-4 rounded-[22px] border border-line bg-white p-4 md:p-5">
+      <section aria-labelledby="app-titulo" className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[22px] border border-line bg-white p-4 md:p-5">
         <Image src="/icons/icon-192.png" alt="" width={52} height={52} className="shrink-0 rounded-2xl" />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-[180px] flex-1 flex-col gap-0.5">
           <h2 id="app-titulo" className="font-display text-[17px] font-extrabold">Instale o app Cabin Crew</h2>
           <p className="text-[14px] text-ink-2">Ícone na tela inicial e estudo em tela cheia, sem abrir o navegador.</p>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
+        <div className="flex w-full items-center justify-end gap-3 sm:w-auto sm:flex-col sm:items-end sm:gap-1">
           {situacao === "android"
             ? <button type="button" onClick={instalar} className="min-h-11 rounded-full bg-brand-strong px-5 font-display font-bold text-white hover:bg-brand-deep">Instalar</button>
             : <Link href="/app" className="inline-flex min-h-11 items-center rounded-full bg-brand-strong px-5 font-display font-bold text-white hover:bg-brand-deep">Como instalar</Link>}
