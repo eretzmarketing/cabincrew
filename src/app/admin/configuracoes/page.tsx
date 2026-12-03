@@ -28,6 +28,14 @@ export default async function ConfiguracoesPage() {
       </Card>
       <Card>
         <Chave
+          chave="embaralhar_alternativas"
+          ligado={cfg.embaralhar_alternativas}
+          titulo="Embaralhar as alternativas nos Simulados ANAC"
+          descricao="Ligado: a cada simulado as alternativas aparecem em outra ordem (assim o aluno não decora a letra). Alternativas como “todas as anteriores” ficam no lugar, e questões cujas alternativas citam letras não são embaralhadas. Desligado: sempre na ordem cadastrada."
+        />
+      </Card>
+      <Card>
+        <Chave
           chave="forum_ativo"
           ligado={cfg.forum_ativo}
           titulo="Fórum de Seleções"

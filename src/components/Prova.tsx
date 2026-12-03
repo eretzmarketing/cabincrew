@@ -1,5 +1,6 @@
 "use client";
 
+import { mapaRotulos, ordemAlternativas, trocarLetras } from "@/lib/embaralhar";
 import ExplicacaoInstrutor from "@/components/ExplicacaoInstrutor";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { conferirQuestao, finalizarSimulado, registrarSaidaAba, responderComCorrecao, responderQuestao } from "@/app/crew-actions";
@@ -26,6 +27,7 @@ export default function Prova({
   autoProxima = false,
   plus = null,
   comentarios = {},
+  embaralhar = false,
 }: {
   tentativaId: string;
   aulaId: string;
@@ -41,8 +43,13 @@ export default function Prova({
   /** Reportar / Comentar depois da correção (null = banco sem o SQL 0070) */
   plus?: PlusTela | null;
   comentarios?: Record<string, number>;
+  /** Simulados ANAC: alternativas em ordem diferente a cada simulado (fixa dentro da tentativa) */
+  embaralhar?: boolean;
 }) {
   const treino = modo === "treino";
+  // ordem das alternativas (fixa por tentativa + questão); a resposta continua salva pela letra original
+  const alternativasDe = (q: QuestaoProva) => ordemAlternativas(`${tentativaId}:${q.id}`, q.alternativas, embaralhar);
+  const mapaDe = (q: QuestaoProva) => mapaRotulos(alternativasDe(q));
   // correção na hora: no treino ou quando o aluno ligou o gabarito imediato
   const corrige = treino || gabaritoImediato;
   const provaReal = !treino && !gabaritoImediato && !!prazo;
@@ -218,7 +225,7 @@ export default function Prova({
 
           <fieldset className="flex flex-col gap-3">
             <legend className="sr-only">Alternativas</legend>
-            {q.alternativas.map((a) => {
+            {alternativasDe(q).map((a) => {
               const marcada = respostas[q.id] === a.letra;
               const c = correcao[q.id];
               const certa = !!c && c.correta === a.letra;
@@ -236,13 +243,13 @@ export default function Prova({
                     className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display font-bold ${certa ? "bg-[#2e9e62] text-white" : errada ? "bg-brand text-white" : marcada ? "bg-navy text-white" : "bg-soft text-navy"}`}
                     aria-hidden="true"
                   >
-                    {certa ? "✓" : errada ? "✗" : a.letra}
+                    {certa ? "✓" : errada ? "✗" : a.rotulo}
                   </span>
                   <span className="flex flex-col gap-2 pt-0.5">
                     {a.texto}
                     {a.imagem_url && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={a.imagem_url} alt={`Alternativa ${a.letra}`} className="max-h-40 w-auto rounded-lg border border-line" />
+                      <img src={a.imagem_url} alt={`Alternativa ${a.rotulo}`} className="max-h-40 w-auto rounded-lg border border-line" />
                     )}
                   </span>
                 </label>
@@ -251,13 +258,14 @@ export default function Prova({
           </fieldset>
           {corrige && correcao[q.id] && (
             <div role="status" className={`rounded-xl px-4 py-3 text-[15px] leading-relaxed ${correcao[q.id].correta === respostas[q.id] ? "bg-[#e5f6ec] text-[#0f6b3a]" : "bg-brand-soft text-brand-deep"}`}>
-              <strong>{correcao[q.id].correta === respostas[q.id] ? "Acertou!" : `Resposta certa: ${correcao[q.id].correta}.`}</strong>
+              <strong>{correcao[q.id].correta === respostas[q.id] ? "Acertou!" : `Resposta certa: ${mapaDe(q)[correcao[q.id].correta] ?? correcao[q.id].correta}.`}</strong>
             </div>
           )}
-          {corrige && correcao[q.id]?.explicacao && <ExplicacaoInstrutor key={`exp-${q.id}`} texto={correcao[q.id].explicacao!} />}
+          {corrige && correcao[q.id]?.explicacao && <ExplicacaoInstrutor key={`exp-${q.id}`} texto={trocarLetras(correcao[q.id].explicacao!, mapaDe(q))} />}
           {plus && corrige && correcao[q.id] && (
             <div className="border-t border-line pt-4">
-              <AcoesQuestao key={q.id} explicacao={correcao[q.id].explicacao} questao={{ id: q.id, enunciado: q.enunciado, alternativas: q.alternativas, correta: correcao[q.id].correta }}
+              <AcoesQuestao key={q.id} explicacao={correcao[q.id].explicacao} mapaLetras={mapaDe(q)}
+                questao={{ id: q.id, enunciado: q.enunciado, alternativas: alternativasDe(q).map((a) => ({ ...a, letra: a.rotulo })), correta: mapaDe(q)[correcao[q.id].correta] ?? correcao[q.id].correta }}
                 tentativaId={tentativaId} comentarios={comentarios[q.id] ?? 0} plus={plus} />
             </div>
           )}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getConfig } from "@/lib/config";
 import { notFound, redirect } from "next/navigation";
 import Prova from "@/components/Prova";
 import { exigirLogin } from "@/lib/supabase/server";
@@ -35,6 +36,7 @@ export default async function SimuladoPage({ params, searchParams }: { params: P
 
   const lista = (questoes ?? []) as QuestaoProva[];
   const plus = await plusStatus(supabase);
+  const embaralhar = (await getConfig()).embaralhar_alternativas && !!(sim as Simulado | null)?.bancos?.includes("anac");
   const comentarios = plus.pronto ? await contarComentarios(supabase, lista.map((q) => q.id)) : {};
 
   return (
@@ -42,6 +44,7 @@ export default async function SimuladoPage({ params, searchParams }: { params: P
       <Prova
         tentativaId={id}
         aulaId={aulaId}
+        embaralhar={embaralhar}
         simulado={sim as Simulado}
         prazo={tentativa.prazo}
         questoes={lista}

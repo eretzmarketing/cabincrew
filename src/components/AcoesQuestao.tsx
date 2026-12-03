@@ -1,5 +1,6 @@
 "use client";
 
+import { trocarLetras } from "@/lib/embaralhar";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -25,8 +26,10 @@ const botao = "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-fu
  * Ações de uma questão já corrigida: Reportar erro (grátis), Comentários e Favoritar (Questões Plus).
  * Favoritar só aparece no gabarito final da prova.
  */
-export default function AcoesQuestao({ questao, tentativaId, comentarios, plus, favorita, aoFavoritar, explicacao }: {
+export default function AcoesQuestao({ questao, tentativaId, comentarios, plus, favorita, aoFavoritar, explicacao, mapaLetras }: {
   questao: QuestaoAcoes;
+  /** letra original → letra mostrada (alternativas embaralhadas); troca as letras citadas nos textos */
+  mapaLetras?: Record<string, string>;
   /** explicação da questão: aparece antes do formulário de reporte */
   explicacao?: string | null;
   tentativaId: string;
@@ -78,7 +81,7 @@ export default function AcoesQuestao({ questao, tentativaId, comentarios, plus, 
       {aviso && aviso !== "plus" && <p role="alert" className="text-[14px] font-semibold text-brand-deep">{aviso}</p>}
       {forum && plus.tem && <Forum questaoId={questao.id} aoMudarTotal={setTotal} />}
 
-      <ReportarDialog ref={dialogo} questao={questao} tentativaId={tentativaId} explicacao={explicacao ?? null} />
+      <ReportarDialog ref={dialogo} questao={questao} tentativaId={tentativaId} explicacao={explicacao ? trocarLetras(explicacao, mapaLetras) : null} mapaLetras={mapaLetras} />
     </div>
   );
 }
@@ -159,7 +162,7 @@ const TIPOS: [string, string][] = [
 
 const dataBR = (d: string) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
-function ReportarDialog({ ref, questao, tentativaId, explicacao }: { ref: React.RefObject<HTMLDialogElement | null>; questao: QuestaoAcoes; tentativaId: string; explicacao: string | null }) {
+function ReportarDialog({ ref, questao, tentativaId, explicacao, mapaLetras }: { ref: React.RefObject<HTMLDialogElement | null>; questao: QuestaoAcoes; tentativaId: string; explicacao: string | null; mapaLetras?: Record<string, string> }) {
   // 1º a explicação e as respostas que a equipe já deu; só depois o formulário de reporte
   const [etapa, setEtapa] = useState<"antes" | "form">(explicacao ? "antes" : "form");
   const [anteriores, setAnteriores] = useState<RespostaAnterior[] | null>(null);
@@ -244,7 +247,7 @@ function ReportarDialog({ ref, questao, tentativaId, explicacao }: { ref: React.
                       <span className="text-[12px] font-semibold text-[#0f6b3a]">
                         {r.status === "corrigido" ? "✏️ Questão corrigida" : "✓ Sem erro"} · {dataBR(r.respondido_em)}
                       </span>
-                      <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink">{r.resposta}</p>
+                      <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink">{trocarLetras(r.resposta, mapaLetras)}</p>
                     </div>
                   ))}
                 </div>

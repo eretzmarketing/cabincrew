@@ -79,6 +79,10 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Desde o SQL 0090 o Plus é liberado por foto de perfil (chave `foto_plus`, padrão ligado; `plus_falta_foto`, `plus_status.sem_foto`): sem foto, `AvisoPlus` convida a colocar foto.
   Cobrança automática mensal pelo Mercado Pago ainda não existe (origem 'compra' já prevista na tabela).
   Simulado de favoritas (SQL 0071): por bloco, 20 sorteadas das favoritas do bloco, 30 min; libera com 20 favoritas no bloco.
+- Alternativas embaralhadas nos Simulados ANAC (sem SQL): chave `embaralhar_alternativas` (padrão ligado, Configurações › Geral).
+  Ordem fixa por tentativa+questão (`src/lib/embaralhar.ts`); a resposta continua gravada pela letra ORIGINAL, só o rótulo muda
+  (Prova, resultado, Reportar). "Todas/nenhuma das anteriores" ficam no lugar; questão que cita letras não embaralha.
+  Letras citadas nas explicações e respostas de reporte são trocadas na tela (`trocarLetras`). Pendente: revisar explicações que citam letra.
 - Liberação em massa e regras por escola (SQL 0075): botão "🎁 Liberar em massa" em `/admin/usuarios` (marcados ou todos do filtro)
   e `/admin/usuarios/escolas` (pacote automático no cadastro: trigger `profiles_regra_escola`, só quando a escola é preenchida pela 1ª vez).
   Lógica em `_liberar_pacote` (nunca diminui acesso existente), `src/app/massa-actions.ts`, `src/components/LiberacaoMassa.tsx`.

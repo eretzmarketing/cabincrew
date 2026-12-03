@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { mapaRotulos, ordemAlternativas, trocarLetras } from "@/lib/embaralhar";
+import { getConfig } from "@/lib/config";
 import ExplicacaoInstrutor from "@/components/ExplicacaoInstrutor";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -32,6 +34,8 @@ export default async function ResultadoPage({ params, searchParams }: { params: 
   ]);
   const simulado = sim as Simulado;
   const gabarito = (gab ?? []) as QuestaoGabarito[];
+  // mesma ordem de alternativas que o aluno viu no simulado (letras mostradas podem diferir das originais)
+  const embaralhar = (await getConfig()).embaralhar_alternativas && !!simulado?.bancos?.includes("anac");
   // Reportar / Comentar / Favoritar (Questões Plus)
   const plus = await plusStatus(supabase);
   const ids = gabarito.map((q) => q.id);
@@ -137,6 +141,8 @@ export default async function ResultadoPage({ params, searchParams }: { params: 
             {plus.pronto && <BarraFavoritas inicial={totalFav} minimo={FAVORITAS_MINIMO} plus={plusTela} />}
             {gabarito.map((q) => {
               const acertou = q.resposta === q.correta;
+              const alts = ordemAlternativas(`${id}:${q.id}`, q.alternativas, embaralhar);
+              const mapa = mapaRotulos(alts);
               return (
                 <article key={q.id} className="flex flex-col gap-4 rounded-[20px] border border-line bg-white p-5 md:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -152,7 +158,7 @@ export default async function ResultadoPage({ params, searchParams }: { params: 
                     <img src={q.imagem_url} alt="Imagem da questão" className="max-h-[300px] w-auto self-start rounded-xl border border-line" />
                   )}
                   <ul className="flex flex-col gap-2">
-                    {q.alternativas.map((a) => {
+                    {alts.map((a) => {
                       const certa = a.letra === q.correta;
                       const minha = a.letra === q.resposta;
                       return (
@@ -162,12 +168,12 @@ export default async function ResultadoPage({ params, searchParams }: { params: 
                             certa ? "border-[#0f6b3a] bg-[#e5f6ec]" : minha ? "border-brand bg-brand-soft" : "border-line"
                           }`}
                         >
-                          <span className="font-display font-bold">{a.letra}</span>
+                          <span className="font-display font-bold">{a.rotulo}</span>
                           <span className="flex-1">
                             {a.texto}
                             {a.imagem_url && (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={a.imagem_url} alt={`Alternativa ${a.letra}`} className="mt-2 max-h-32 w-auto rounded-lg border border-line" />
+                              <img src={a.imagem_url} alt={`Alternativa ${a.rotulo}`} className="mt-2 max-h-32 w-auto rounded-lg border border-line" />
                             )}
                           </span>
                           {certa && <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f6b3a]"><Check size={14} />Correta</span>}
@@ -176,10 +182,11 @@ export default async function ResultadoPage({ params, searchParams }: { params: 
                       );
                     })}
                   </ul>
-                  {q.explicacao && <ExplicacaoInstrutor texto={q.explicacao} />}
+                  {q.explicacao && <ExplicacaoInstrutor texto={trocarLetras(q.explicacao, mapa)} />}
                   {plus.pronto && (
                     <div className="border-t border-line pt-4">
-                      <AcoesQuestao explicacao={q.explicacao} questao={{ id: q.id, enunciado: q.enunciado, alternativas: q.alternativas, correta: q.correta }}
+                      <AcoesQuestao explicacao={q.explicacao} mapaLetras={mapa}
+                        questao={{ id: q.id, enunciado: q.enunciado, alternativas: alts.map((a) => ({ ...a, letra: a.rotulo })), correta: q.correta ? mapa[q.correta] ?? q.correta : q.correta }}
                         tentativaId={id} comentarios={comentarios[q.id] ?? 0} plus={plusTela} favorita={favoritas.has(q.id)} />
                     </div>
                   )}
