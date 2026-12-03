@@ -34,7 +34,7 @@ const SISTEMA = [
   "Escreva uma explicação curta (2 a 4 frases, no máximo 450 caracteres) para a questão, em português do Brasil, falando direto com o aluno (você), em tom claro, acolhedor e profissional.",
   "Explique por que a alternativa correta está certa, ensinando o conceito por trás dela. Se ajudar, diga em poucas palavras por que a alternativa errada mais tentadora não serve.",
   "A alternativa correta informada é o gabarito oficial da plataforma: explique a partir dela.",
-  "Não comece repetindo a letra (o aluno já vê qual é a resposta certa). Não use títulos, listas nem markdown.",
+  "Nunca cite alternativas por letra (A, B, C…) nem por posição (primeira, última): a ordem das alternativas muda a cada simulado. Fale do conteúdo da resposta. Não use títulos, listas nem markdown.",
   "Não cite número de artigo, lei, RBAC, parágrafo, portaria ou resolução, a não ser que esse número apareça no próprio enunciado ou nas alternativas. Não invente dados, valores ou procedimentos.",
   "Nunca mencione que você é uma inteligência artificial.",
   "Se tiver bons motivos para achar que o gabarito está errado, marque gabarito_duvidoso e explique o motivo; mesmo assim, escreva a explicação o melhor possível.",
@@ -80,4 +80,55 @@ export async function gerarExplicacao(cfg: ConfigIA, q: QuestaoParaExplicar): Pr
     temImagem ? "A questão tem imagem: confira se a explicação faz sentido com ela." : null,
   ].filter(Boolean);
   return { explicacao, alerta: alertas.length ? alertas.join(" ") : null, tokens: j.usage?.total_tokens ?? 0 };
+}
+
+const ESQUEMA_REESCRITA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["explicacao"],
+  properties: { explicacao: { type: "string", description: "A explicação reescrita, sem citar alternativas por letra ou posição" } },
+};
+
+const SISTEMA_REESCRITA = [
+  "Você revisa explicações de questões de um preparatório para a prova da ANAC de comissário(a) de voo no Brasil.",
+  "Nos simulados, a ordem das alternativas muda a cada vez. Por isso a explicação NÃO pode citar alternativas por letra (A, B, C, D, E), nem por posição (primeira, última, de cima).",
+  "Reescreva a explicação mudando o mínimo possível: troque cada menção a letra ou posição pelo conteúdo da alternativa, de forma curta e natural (por exemplo, “a alternativa que fala em ANAC” ou simplesmente “a ANAC”).",
+  "Mantenha o sentido, o tom, o tamanho aproximado e todas as informações técnicas. Não acrescente informações novas. Português do Brasil, sem títulos, listas nem markdown.",
+  "Letras que não se referem a alternativas (como “classe C” de espaço aéreo, “vitamina B”, siglas) devem ficar como estão.",
+  "Nunca mencione que você é uma inteligência artificial.",
+].join("\n");
+
+/** Reescreve a explicação sem citar alternativas por letra/posição (para quando a ordem é embaralhada). */
+export async function reescreverSemLetras(cfg: ConfigIA, q: QuestaoParaExplicar, explicacao: string): Promise<{ explicacao: string; tokens: number }> {
+  const alts = q.alternativas.map((a) => `${a.letra}) ${a.texto || "(alternativa em imagem)"}`).join("\n");
+  const texto = [
+    q.contexto ? `Texto de apoio:\n${q.contexto}` : "",
+    `Enunciado:\n${q.enunciado}`,
+    `Alternativas (na ordem original):\n${alts}`,
+    `Alternativa correta (gabarito): ${q.correta}`,
+    `Explicação atual (reescreva):\n${explicacao}`,
+  ].filter(Boolean).join("\n\n");
+  const raciocina = /^(gpt-5|o\d)/.test(cfg.modelo);
+  const r = await fetch(`${API()}/v1/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${cfg.chave}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: cfg.modelo,
+      messages: [{ role: "system", content: SISTEMA_REESCRITA }, { role: "user", content: texto }],
+      response_format: { type: "json_schema", json_schema: { name: "explicacao_sem_letras", strict: true, schema: ESQUEMA_REESCRITA } },
+      ...(raciocina ? { reasoning_effort: "low" } : {}),
+    }),
+    signal: AbortSignal.timeout(90000),
+  });
+  if (!r.ok) {
+    if (r.status === 401) throw new Error("A chave da OpenAI não é válida (Configurações › Inteligência artificial).");
+    if (r.status === 429) throw new Error("A OpenAI pediu uma pausa (limite de uso ou sem créditos).");
+    throw new Error(`A OpenAI respondeu com erro ${r.status}.`);
+  }
+  const j = (await r.json()) as { choices?: { message?: { content?: string } }[]; usage?: { total_tokens?: number } };
+  const conteudo = j.choices?.[0]?.message?.content;
+  if (!conteudo) throw new Error("A IA não devolveu a explicação.");
+  const nova = String((JSON.parse(conteudo) as { explicacao?: string }).explicacao ?? "").replace(/\s+/g, " ").trim().slice(0, 1200);
+  if (!nova) throw new Error("A IA devolveu uma explicação vazia.");
+  return { explicacao: nova, tokens: j.usage?.total_tokens ?? 0 };
 }

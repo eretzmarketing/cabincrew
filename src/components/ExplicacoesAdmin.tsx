@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { btnPrimario, btnSecundario } from "@/components/admin-ui";
-import { gerarLoteExplicacoes, marcarRevisada, regerarExplicacao, salvarExplicacao } from "@/app/explicacoes-actions";
+import { gerarLoteExplicacoes, marcarRevisada, reescreverExplicacaoSemLetras, reescreverLoteLetras, regerarExplicacao, salvarExplicacao } from "@/app/explicacoes-actions";
 
 /** Botão que gera, em lotes e na ordem dos blocos, todas as explicações que faltam. */
 export function GerarExplicacoes({ faltam: faltamInicial }: { faltam: number }) {
@@ -62,6 +62,66 @@ export function GerarExplicacoes({ faltam: faltamInicial }: { faltam: number }) 
   );
 }
 
+/** Reescreve com a IA, em lotes, as explicações que citam alternativa por letra ou posição. */
+export function ReescreverLetras({ citam }: { citam: number }) {
+  const router = useRouter();
+  const [rodando, setRodando] = useState(false);
+  const [restam, setRestam] = useState(citam);
+  const [feitas, setFeitas] = useState(0);
+  const [tokens, setTokens] = useState(0);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [terminou, setTerminou] = useState(false);
+  const parar = useRef(false);
+  const pular = useRef<string[]>([]);
+
+  async function comecar() {
+    parar.current = false;
+    setRodando(true); setAviso(null); setTerminou(false);
+    let falhasSeguidas = 0;
+    try {
+      while (!parar.current) {
+        const r = await reescreverLoteLetras(pular.current);
+        if (r.erro) { setAviso(r.erro); break; }
+        pular.current = r.pular;
+        setFeitas((n) => n + r.feitas); setTokens((n) => n + r.tokens); setRestam(r.restam);
+        if (r.erros.length) setAviso(r.erros.join(" "));
+        falhasSeguidas = r.feitas === 0 && r.erros.length ? falhasSeguidas + 1 : 0;
+        if (!r.bloco || r.restam === 0) { setTerminou(true); break; }
+        if (falhasSeguidas >= 3) { setAviso(`Parei depois de 3 tentativas sem sucesso. ${r.erros.join(" ")}`); break; }
+      }
+    } catch {
+      setAviso("A conexão caiu. Clique em continuar para seguir de onde parou.");
+    }
+    setRodando(false);
+    router.refresh();
+  }
+
+  if (citam === 0 && !rodando && feitas === 0) return <p className="rounded-xl bg-[#e5f6ec] px-4 py-3 font-semibold text-[#0f6b3a]">✓ Nenhuma explicação cita alternativa por letra. Elas funcionam bem com as alternativas embaralhadas.</p>;
+
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#f0c36d] bg-[#fffaf0] p-4">
+      <p className="text-[15px]">
+        <strong>{citam}</strong> {citam === 1 ? "explicação cita" : "explicações citam"} alternativa por letra ou posição (“a alternativa B”, “a primeira opção”).
+        Como as alternativas aparecem embaralhadas, a IA pode reescrever falando do conteúdo da resposta, mudando o mínimo possível.
+        Cada uma volta para <strong>A revisar</strong> com um aviso, para vocês conferirem.
+      </p>
+      {(rodando || feitas > 0) && (
+        <p role="status" className="text-[14px] text-ink-2">
+          {rodando ? "⏳ Reescrevendo" : terminou ? "✓ Terminou" : "Parado"} · {feitas} reescritas · {Math.round(tokens / 1000)} mil tokens{!terminou && restam ? ` · faltam ${restam}` : ""}
+        </p>
+      )}
+      {terminou && <p className="text-[14px] text-ink-2">Algumas podem continuar na lista “Cita letra” quando a letra não é de alternativa (ex.: “classe C”) ou quando a questão não embaralha. Essas podem ficar como estão.</p>}
+      {aviso && <p role="alert" className="rounded-xl bg-[#fff1d6] px-4 py-2.5 text-[14px] text-[#7a5a00]">{aviso}</p>}
+      <div className="flex flex-wrap gap-2">
+        {rodando
+          ? <button type="button" onClick={() => { parar.current = true; }} className={btnSecundario}>⏸ Pausar (termina o lote atual)</button>
+          : !terminou && <button type="button" onClick={comecar} className={btnPrimario}>{feitas > 0 ? "▶ Continuar reescrevendo" : "✨ Reescrever sem citar letras"}</button>}
+        <a href="?status=letra" className={btnSecundario}>Ver a lista</a>
+      </div>
+    </div>
+  );
+}
+
 type QRevisao = {
   id: string; categoria: string | null; enunciado: string; contexto: string | null;
   alternativas: { letra: string; texto: string }[]; correta: string | null;
@@ -69,7 +129,7 @@ type QRevisao = {
 };
 
 /** Uma questão na lista de revisão: enunciado, gabarito e a explicação editável. */
-export function RevisaoExplicacao({ numero, q }: { numero: number; q: QRevisao }) {
+export function RevisaoExplicacao({ numero, q, citaLetra = false }: { numero: number; q: QRevisao; citaLetra?: boolean }) {
   const router = useRouter();
   const [editando, setEditando] = useState(false);
   const [estado, salvar, salvando] = useActionState(async (anterior: { ok?: boolean; erro?: string }, form: FormData) => {
@@ -92,6 +152,7 @@ export function RevisaoExplicacao({ numero, q }: { numero: number; q: QRevisao }
           : <span className="rounded-full bg-[#fff1d6] px-2.5 py-1 text-[#7a5a00]">A revisar</span>)}
         {tem && q.explicacao_ia && <span className="rounded-full bg-[#eef1ff] px-2.5 py-1 text-navy">Escrita pela IA</span>}
         {!tem && <span className="rounded-full bg-brand-soft px-2.5 py-1 text-brand-strong">Sem explicação</span>}
+        {citaLetra && <span className="rounded-full bg-[#fff1d6] px-2.5 py-1 text-[#7a5a00]">Cita letra</span>}
       </div>
       {q.contexto && <p className="rounded-xl bg-soft px-4 py-3 text-[14px] whitespace-pre-line text-ink-2">{q.contexto}</p>}
       <form action={salvar} className="flex flex-col gap-3">
@@ -143,6 +204,12 @@ export function RevisaoExplicacao({ numero, q }: { numero: number; q: QRevisao }
             onClick={() => start(async () => { setErro(null); const r = await regerarExplicacao(q.id); if (r.erro) setErro(r.erro); router.refresh(); })}>
             {pend ? "Aguarde…" : tem ? "↻ Gerar de novo" : "✨ Gerar"}
           </button>
+          {citaLetra && (
+            <button type="button" disabled={pend} className={btnSecundario}
+              onClick={() => start(async () => { setErro(null); const r = await reescreverExplicacaoSemLetras(q.id); if (r.erro) setErro(r.erro); router.refresh(); })}>
+              {pend ? "Aguarde…" : "🔤 Tirar letras"}
+            </button>
+          )}
           {estado.ok && <span role="status" className="text-[14px] font-semibold text-[#0f6b3a]">Salvo ✓</span>}
           {(estado.erro || erro) && <span role="alert" className="text-[14px] text-brand-deep">{estado.erro || erro}</span>}
         </div>

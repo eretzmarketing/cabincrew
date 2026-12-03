@@ -51,3 +51,34 @@ export function trocarLetras(texto: string, mapa: Record<string, string> | null 
   return texto.replace(/\b([Aa]lternativas?|[Ll]etras?|[Oo]p[çc][ãa]o|[Rr]esposta|[Gg]abarito)(\s*(?:correta)?\s*:?\s*(?:é\s+)?(?:a\s+)?["“(]?)([A-E])\b/g,
     (m, palavra: string, meio: string, l: string) => `${palavra}${meio}${mapa[l] ?? l}`);
 }
+
+/** true quando a questão nunca é embaralhada (alguma alternativa cita outras por letra). */
+export function questaoFixa(alts: AltBase[]) {
+  return alts.length < 3 || alts.some((a) => CITA_LETRA.test(a.texto ?? ""));
+}
+
+/**
+ * Explicação que cita alternativa por letra ou posição ("alternativa B", "(C)", "a primeira opção").
+ * Com as alternativas embaralhadas, essas referências podem confundir o aluno.
+ * EXPLICACAO_CITA_LETRA_PG é a mesma regra no formato de regex do Postgres (filtro "match" da lista).
+ */
+const L = "[A-E]";
+export const EXPLICACAO_CITA_LETRA = new RegExp([
+  `(?:[Aa]lternativas?|[Ll]etras?|[Oo]p[çc](?:ão|ões|ao|oes)|[Ii]tens?|[Gg]abarito|[Rr]esposta)[^.;]{0,20}(?<![\\p{L}\\d])${L}(?![\\p{L}\\d])`,
+  `\\(${L}\\)`,
+  `(?<![\\p{L}\\d])${L}\\)`,
+  `(?<![\\p{L}\\d])[BCD](?![\\p{L}\\d])`,
+  `(?<![\\p{L}\\d])${L} (?:e|ou) ${L}(?![\\p{L}\\d])`,
+  `(?:[Pp]rimeira|[Ss]egunda|[Tt]erceira|[Qq]uarta|[Qq]uinta|[ÚúUu]ltima|[Pp]enúltima) (?:alternativa|opção|opcao|resposta)`,
+].join("|"), "u");
+
+export const EXPLICACAO_CITA_LETRA_PG = [
+  `([Aa]lternativas?|[Ll]etras?|[Oo]p[çc](ão|ões|ao|oes)|[Ii]tens?|[Gg]abarito|[Rr]esposta)[^.;]{0,20}\\m${L}\\M`,
+  `\\(${L}\\)`,
+  `\\m${L}\\)`,
+  `\\m[BCD]\\M`,
+  `\\m${L} (e|ou) ${L}\\M`,
+  `([Pp]rimeira|[Ss]egunda|[Tt]erceira|[Qq]uarta|[Qq]uinta|[ÚúUu]ltima|[Pp]enúltima) (alternativa|opção|opcao|resposta)`,
+].join("|");
+
+export const citaLetra = (texto: string | null | undefined) => !!texto && EXPLICACAO_CITA_LETRA.test(texto);

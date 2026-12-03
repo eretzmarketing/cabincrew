@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card, Titulo } from "@/components/admin-ui";
-import { GerarExplicacoes, RevisaoExplicacao } from "@/components/ExplicacoesAdmin";
+import { GerarExplicacoes, ReescreverLetras, RevisaoExplicacao } from "@/components/ExplicacoesAdmin";
+import { EXPLICACAO_CITA_LETRA_PG, citaLetra } from "@/lib/embaralhar";
 import { ORDEM_BLOCOS } from "@/lib/explicacoes";
 import { exigirLogin } from "@/lib/supabase/server";
 
@@ -13,7 +14,7 @@ type Q = {
   explicacao: string | null; explicacao_revisada: boolean; explicacao_ia: boolean; explicacao_alerta: string | null;
 };
 const POR_PAGINA = 20;
-const STATUS: [string, string][] = [["revisar", "A revisar"], ["alerta", "Com alerta"], ["revisadas", "Revisadas"], ["sem", "Sem explicação"], ["todas", "Todas"]];
+const STATUS: [string, string][] = [["revisar", "A revisar"], ["alerta", "Com alerta"], ["revisadas", "Revisadas"], ["sem", "Sem explicação"], ["letra", "Cita letra"], ["todas", "Todas"]];
 
 export default async function ExplicacoesPage({ searchParams }: { searchParams: Promise<Busca> }) {
   const sp = await searchParams;
@@ -36,6 +37,9 @@ export default async function ExplicacoesPage({ searchParams }: { searchParams: 
   }));
   const faltamTotal = progresso.reduce((s, p) => s + p.sem, 0);
   const semColunas = progresso.every((p) => p.total === 0);
+  // explicações que citam alternativa por letra/posição (atrapalham com as alternativas embaralhadas)
+  const { count: citamLetra } = await supabase.from("questoes").select("id", { count: "exact", head: true })
+    .eq("banco", "anac").eq("ativo", true).in("categoria", [...ORDEM_BLOCOS]).filter("explicacao", "match", EXPLICACAO_CITA_LETRA_PG);
 
   // lista para revisão
   let lista = supabase.from("questoes")
@@ -45,6 +49,7 @@ export default async function ExplicacoesPage({ searchParams }: { searchParams: 
   if (status === "alerta") lista = lista.not("explicacao_alerta", "is", null);
   if (status === "revisadas") lista = lista.eq("explicacao_revisada", true).not("explicacao", "is", null).neq("explicacao", "");
   if (status === "sem") lista = lista.or("explicacao.is.null,explicacao.eq.");
+  if (status === "letra") lista = lista.filter("explicacao", "match", EXPLICACAO_CITA_LETRA_PG);
   const { data, count, error } = await lista.order("created_at").order("id").range((pag - 1) * POR_PAGINA, pag * POR_PAGINA - 1);
   const questoes = (data ?? []) as Q[];
   const paginas = Math.max(1, Math.ceil((count ?? 0) / POR_PAGINA));
@@ -82,6 +87,7 @@ export default async function ExplicacoesPage({ searchParams }: { searchParams: 
           })}
         </ul>
         {!semColunas && <GerarExplicacoes faltam={faltamTotal} />}
+        {!semColunas && <ReescreverLetras citam={citamLetra ?? 0} />}
       </Card>
 
       <Card className="flex flex-col gap-5">
@@ -109,7 +115,7 @@ export default async function ExplicacoesPage({ searchParams }: { searchParams: 
           <p className="rounded-2xl border border-dashed border-line p-8 text-center text-ink-2">Nenhuma questão nesta lista.</p>
         ) : (
           <ol className="flex flex-col gap-4">
-            {questoes.map((q, i) => <RevisaoExplicacao key={q.id} numero={(pag - 1) * POR_PAGINA + i + 1} q={q} />)}
+            {questoes.map((q, i) => <RevisaoExplicacao key={q.id} numero={(pag - 1) * POR_PAGINA + i + 1} q={q} citaLetra={citaLetra(q.explicacao)} />)}
           </ol>
         )}
 

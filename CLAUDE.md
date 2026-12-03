@@ -82,7 +82,10 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
 - Alternativas embaralhadas nos Simulados ANAC (sem SQL): chave `embaralhar_alternativas` (padrão ligado, Configurações › Geral).
   Ordem fixa por tentativa+questão (`src/lib/embaralhar.ts`); a resposta continua gravada pela letra ORIGINAL, só o rótulo muda
   (Prova, resultado, Reportar). "Todas/nenhuma das anteriores" ficam no lugar; questão que cita letras não embaralha.
-  Letras citadas nas explicações e respostas de reporte são trocadas na tela (`trocarLetras`). Pendente: revisar explicações que citam letra.
+  Letras citadas nas explicações e respostas de reporte são trocadas na tela (`trocarLetras`).
+  Explicações que citam letra/posição: filtro "Cita letra" e botão "Reescrever sem citar letras" em `/admin/questoes/explicacoes`
+  (regra `EXPLICACAO_CITA_LETRA[_PG]` em `src/lib/embaralhar.ts`, IA em `reescreverSemLetras`, ações `reescreverLoteLetras`/`reescreverExplicacaoSemLetras`;
+  volta para "A revisar" com aviso). O prompt de geração já proíbe citar letras.
 - Liberação em massa e regras por escola (SQL 0075): botão "🎁 Liberar em massa" em `/admin/usuarios` (marcados ou todos do filtro)
   e `/admin/usuarios/escolas` (pacote automático no cadastro: trigger `profiles_regra_escola`, só quando a escola é preenchida pela 1ª vez).
   Lógica em `_liberar_pacote` (nunca diminui acesso existente), `src/app/massa-actions.ts`, `src/components/LiberacaoMassa.tsx`.
