@@ -35,8 +35,10 @@ export default async function PlusAdmin({ searchParams }: { searchParams: Promis
       <Card className={cfg.plus_cobrar ? "border-2 border-[#e0a100]" : ""}>
         <Chave chave="plus_cobrar" ligado={cfg.plus_cobrar} titulo="Cobrar pelo Questões Plus"
           descricao={cfg.plus_cobrar
-            ? "Ligado: só quem está na lista abaixo comenta e favorita. Os demais veem o aviso do Questões Plus com o preço."
-            : "Desligado: todo aluno cadastrado comenta e favorita de graça. Ligue quando quiser começar a cobrar."} />
+            ? `Ligado: só quem está na lista abaixo${cfg.foto_plus ? " e tem foto de perfil" : ""} comenta e favorita. Os demais veem o aviso do Questões Plus com o preço. (A cobrança automática pelo Mercado Pago ainda não existe: a liberação é manual.)`
+            : cfg.foto_plus
+              ? "Desligado: o Plus é grátis para todo aluno que tem foto de perfil (sem foto, ele vê o convite para colocar a foto). Ligue só se quiser começar a cobrar."
+              : "Desligado: todo aluno cadastrado comenta e favorita de graça. Ligue quando quiser começar a cobrar."} />
       </Card>
 
       <div className="flex flex-wrap gap-3">
