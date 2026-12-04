@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { salvarQuestao } from "@/app/crew-actions";
 import { BANCOS, type Alternativa } from "@/lib/crew";
@@ -92,7 +92,11 @@ export default function QuestaoForm({ inicial, categorias }: { inicial: QuestaoE
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <form action={action} className="flex flex-col gap-5 rounded-[20px] border border-line bg-white p-6">
+      <form
+        // envia sem o "reset" automático do React 19: ele voltava a bolinha da correta (e o "Usar nos simulados")
+        // para o valor de quando a página abriu, e um 2º salvar podia gravar a alternativa antiga
+        onSubmit={(e) => { e.preventDefault(); const dados = new FormData(e.currentTarget); startTransition(() => action(dados)); }}
+        className="flex flex-col gap-5 rounded-[20px] border border-line bg-white p-6">
         {inicial.id && <input type="hidden" name="id" value={inicial.id} />}
 
         <div className="grid gap-4 sm:grid-cols-2">
