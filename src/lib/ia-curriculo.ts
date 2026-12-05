@@ -17,7 +17,26 @@ const TIPOS = {
   docx: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
 };
 
-export type LeituraCV = { texto: string; paginas: number | null; formato: "pdf" | "docx" };
+export type LeituraCV = {
+  texto: string; paginas: number | null; formato: "pdf" | "docx";
+  /** trechos que estavam com letras espaçadas no arquivo ("C M A v á l i d o") e foram juntados ("CMAválido") */
+  colados: string[];
+};
+
+/**
+ * PDFs de design (Canva etc.) com espaçamento entre letras saem do leitor como "C M A v á l i d o a t é 0 5 / 2 0 2 8".
+ * Junta as sequências de 4+ caracteres soltos. O espaço entre palavras some nesses trechos, por isso a busca
+ * de requisitos também procura dentro deles sem exigir separação (ver buscarRequisitos).
+ */
+export function juntarLetrasEspacadas(t: string): { texto: string; colados: string[] } {
+  const colados: string[] = [];
+  const texto = t.replace(/(?<![^\s])(?:[^\s] ){3,}[^\s](?![^\s])/gu, (m) => {
+    const j = m.replace(/ /g, "");
+    colados.push(j);
+    return j;
+  });
+  return { texto, colados };
+}
 
 /** Extrai o texto do arquivo, do jeito que um ATS faria. */
 export async function lerCurriculo(arquivo: File): Promise<LeituraCV> {
@@ -31,7 +50,7 @@ export async function lerCurriculo(arquivo: File): Promise<LeituraCV> {
     try {
       const pdf = await getDocumentProxy(buf);
       const { totalPages, text } = await extractText(pdf, { mergePages: true });
-      return { texto: limpar(text), paginas: totalPages, formato: "pdf" };
+      return { ...juntarLetrasEspacadas(limpar(text)), paginas: totalPages, formato: "pdf" };
     } catch {
       throw new ErroIA("Não foi possível abrir este PDF. Se ele tem senha, salve uma cópia sem senha e envie de novo.");
     }
@@ -41,7 +60,7 @@ export async function lerCurriculo(arquivo: File): Promise<LeituraCV> {
     const mammoth = await import("mammoth");
     try {
       const r = await mammoth.extractRawText({ buffer: Buffer.from(buf) });
-      return { texto: limpar(r.value), paginas: null, formato: "docx" };
+      return { ...juntarLetrasEspacadas(limpar(r.value)), paginas: null, formato: "docx" };
     } catch {
       throw new ErroIA("Não foi possível abrir este arquivo do Word. Salve de novo como .docx ou exporte em PDF.");
     }
@@ -81,30 +100,44 @@ const MESES: Record<string, number> = { jan: 1, fev: 2, mar: 3, abr: 4, mai: 5, 
 
 /** Datas citadas num trecho (dd/mm/aaaa, mm/aaaa, “março de 2028”, “mar/28”), como [ano, mês]. */
 function datasNoTrecho(t: string): { ano: number; mes: number; perto: boolean }[] {
-  const r: { ano: number; mes: number; perto: boolean }[] = [];
+  const r: { ano: number; mes: number; perto: boolean; i: number }[] = [];
   const add = (ano: number, mes: number, i: number) => {
     if (ano < 100) ano += 2000;
-    if (ano >= 2000 && ano <= 2100 && mes >= 1 && mes <= 12) r.push({ ano, mes, perto: /(valid|venc|ate|expira)[^0-9]{0,25}$/.test(t.slice(Math.max(0, i - 30), i)) });
+    if (ano >= 2000 && ano <= 2100 && mes >= 1 && mes <= 12) r.push({ ano, mes, i, perto: /(valid|venc|ate|expira)[^0-9]{0,25}$/.test(t.slice(Math.max(0, i - 30), i)) });
   };
   for (const m of t.matchAll(/\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\b/g)) add(+m[3], +m[2], m.index!);
   for (const m of t.matchAll(/(?<![\d/.-])(\d{1,2})[/.-](\d{4})\b/g)) add(+m[2], +m[1], m.index!);
   for (const m of t.matchAll(/\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?(?:\s+de)?\s*[/ ]?\s*(\d{4}|\d{2})\b/g)) add(+m[2], MESES[m[1]], m.index!);
-  return r;
+  return r.sort((a, b) => a.i - b.i); // na ordem em que aparecem no texto
 }
 
 /** Procura os requisitos do admin no texto; para os que têm validade mínima, confere a data citada perto do termo. */
-export function buscarRequisitos(texto: string, requisitos: RequisitoCV[], hoje = new Date()): ResultadoRequisito[] {
+export function buscarRequisitos(texto: string, requisitos: RequisitoCV[], hoje = new Date(), colados: string[] = []): ResultadoRequisito[] {
   const t = normal(texto);
+  const juntos = [...new Set(colados.map(normal))];
   return requisitos.filter((q) => q.ativo).map((q) => {
     const posicoes: number[] = [];
     for (const termo of q.termos.map(normal).filter(Boolean)) {
       const re = new RegExp(`(^|[^a-z0-9])${escRe(termo)}(?=[^a-z0-9]|$)`, "g");
       for (const m of t.matchAll(re)) posicoes.push(m.index! + m[1].length);
+      // trechos com letras espaçadas: as palavras ficaram grudadas ("cmavalidoate05/2028")
+      const semEspaco = termo.replace(/\s+/g, "");
+      if (semEspaco.length >= 3) {
+        for (const c of juntos) {
+          const i = c.indexOf(semEspaco);
+          if (i >= 0) { const k = t.indexOf(c); if (k >= 0) posicoes.push(k + i); }
+        }
+      }
     }
     if (!posicoes.length) return { nome: q.nome, tipo: q.tipo, status: "ausente" as const };
     if (!q.validade_meses) return { nome: q.nome, tipo: q.tipo, status: "ok" as const };
-    const datas = posicoes.flatMap((i) => datasNoTrecho(t.slice(i, i + 160)));
-    const preferidas = datas.some((d) => d.perto) ? datas.filter((d) => d.perto) : datas;
+    // para cada menção, a 1ª data "válido até…" logo depois dela (senão a 1ª data); assim a validade
+    // do passaporte na linha de baixo não é confundida com a do CMA
+    const preferidas = posicoes.flatMap((i) => {
+      const ds = datasNoTrecho(t.slice(i, i + 160));
+      const d = ds.find((x) => x.perto) ?? ds[0];
+      return d ? [d] : [];
+    });
     if (!preferidas.length) return { nome: q.nome, tipo: q.tipo, status: "sem_validade" as const, detalhe: `Informe a validade (ex.: válido até 03/${hoje.getFullYear() + 2}). As companhias pedem no mínimo ${q.validade_meses} meses.` };
     const ult = preferidas.reduce((a, b) => (b.ano * 12 + b.mes > a.ano * 12 + a.mes ? b : a));
     const meses = ult.ano * 12 + ult.mes - (hoje.getFullYear() * 12 + hoje.getMonth() + 1);
@@ -156,8 +189,9 @@ export async function avaliarCurriculo(cfg: ConfigIA, d: { leitura: LeituraCV; c
     "Você é recrutador(a) experiente de comissários de voo no Brasil (LATAM, GOL, Azul) e conhece os sistemas de triagem de currículos (ATS, como a Gupy).",
     "Avalie o currículo de um candidato à vaga de comissário(a) de voo. O texto abaixo é exatamente o que o ATS conseguiu ler do arquivo: se algo importante não aparece no texto, o robô também não viu.",
     "Seja específico, gentil e direto, em português do Brasil, falando com o candidato (você). Nunca invente experiências, cursos ou dados: nas sugestões reescritas, use apenas fatos que estão no currículo.",
+    "Se partes do texto aparecem com palavras grudadas, isso vem de letras espaçadas no design do arquivo: o robô leu o conteúdo; recomende usar texto sem espaçamento entre letras, mas não trate essas informações como ausentes.",
     "O que o recrutador procura: atendimento ao cliente e hospitalidade, trabalho em equipe, comunicação, foco em segurança, resolução de problemas e calma sob pressão, disponibilidade para morar na base e escalas, idiomas (inglês e espanhol, com nível), formação (ensino médio completo; curso de comissário e CHT/CCT ANAC), natação/primeiros socorros quando houver.",
-    "Documentos: o CMA (Certificado Médico Aeronáutico) é EXIGIDO por todas as companhias e precisa ter validade mínima de 1 ano na data da candidatura; deve aparecer no currículo com a validade (ex.: “CMA válido até 03/2028”). Se faltar, estiver vencido ou vencer em menos de 1 ano, isso é a correção mais importante. Passaporte válido é opcional, mas é um grande diferencial: se não aparecer, sugira incluir caso o candidato tenha. Use as conferências automáticas abaixo como fonte para CMA e passaporte.",
+    "Documentos: o CMA (Certificado Médico Aeronáutico) é EXIGIDO por todas as companhias e precisa ter validade mínima de 1 ano na data da candidatura; deve aparecer no currículo com a validade (ex.: “CMA válido até 03/2028”). Se faltar, estiver vencido ou vencer em menos de 1 ano, isso é a correção mais importante. Passaporte válido é opcional, mas é um grande diferencial: se não aparecer, sugira incluir caso o candidato tenha. Use as conferências automáticas abaixo como ponto de partida para CMA e passaporte, mas confira no texto: se o texto mostrar o CMA ou o passaporte (mesmo com palavras grudadas ou letras espaçadas, como “CMAválidoaté05/2028”), considere presente, confira a validade e NÃO diga que está faltando.",
     "Para o ATS: currículo em texto simples (sem colunas, tabelas, ícones ou texto em imagem), títulos de seção padrão, palavras-chave da vaga, datas e nomes de empresas claros, contato no topo. Tamanho ideal: 1 a 2 páginas. Não precisa de documentos (RG, CPF), estado civil detalhado ou foto, salvo se a companhia pedir.",
     "Experiências devem mostrar resultados e situações de atendimento, não só tarefas.",
     "Os requisitos e palavras-chave definidos pela equipe Cabin Crew (abaixo, com o que a busca automática encontrou) são a referência principal: requisito EXIGIDO ausente ou com validade insuficiente pesa bastante na nota e deve estar em “melhorar”; DIFERENCIAL ausente é uma sugestão (só se for verdade para o candidato); palavras-chave ausentes entram em palavras_faltando.",

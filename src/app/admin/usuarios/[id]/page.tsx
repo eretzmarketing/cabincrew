@@ -207,6 +207,12 @@ export default async function AlunoPage({ params }: { params: Promise<{ id: stri
                     <strong>{c.nota}/100</strong><span className="text-muted">{new Date(c.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" })}</span><span className="truncate text-muted">{c.arquivo}</span>
                   </summary>
                   <div className="pb-4"><FeedbackCurriculo f={c.ia} /></div>
+                  {typeof (c.ia as { texto_lido?: string }).texto_lido === "string" && (
+                    <details className="mb-4 rounded-xl border border-line px-4 py-2">
+                      <summary className="min-h-11 cursor-pointer py-2 text-[14px] font-semibold text-navy">Ver o texto que o robô leu do arquivo</summary>
+                      <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words pb-2 font-sans text-[13px] text-ink-2">{(c.ia as { texto_lido?: string }).texto_lido}</pre>
+                    </details>
+                  )}
                 </details>
               ))}
             </Card>

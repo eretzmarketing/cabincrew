@@ -49,10 +49,10 @@ export async function POST(req: NextRequest) {
     const checkin = await lerCheckin(supabase, user.id);
     const companhia = COMPANHIAS.find((c) => c.slug === checkin.companhias[0])?.nome;
     const requisitos = await carregarRequisitos(supabase);
-    const achados = buscarRequisitos(leitura.texto, requisitos);
+    const achados = buscarRequisitos(leitura.texto, requisitos, new Date(), leitura.colados);
     const feedback = await avaliarCurriculo(cfg, { leitura, conferencias, companhia, requisitos, achados });
     const { data: id, error } = await anonimo().rpc("curriculo_ia_registrar", {
-      p_chave: mp.chave, p_user: user.id, p_nota: feedback.nota, p_ia: feedback, p_arquivo: arquivo.name, p_companhia: companhia ?? null,
+      p_chave: mp.chave, p_user: user.id, p_nota: feedback.nota, p_ia: { ...feedback, texto_lido: leitura.texto.slice(0, 20000) }, p_arquivo: arquivo.name, p_companhia: companhia ?? null,
     });
     if (error) return erro("A análise ficou pronta, mas não foi possível salvar. Tente de novo.", 500);
     return NextResponse.json({ id, feedback, restantes: profile?.is_admin ? null : Math.max(0, saldo.restantes - 1) });
