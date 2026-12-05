@@ -29,6 +29,15 @@ export default async function AdminHome() {
   const idadeDias = (iso: string) => Math.round((Date.parse(`${hojeSP}T12:00:00Z`) - Date.parse(`${diaSP(iso)}T12:00:00Z`)) / DIA);
 
   const contar = (t: string) => supabase.from(t).select("*", { count: "exact", head: true }).then((r) => r.count ?? 0);
+  // situação de cada curso: começa junto com o resto (antes esperava as outras consultas terminarem = mais uma ida e volta ao banco)
+  const cursosP = infoCursos();
+  const estatBrutaP = cursosP.then((cs) => Promise.all(cs.map(async (c) => {
+    const [{ data }, idioma] = await Promise.all([
+      supabase.rpc("admin_acompanhamento", { p_curso: c.slug, p_busca: "" }),
+      ehProdutoIdioma(c.slug) ? cursoIdioma(c.slug) : Promise.resolve(null),
+    ]);
+    return { slug: c.slug, linhas: (data ?? []) as LinhaCurso[], idioma };
+  })));
   const [perfisR, comprasR, acessosR, progR, ingR, espR, tentR, interessados, relatos, cfg, cursos, bk] = await Promise.all([
     supabase.from("profiles").select("id, nome, apelido, escola, created_at, is_admin").limit(20000),
     supabase.from("compras").select("produto, valor, status, forma_pagamento, created_at, comprada_em, user_id, email").limit(20000),
@@ -40,7 +49,7 @@ export default async function AdminHome() {
     contar("interessados"),
     contar("relatos"),
     getConfig(),
-    infoCursos(),
+    cursosP,
     situacaoBackup(),
   ]);
 
@@ -106,12 +115,9 @@ export default async function AdminHome() {
 
   // ---------- cursos (situação de cada aluno com acesso) ----------
   const cursosVendidos = cursos.filter((c) => acessos.some((a) => a.produto === c.slug));
-  const estatCursos = await Promise.all(cursosVendidos.map(async (c) => {
-    const [{ data }, idioma] = await Promise.all([
-      supabase.rpc("admin_acompanhamento", { p_curso: c.slug, p_busca: "" }),
-      ehProdutoIdioma(c.slug) ? cursoIdioma(c.slug) : Promise.resolve(null),
-    ]);
-    const linhas = (data ?? []) as LinhaCurso[];
+  const estatBruta = new Map((await estatBrutaP).map((e) => [e.slug, e]));
+  const estatCursos = cursosVendidos.map((c) => {
+    const { linhas = [], idioma = null } = estatBruta.get(c.slug) ?? {};
     const total = idioma ? idioma.todas.length : (linhas[0]?.total_aulas ?? 0);
     const pct = linhas.map((l) => (total ? Math.min(100, Math.round((l.feitas / total) * 100)) : 0));
     const st = { ativo: 0, esfriando: 0, parado: 0, nunca: 0 };
@@ -119,7 +125,7 @@ export default async function AdminHome() {
     const faixas = [0, 0, 0, 0];
     for (const p of pct) faixas[p >= 100 ? 3 : p >= 50 ? 2 : p > 0 ? 1 : 0]++;
     return { slug: c.slug, nome: c.titulo, alunos: linhas.length, total, media: pct.length ? Math.round(pct.reduce((s, v) => s + v, 0) / pct.length) : 0, st, faixas };
-  }));
+  });
 
   // ---------- simulados ANAC ----------
   const tent30 = tent.filter((t) => idadeDias(t.finalizada_em) < 30);
