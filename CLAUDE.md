@@ -86,6 +86,9 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Explicações que citam letra/posição: filtro "Cita letra" e botão "Reescrever sem citar letras" em `/admin/questoes/explicacoes`
   (regra `EXPLICACAO_CITA_LETRA[_PG]` em `src/lib/embaralhar.ts`, IA em `reescreverSemLetras`, ações `reescreverLoteLetras`/`reescreverExplicacaoSemLetras`;
   volta para "A revisar" com aviso). O prompt de geração já proíbe citar letras.
+- Banidos (SQL 0092): `profiles.bloqueado` (botão Banir em Usuários, RPC `admin_bloquear_usuario`). WhatsApp de conta banida não cria conta nova
+  nem pode ser colocado em outra conta (RPC `whatsapp_banido`, checado em `cadastrar`; trigger `profiles_barra_banido` garante no banco; admin passa).
+  Comparação tolerante via `_zap_chave` (55 + DDD + últimos 8 dígitos).
 - Liberação em massa e regras por escola (SQL 0075): botão "🎁 Liberar em massa" em `/admin/usuarios` (marcados ou todos do filtro)
   e `/admin/usuarios/escolas` (pacote automático no cadastro: trigger `profiles_regra_escola`, só quando a escola é preenchida pela 1ª vez).
   Lógica em `_liberar_pacote` (nunca diminui acesso existente), `src/app/massa-actions.ts`, `src/components/LiberacaoMassa.tsx`.

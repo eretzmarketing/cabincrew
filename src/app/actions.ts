@@ -60,6 +60,8 @@ function normalizarWhatsapp(form: FormData) {
   return local.length === 10 || local.length === 11 ? `+55${local}` : null;
 }
 
+const MSG_BLOQUEADO = "Não é possível criar uma conta com este número de WhatsApp. Se acha que é um engano, escreva para hello@cabincrew.com.br.";
+
 export async function cadastrar(_: FormState, form: FormData): Promise<FormState> {
   if ((await getConfig()).manutencao) return { erro: "Os cadastros estão fechados no momento. Volte em breve." };
   const nome = String(form.get("nome") ?? "").trim().replace(/\s+/g, " ");
@@ -77,6 +79,9 @@ export async function cadastrar(_: FormState, form: FormData): Promise<FormState
   if (form.get("aceite") !== "on") return { erro: "Para criar a conta, aceite os Termos de Uso, a Política de Privacidade e as Regras do fórum." };
 
   const supabase = await createClient();
+  // WhatsApp de conta banida não abre conta nova (SQL 0092; o banco também barra)
+  const { data: banido } = await supabase.rpc("whatsapp_banido", { p_whatsapp: whatsapp });
+  if (banido === true) return { erro: MSG_BLOQUEADO };
   const { data, error } = await supabase.auth.signUp({
     email,
     password: senha,
@@ -84,6 +89,7 @@ export async function cadastrar(_: FormState, form: FormData): Promise<FormState
   });
   if (error) {
     if (/registered|already/i.test(error.message)) return { erro: "Este e-mail já tem cadastro. Use a aba Entrar." };
+    if (/cadastro_bloqueado/.test(error.message)) return { erro: MSG_BLOQUEADO };
     if (/password/i.test(error.message)) return { erro: "Escolha uma senha mais forte (letras e números, 8+ caracteres)." };
     return { erro: "Não foi possível criar a conta agora. Tente de novo em instantes." };
   }
@@ -163,7 +169,7 @@ export async function salvarPerfil(_: FormState, form: FormData): Promise<FormSt
     if (apelido.length >= 2) dados.apelido = apelido;
   }
   const { error } = await supabase.from("profiles").update(dados).eq("id", alvo);
-  if (error) return { erro: "Não foi possível salvar." };
+  if (error) return { erro: /cadastro_bloqueado/.test(error.message) ? "Este número de WhatsApp não pode ser usado. Se acha que é um engano, fale com o suporte." : "Não foi possível salvar." };
   revalidatePath("/", "layout");
   return { ok: true, msg: alvo !== user.id ? "Dados do aluno atualizados." : "Dados atualizados." };
 }
