@@ -53,6 +53,8 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
 - Questões que mais erram (SQL 0073, paginação 0082 com `p_offset`): `/admin/questoes/erros` + RPC `admin_questoes_erros` (por bloco, período, alternativa mais marcada; 50/100/500 por página).
   Explicações (SQL 0085): `/admin/questoes/explicacoes` gera com a OpenAI as que faltam, em lotes, na ordem dos blocos (`ORDEM_BLOCOS` em `src/lib/explicacoes.ts`,
   ações em `src/app/explicacoes-actions.ts`) e permite revisar (`explicacao_revisada`, `explicacao_alerta`). Aluno vê no botão `ExplicacaoInstrutor` (sem selo de IA, por decisão do Daniel).
+  Liga/desliga para os alunos (SQL 0094): chave `explicacoes_alunos` (card no topo de `/admin/questoes/explicacoes`); desligada, o aluno só vê as revisadas
+  (`explicacoesLiberadas` em `src/lib/explicacoes.ts` + RPC `explicacoes_revisadas`; filtro em `responderComCorrecao`, `conferirQuestao` e na página de resultado).
   Instrutores (SQL 0083, tabela `instrutores`): veem o mesmo painel só leitura em `/instrutor/questoes` (`src/components/QuestoesErrosPainel.tsx` com `editar={false}`, sem totais do banco).
   Liga/desliga na ficha do aluno › Acessos › Instrutor (`marcarInstrutor`).
 - Visão geral do admin (`src/app/admin/page.tsx`): indicadores, gráficos (`src/components/PainelGraficos.tsx`), cursos via `admin_acompanhamento`, rankings.

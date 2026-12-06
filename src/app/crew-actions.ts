@@ -1,5 +1,6 @@
 "use server";
 
+import { explicacoesLiberadas } from "@/lib/explicacoes";
 import { getConfig } from "@/lib/config";
 import { revalidatePath } from "next/cache";
 import { avisarAluno } from "@/lib/whatsapp";
@@ -184,7 +185,7 @@ export async function excluirAula(form: FormData) {
 export async function alterarConfig(form: FormData) {
   const { supabase } = await admin();
   const chave = String(form.get("chave"));
-  if (!["forum_ativo", "crew_select_aberto", "manutencao", "anac_para_todos", "plus_cobrar", "foto_comentar", "foto_reportar", "foto_plus", "foto_ranking", "embaralhar_alternativas"].includes(chave)) return;
+  if (!["forum_ativo", "crew_select_aberto", "manutencao", "anac_para_todos", "plus_cobrar", "foto_comentar", "foto_reportar", "foto_plus", "foto_ranking", "embaralhar_alternativas", "explicacoes_alunos"].includes(chave)) return;
   // upsert: chaves novas (ex.: embaralhar_alternativas) passam a existir no 1º clique
   await supabase
     .from("configuracoes")
@@ -243,13 +244,16 @@ export async function responderComCorrecao(tentativa: string, questao: string, l
   const { data, error } = await supabase.rpc("responder_conferir", { p_tentativa: tentativa, p_questao: questao, p_letra: letra });
   if (!error) {
     const r = ((data ?? []) as { ok: boolean; correta: string | null; explicacao: string | null }[])[0];
-    return { ok: !!r?.ok, correcao: r?.correta ? { correta: r.correta, explicacao: r.explicacao } : null };
+    const liberadas = r?.explicacao ? await explicacoesLiberadas(supabase, [questao]) : null;
+    const explicacao = liberadas && !liberadas.has(questao) ? null : r?.explicacao ?? null;
+    return { ok: !!r?.ok, correcao: r?.correta ? { correta: r.correta, explicacao } : null };
   }
   // banco sem o SQL 0068: faz em duas chamadas
   const { data: ok } = await supabase.rpc("responder_questao", { p_tentativa: tentativa, p_questao: questao, p_letra: letra });
   const { data: c } = await supabase.rpc("conferir_questao", { p_tentativa: tentativa, p_questao: questao });
   const r = ((c ?? []) as { correta: string; explicacao: string | null }[])[0];
-  return { ok: ok === true, correcao: r ?? null };
+  const liberadas = r?.explicacao ? await explicacoesLiberadas(supabase, [questao]) : null;
+  return { ok: ok === true, correcao: r ? { ...r, explicacao: liberadas && !liberadas.has(questao) ? null : r.explicacao } : null };
 }
 
 export async function finalizarSimulado(form: FormData) {
@@ -798,7 +802,9 @@ export async function conferirQuestao(tentativa: string, questao: string): Promi
   const supabase = await createClient();
   const { data } = await supabase.rpc("conferir_questao", { p_tentativa: tentativa, p_questao: questao });
   const r = (data ?? [])[0] as { correta: string; explicacao: string | null } | undefined;
-  return r ?? null;
+  if (!r) return null;
+  const liberadas = r.explicacao ? await explicacoesLiberadas(supabase, [questao]) : null;
+  return liberadas && !liberadas.has(questao) ? { ...r, explicacao: null } : r;
 }
 
 export async function registrarSaidaAba(tentativa: string): Promise<number> {

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Card, Titulo } from "@/components/admin-ui";
+import { Card, Chave, Titulo } from "@/components/admin-ui";
+import { getConfig } from "@/lib/config";
 import { GerarExplicacoes, ReescreverLetras, RevisaoExplicacao } from "@/components/ExplicacoesAdmin";
 import { EXPLICACAO_CITA_LETRA_PG, citaLetra } from "@/lib/embaralhar";
 import { ORDEM_BLOCOS } from "@/lib/explicacoes";
@@ -19,6 +20,7 @@ const STATUS: [string, string][] = [["revisar", "A revisar"], ["alerta", "Com al
 export default async function ExplicacoesPage({ searchParams }: { searchParams: Promise<Busca> }) {
   const sp = await searchParams;
   const { supabase } = await exigirLogin("/admin/questoes/explicacoes", true);
+  const cfg = await getConfig();
   const bloco = ORDEM_BLOCOS.find((b) => b === sp.bloco) ?? ORDEM_BLOCOS[0];
   const status = STATUS.find(([k]) => k === sp.status)?.[0] ?? "revisar";
   const pag = Math.max(1, Number(sp.pag) || 1);
@@ -63,6 +65,13 @@ export default async function ExplicacoesPage({ searchParams }: { searchParams: 
     <div className="flex flex-col gap-6">
       <Link href="/admin/questoes" className="self-start text-sm font-semibold text-muted hover:text-navy">← Banco de questões</Link>
       <Titulo sub="Explicações que aparecem para o aluno no botão “Me explique essa questão”, nos simulados da ANAC. A IA escreve as que faltam, bloco por bloco, e vocês revisam aqui.">Explicações das questões</Titulo>
+      <Card>
+        <Chave chave="explicacoes_alunos" ligado={cfg.explicacoes_alunos}
+          titulo="Mostrar as explicações para os alunos"
+          descricao={cfg.explicacoes_alunos
+            ? "Ligado: o aluno vê todas as explicações. Desligue para esconder todas de uma vez."
+            : "Desligado: o aluno só vê as explicações que vocês marcaram como revisadas (botão “✓ Está certa, marcar revisada” em cada questão abaixo). As outras ficam escondidas."} />
+      </Card>
 
       {error && <p role="alert" className="rounded-xl bg-brand-soft px-4 py-3 text-brand-deep">Falta rodar o SQL <strong>0085_explicacoes_questoes.sql</strong> no Supabase.</p>}
 

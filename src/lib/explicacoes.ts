@@ -132,3 +132,18 @@ export async function reescreverSemLetras(cfg: ConfigIA, q: QuestaoParaExplicar,
   if (!nova) throw new Error("A IA devolveu uma explicação vazia.");
   return { explicacao: nova, tokens: j.usage?.total_tokens ?? 0 };
 }
+
+type ClienteBanco = { rpc: (f: string, a: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> };
+
+/**
+ * Explicações que o aluno pode ver. Com a chave `explicacoes_alunos` ligada (padrão): todas.
+ * Desligada: só as revisadas (o admin ativa uma a uma marcando "revisada"). Devolve null = todas liberadas.
+ */
+export async function explicacoesLiberadas(supabase: unknown, ids: string[]): Promise<Set<string> | null> {
+  const { getConfig } = await import("@/lib/config");
+  if ((await getConfig()).explicacoes_alunos) return null;
+  if (!ids.length) return new Set();
+  const { data, error } = await (supabase as ClienteBanco).rpc("explicacoes_revisadas", { p_ids: ids });
+  if (error) return new Set(); // sem o SQL 0094: na dúvida, esconde
+  return new Set(((data ?? []) as (string | { explicacoes_revisadas: string })[]).map((x) => (typeof x === "string" ? x : x.explicacoes_revisadas)));
+}

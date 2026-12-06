@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { explicacoesLiberadas } from "@/lib/explicacoes";
 import { mapaRotulos, ordemAlternativas, trocarLetras } from "@/lib/embaralhar";
 import { getConfig } from "@/lib/config";
 import ExplicacaoInstrutor from "@/components/ExplicacaoInstrutor";
@@ -33,7 +34,10 @@ export default async function ResultadoPage({ params, searchParams }: { params: 
     supabase.rpc("gabarito_da_tentativa", { p_tentativa: id }),
   ]);
   const simulado = sim as Simulado;
-  const gabarito = (gab ?? []) as QuestaoGabarito[];
+  const gabaritoBruto = (gab ?? []) as QuestaoGabarito[];
+  // explicações desligadas para os alunos (Admin › Explicações): só as revisadas aparecem
+  const liberadas = await explicacoesLiberadas(supabase, gabaritoBruto.filter((q) => q.explicacao).map((q) => q.id));
+  const gabarito = liberadas ? gabaritoBruto.map((q) => (liberadas.has(q.id) ? q : { ...q, explicacao: null })) : gabaritoBruto;
   // mesma ordem de alternativas que o aluno viu no simulado (letras mostradas podem diferir das originais)
   const embaralhar = (await getConfig()).embaralhar_alternativas && !!simulado?.bancos?.includes("anac");
   // Reportar / Comentar / Favoritar (Questões Plus)
