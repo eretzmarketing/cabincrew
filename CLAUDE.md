@@ -86,6 +86,9 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Explicações que citam letra/posição: filtro "Cita letra" e botão "Reescrever sem citar letras" em `/admin/questoes/explicacoes`
   (regra `EXPLICACAO_CITA_LETRA[_PG]` em `src/lib/embaralhar.ts`, IA em `reescreverSemLetras`, ações `reescreverLoteLetras`/`reescreverExplicacaoSemLetras`;
   volta para "A revisar" com aviso). O prompt de geração já proíbe citar letras.
+- Cupom de escola (SQL 0093): `cupons.escola` (Admin › Cupons, campo "Só para alunos desta escola"). `cupom_validar` recusa quem não tem essa escola no perfil;
+  o checkout (`Checkout.tsx`) pede "Confirmo que sou aluno(a) da …" (`confirmaEscola` na rota de pagamento, prova em `aceites` com contexto `cupom_escola`)
+  e, no fim, avisa que os dados vão à escola. Lista de quem usou: `/admin/compras/csv?cupom=CODIGO`. Apostilas: só a trava do banco, sem a confirmação.
 - Banidos (SQL 0092): `profiles.bloqueado` (botão Banir em Usuários, RPC `admin_bloquear_usuario`). WhatsApp de conta banida não cria conta nova
   nem pode ser colocado em outra conta (RPC `whatsapp_banido`, checado em `cadastrar`; trigger `profiles_barra_banido` garante no banco; admin passa).
   Comparação tolerante via `_zap_chave` (55 + DDD + últimos 8 dígitos).

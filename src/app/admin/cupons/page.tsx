@@ -5,6 +5,7 @@ import { Card, Titulo } from "@/components/admin-ui";
 import { CompartilharCupom, CupomForm, EnviarCupomWhatsapp, type CupomAdmin } from "@/components/CuponsForms";
 import { rotuloCupom } from "@/lib/cupons";
 import { SITE } from "@/lib/mercadopago";
+import { listaEscolas } from "@/lib/escolas-dados";
 import { getUser } from "@/lib/supabase/server";
 import { whatsappConfigurado } from "@/lib/whatsapp";
 
@@ -32,6 +33,7 @@ export default async function CuponsPage({ searchParams }: { searchParams: Promi
     supabase.from("compras").select("cupom, valor, status").not("cupom", "is", null).limit(20000),
   ]);
   const cupons = (data ?? []) as CupomAdmin[];
+  const escolas = await listaEscolas();
   const cursos = ((prods ?? []) as { slug: string; nome: string; excluido?: boolean }[]).filter((p) => !p.excluido).map((p) => ({ slug: p.slug, nome: p.nome }));
   const { data: lojaProds } = await supabase.from("loja_produtos").select("slug, nome").eq("excluido", false).order("ordem");
   const apostilas = ((lojaProds ?? []) as { slug: string; nome: string }[]).map((p) => ({ slug: `loja:${p.slug}`, nome: `Apostila: ${p.nome}`, destino: `/loja/${p.slug}` }));
@@ -73,7 +75,7 @@ export default async function CuponsPage({ searchParams }: { searchParams: Promi
                 <h2 className="font-display text-xl font-extrabold">Editando {emEdicao.codigo}</h2>
                 <Link href="/admin/cupons" className="text-[14px] font-semibold underline underline-offset-4">Cancelar</Link>
               </div>
-              <CupomForm c={emEdicao} planos={planos} />
+              <CupomForm c={emEdicao} planos={planos} escolas={escolas} />
             </Card>
           ) : (
             <details className="group rounded-[22px] border-2 border-dashed border-[#c9cedb] bg-white open:border-solid open:border-navy" open={!cupons.length}>
@@ -81,7 +83,7 @@ export default async function CuponsPage({ searchParams }: { searchParams: Promi
                 <span aria-hidden="true" className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-navy text-white transition-transform group-open:rotate-45">+</span>
                 Novo cupom
               </summary>
-              <div className="px-5 pb-5"><CupomForm planos={planos} /></div>
+              <div className="px-5 pb-5"><CupomForm planos={planos} escolas={escolas} /></div>
             </details>
           )}
 
@@ -101,6 +103,12 @@ export default async function CuponsPage({ searchParams }: { searchParams: Promi
                       {c.inicio || c.fim ? `Validade: ${c.inicio ? `de ${dataBR(c.inicio)} ` : ""}${c.fim ? `até ${dataBR(c.fim)}` : "sem data final"}` : "Sem validade"} ·{" "}
                       Usos: <strong className="text-navy">{u.n}{c.limite_usos ? ` de ${c.limite_usos}` : ""}</strong> · Vendido: <strong className="text-navy">{reais(u.total)}</strong>
                     </p>
+                    {c.escola && (
+                      <p className="text-[14px] text-navy">
+                        🏫 Só para alunos da <strong>{c.escola}</strong>
+                        {u.n > 0 && <> · <a href={`/admin/compras/csv?cupom=${encodeURIComponent(c.codigo)}`} className="font-semibold underline underline-offset-4">Baixar lista de quem usou (para enviar à escola)</a></>}
+                      </p>
+                    )}
                     {c.observacao && <p className="text-[13px] text-muted">{c.observacao}</p>}
                   </div>
                   <div className="flex flex-wrap items-center gap-3">

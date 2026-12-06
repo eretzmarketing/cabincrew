@@ -45,6 +45,7 @@ export async function salvarCupom(_: Estado, form: FormData): Promise<Estado> {
   const dados = {
     codigo, tipo, valor: Math.round(valor * 100) / 100,
     parceiro: String(form.get("parceiro") ?? "").trim().slice(0, 120) || null,
+    escola: String(form.get("escola") ?? "").trim().slice(0, 160) || null,
     observacao: String(form.get("observacao") ?? "").trim().slice(0, 500) || null,
     produtos: produtos.length ? produtos : null, limite_usos: limite ? Number(limite) : null,
     inicio: dInicio, fim: dFim, ativo: form.get("ativo") === "on", updated_at: new Date().toISOString(),
@@ -55,10 +56,10 @@ export async function salvarCupom(_: Estado, form: FormData): Promise<Estado> {
       if (count) return { erro: "Este cupom já foi usado em compras: o código não pode mudar (crie um novo)." };
     }
     const { error } = await supabase.from("cupons").update(dados).eq("codigo", original);
-    if (error) return { erro: error.code === "23505" ? "Já existe um cupom com esse código." : "Não foi possível salvar." };
+    if (error) return { erro: error.code === "23505" ? "Já existe um cupom com esse código." : /escola/.test(error.message) ? "Rode o SQL 0093_cupom_por_escola.sql no Supabase." : "Não foi possível salvar." };
   } else {
     const { error } = await supabase.from("cupons").insert({ ...dados, criado_por: user!.id });
-    if (error) return { erro: error.code === "23505" ? "Já existe um cupom com esse código." : error.message.includes("cupons") ? "Rode o SQL 0047_cupons.sql no Supabase." : "Não foi possível criar o cupom." };
+    if (error) return { erro: error.code === "23505" ? "Já existe um cupom com esse código." : /escola/.test(error.message) ? "Rode o SQL 0093_cupom_por_escola.sql no Supabase." : error.message.includes("cupons") ? "Rode o SQL 0047_cupons.sql no Supabase." : "Não foi possível criar o cupom." };
   }
   revalidatePath("/admin/cupons");
   redirect(`/admin/cupons?salvo=${codigo}#${codigo}`);

@@ -10,7 +10,7 @@ const campo = "w-full rounded-xl border border-[#c9cedb] bg-white px-4 py-3 text
 const rot = "text-[14px] font-semibold";
 
 export type CupomAdmin = {
-  codigo: string; parceiro: string | null; tipo: "percentual" | "valor"; valor: number; produtos: string[] | null;
+  codigo: string; parceiro: string | null; escola?: string | null; tipo: "percentual" | "valor"; valor: number; produtos: string[] | null;
   limite_usos: number | null; inicio: string | null; fim: string | null; ativo: boolean; observacao: string | null;
 };
 type Plano = { slug: string; nome: string; destino?: string };
@@ -40,7 +40,7 @@ function OpcoesDestino({ planos }: { planos: Plano[] }) {
 const diaBR = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }) : "");
 const horaBR = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "");
 
-export function CupomForm({ c, planos }: { c?: CupomAdmin; planos: Plano[] }) {
+export function CupomForm({ c, planos, escolas = [] }: { c?: CupomAdmin; planos: Plano[]; escolas?: string[] }) {
   const [s, acao, pend] = useActionState(salvarCupom, {});
   const [tipo, setTipo] = useState(c?.tipo ?? "percentual");
   return (
@@ -58,6 +58,17 @@ export function CupomForm({ c, planos }: { c?: CupomAdmin; planos: Plano[] }) {
           <label htmlFor={`par-${c?.codigo ?? "novo"}`} className={rot}>Parceiro ou escola</label>
           <input id={`par-${c?.codigo ?? "novo"}`} name="parceiro" defaultValue={c?.parceiro ?? ""} placeholder="Ex.: Escola Voar Alto" className={campo} />
         </div>
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`esc-${c?.codigo ?? "novo"}`} className={rot}>Só para alunos desta escola</label>
+        <select id={`esc-${c?.codigo ?? "novo"}`} name="escola" defaultValue={c?.escola ?? ""} className={campo}>
+          <option value="">Qualquer aluno (cupom aberto)</option>
+          {[...new Set([...(c?.escola ? [c.escola] : []), ...escolas])].map((e) => <option key={e} value={e}>{e}</option>)}
+        </select>
+        <span className="text-[13px] text-muted">
+          Com uma escola escolhida, o cupom só funciona para quem tem essa escola no cadastro. No checkout, o aluno confirma que é aluno(a) da escola
+          e é avisado de que os dados dele serão enviados à escola para confirmação. Quem é de outra escola vê “Este cupom é exclusivo para alunos da …”.
+        </span>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <fieldset className="flex flex-col gap-1">

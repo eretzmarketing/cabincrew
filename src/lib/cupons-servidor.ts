@@ -9,5 +9,7 @@ export async function validarCupom(supabase: SupabaseClient, codigo: string | nu
   if (error) return { cupom: null, erro: "Cupons indisponíveis no momento." };
   const r = ((data ?? []) as { ok: boolean; motivo: string | null; codigo: string; tipo: Cupom["tipo"]; valor: number }[])[0];
   if (!r?.ok) return { cupom: null, erro: r?.motivo ?? "Cupom inválido." };
-  return { cupom: { codigo: r.codigo, tipo: r.tipo, valor: Number(r.valor) } };
+  // cupom de escola: o checkout pede a confirmação "Sou aluno(a) da …" (sem o SQL 0093, segue sem escola)
+  const { data: escola } = await supabase.rpc("cupom_escola", { p_codigo: r.codigo });
+  return { cupom: { codigo: r.codigo, tipo: r.tipo, valor: Number(r.valor), escola: typeof escola === "string" && escola ? escola : null } };
 }

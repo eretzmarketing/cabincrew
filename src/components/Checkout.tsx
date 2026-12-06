@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { precosFinais, normalizarCupom, rotuloCupom, type Cupom } from "@/lib/cupons";
 import { VERSAO_LEGAL } from "@/lib/legal";
@@ -41,6 +41,13 @@ export default function Checkout({ publicKey, base, email, nome, cupomInicial, e
   const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
   const [cupom, setCupom] = useState<Cupom | null>(cupomInicial);
   const [aceite, setAceite] = useState(false);
+  const [souDaEscola, setSouDaEscola] = useState(false);
+  const escola = cupom?.escola ?? null;
+  const aceitou = aceite && (!escola || souDaEscola);
+  const cobranca = useMemo<Cobranca | undefined>(() => escola ? {
+    extra: { confirmaEscola: true },
+    textoAceite: `Marque o aceite dos Termos e a confirmação de que você é aluno(a) da ${escola} (no topo da página).`,
+  } : undefined, [escola]);
   const p = precosFinais(base.precoBase, base.descontoPix, cupom);
   const produto: Produto = { ...base, preco: p.cartao, pix: p.pix, cupom: cupom?.codigo ?? null, descontoCupom: p.descontoCupom };
   const [aprovado, setAprovado] = useState(false);
@@ -52,6 +59,7 @@ export default function Checkout({ publicKey, base, email, nome, cupomInicial, e
         <span aria-hidden="true" className="flex h-20 w-20 items-center justify-center rounded-full bg-[#e5f6ec] text-[40px]">✓</span>
         <h2 className="font-display text-[28px] font-extrabold">{produto.preco === 0 ? "Acesso liberado!" : "Pagamento aprovado!"} Bem-vindo(a) a bordo, {nome.split(" ")[0]}. ✈️</h2>
         <p className="max-w-[520px] text-[17px] text-ink-2">Seu acesso ao {produto.nome} já está liberado. A confirmação também chega no seu WhatsApp.</p>
+        {escola && <p className="max-w-[520px] rounded-xl bg-[#f4f6fb] px-4 py-3 text-[15px] text-ink-2">🏫 Como você usou o cupom da <strong className="text-navy">{escola}</strong>, seus dados (nome, e-mail e WhatsApp) serão enviados à escola para confirmar que você é aluno(a).</p>}
         <a href={produto.endereco} className="inline-flex min-h-14 items-center rounded-xl bg-brand-strong px-8 font-display text-[17px] font-bold text-white hover:bg-brand-deep">Começar agora</a>
       </section>
     );
@@ -74,7 +82,17 @@ export default function Checkout({ publicKey, base, email, nome, cupomInicial, e
           <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#c8102e]" />
           <span>Li e aceito os <a href="/termos" target="_blank" className="font-semibold text-navy underline">Termos de Uso</a> e a <a href="/reembolso" target="_blank" className="font-semibold text-navy underline">Política de Reembolso</a> (7 dias de arrependimento). Entendo que o acesso vale até eu concluir o curso{produto.diasExtras > 0 ? `, mais ${produto.diasExtras} dias para revisar` : ""}.</span>
         </label>
-        {produto.preco === 0 ? <LiberarGratis produto={produto} aceite={aceite} aoAprovar={() => setAprovado(true)} /> : (
+        {escola && (
+          <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 px-4 py-3 text-[15px] ${souDaEscola ? "border-[#2fa36b] bg-[#f3fbf6]" : "border-[#f0c36d] bg-[#fffaf0]"}`}>
+            <input type="checkbox" checked={souDaEscola} onChange={(e) => setSouDaEscola(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#c8102e]" />
+            <span>
+              <strong>Confirmo que sou aluno(a) da {escola}.</strong> O cupom {produto.cupom} é exclusivo para alunos dessa escola.
+              Estou ciente de que meus dados (nome, e-mail e WhatsApp) serão enviados à {escola} para confirmar a matrícula e que,
+              se eu não for aluno(a), o acesso poderá ser cancelado.
+            </span>
+          </label>
+        )}
+        {produto.preco === 0 ? <LiberarGratis produto={produto} aceite={aceitou} cobranca={cobranca} aoAprovar={() => setAprovado(true)} /> : (
           <>
           <h2 className="font-display text-xl font-extrabold">Como você quer pagar?</h2>
           <div role="radiogroup" aria-label="Forma de pagamento" className="grid gap-3 sm:grid-cols-2">
@@ -86,7 +104,7 @@ export default function Checkout({ publicKey, base, email, nome, cupomInicial, e
               </button>
             ))}
           </div>
-          {metodo === "pix" ? <PagarPix key={produto.cupom ?? "-"} aceite={aceite} produto={produto} aoAprovar={() => setAprovado(true)} /> : <PagarCartao aceite={aceite} publicKey={publicKey} produto={produto} email={email} aoAprovar={() => setAprovado(true)} aoAnalisar={() => setAnalise(true)} />}
+          {metodo === "pix" ? <PagarPix key={produto.cupom ?? "-"} aceite={aceitou} cobranca={cobranca} produto={produto} aoAprovar={() => setAprovado(true)} /> : <PagarCartao aceite={aceitou} cobranca={cobranca} publicKey={publicKey} produto={produto} email={email} aoAprovar={() => setAprovado(true)} aoAnalisar={() => setAnalise(true)} />}
           </>
         )}
       </section>
@@ -116,7 +134,7 @@ export function LiberarGratis({ produto, aceite, aoAprovar, cobranca, texto }: {
   const [pend, setPend] = useState(false);
   const [erro, setErro] = useState("");
   async function liberar() {
-    if (!aceite) return setErro("Marque o aceite dos Termos de Uso acima para continuar.");
+    if (!aceite) return setErro(cobranca?.textoAceite ?? "Marque o aceite dos Termos de Uso acima para continuar.");
     setPend(true); setErro("");
     const r = await pagar({ ...cobranca?.extra, produto: produto.slug, metodo: "gratis", cupom: produto.cupom, aceite: VERSAO_LEGAL }, cobranca?.url);
     setPend(false);
@@ -129,7 +147,7 @@ export function LiberarGratis({ produto, aceite, aoAprovar, cobranca, texto }: {
       {erro && <p role="alert" className="rounded-xl bg-[#fff1f3] px-4 py-3 text-[15px] font-semibold text-brand-deep">{erro}</p>}
       <button type="button" onClick={liberar} disabled={pend}
         className="inline-flex min-h-14 cursor-pointer items-center justify-center rounded-xl bg-brand-strong px-8 font-display text-[17px] font-bold text-white hover:bg-brand-deep disabled:opacity-60">
-        {pend ? "Confirmando…" : cobranca ? "Confirmar pedido grátis" : "Liberar meu acesso grátis"}
+        {pend ? "Confirmando…" : cobranca?.url ? "Confirmar pedido grátis" : "Liberar meu acesso grátis"}
       </button>
     </div>
   );

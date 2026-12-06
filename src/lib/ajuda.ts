@@ -60,7 +60,7 @@ export const AJUDA: Categoria[] = [
     itens: [
       { p: "Quais as formas de pagamento?", r: "Pix ou cartão de crédito em até 12x, pelo Mercado Pago. Quando houver desconto no Pix, ele aparece na página de compra. No cartão, os juros do parcelamento são da operadora." },
       { p: "Em quanto tempo o acesso é liberado?", r: "Assim que o pagamento é aprovado: no Pix, em poucos minutos; no cartão, logo após a aprovação. Se não liberou, abra um chamado em [Suporte](/conta/suporte) com o comprovante.", dicas: ["No Pix, pague pelo QR Code ou pelo código dentro do prazo mostrado.", "Depois de pagar, atualize a página ou entre de novo na conta."] },
-      { p: "Como uso um cupom de desconto?", r: "Na página de pagamento, digite o código no campo de cupom e aplique antes de pagar. Cada cupom tem validade e regras próprias." },
+      { p: "Como uso um cupom de desconto?", r: "Na página de pagamento, digite o código no campo de cupom e aplique antes de pagar. Cada cupom tem validade e regras próprias. Cupons de escolas parceiras valem só para alunos daquela escola (a escola informada no seu cadastro) e pedem a sua confirmação de que é aluno(a); seus dados podem ser enviados à escola para conferência." },
       { p: "Onde vejo as minhas compras?", r: "Em [Minha conta](/conta) aparecem os cursos liberados para você. Os pedidos da loja de apostilas ficam em [Meus pedidos](/conta/pedidos)." },
       { p: "Como peço reembolso?", r: "Veja as regras e como pedir na [Política de Reembolso](/reembolso)." },
       { p: "O pagamento é seguro?", r: "Sim. O pagamento é feito pelo Mercado Pago, com conexão segura. A Cabin Crew não vê nem guarda os dados do seu cartão." },

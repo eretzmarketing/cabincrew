@@ -1,5 +1,5 @@
 /** Cupons de desconto: cálculo do preço (usado no navegador e no servidor, sempre com o mesmo resultado). */
-export type Cupom = { codigo: string; tipo: "percentual" | "valor"; valor: number };
+export type Cupom = { codigo: string; tipo: "percentual" | "valor"; valor: number; /** cupom exclusivo de uma escola (SQL 0093) */ escola?: string | null };
 
 export const normalizarCupom = (v: string) => v.toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 30);
 const centavos = (v: number) => Math.round(v * 100) / 100;
