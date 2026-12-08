@@ -152,18 +152,27 @@ export async function sair() {
 
 export async function salvarPerfil(_: FormState, form: FormData): Promise<FormState> {
   const nome = String(form.get("nome") ?? "").trim().replace(/\s+/g, " ");
-  const whatsapp = normalizarWhatsapp(form);
-  const escolaSel = String(form.get("escola") ?? "");
-  const escola = (escolaSel === "__outra" ? String(form.get("escola_outra") ?? "") : escolaSel).trim();
   if (nome.length < 2 || nome.length > 80) return { erro: "Informe seu nome." };
-  if (!whatsapp) return { erro: "WhatsApp inválido. Confira o país e o número com DDD." };
-  if (escola.length < 2) return { erro: "Informe sua escola de aviação." };
   const { supabase, user, profile } = await getUser();
   if (!user) redirect("/entrar?modo=entrar");
   // admin editando o perfil de um aluno
   const alunoId = String(form.get("aluno_id") ?? "");
   const alvo = alunoId && profile?.is_admin && /^[0-9a-f-]{36}$/i.test(alunoId) ? alunoId : user.id;
-  const dados: Record<string, string> = { nome, whatsapp, escola: escola.slice(0, 120) };
+  // o aluno não troca WhatsApp nem escola depois de preenchidos (só o admin; SQL 0095 garante no banco)
+  const podeZap = alvo !== user.id || !!profile?.is_admin || !profile?.whatsapp;
+  const podeEscola = alvo !== user.id || !!profile?.is_admin || !profile?.escola?.trim();
+  const dados: Record<string, string> = { nome };
+  if (podeZap) {
+    const whatsapp = normalizarWhatsapp(form);
+    if (!whatsapp) return { erro: "WhatsApp inválido. Confira o país e o número com DDD." };
+    dados.whatsapp = whatsapp;
+  }
+  if (podeEscola) {
+    const escolaSel = String(form.get("escola") ?? "");
+    const escola = (escolaSel === "__outra" ? String(form.get("escola_outra") ?? "") : escolaSel).trim();
+    if (escola.length < 2) return { erro: "Informe sua escola de aviação." };
+    dados.escola = escola.slice(0, 120);
+  }
   if (alvo !== user.id) {
     const apelido = String(form.get("apelido") ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
     if (apelido.length >= 2) dados.apelido = apelido;

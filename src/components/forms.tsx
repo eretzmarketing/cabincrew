@@ -170,8 +170,12 @@ export function NovaSenhaForm() {
 }
 
 /* ---------- Meus dados ---------- */
-export function PerfilForm({ p, escolas, alunoId }: { p: { apelido: string; nome: string | null; whatsapp: string | null; escola: string | null }; escolas: string[]; alunoId?: string }) {
+export function PerfilForm({ p, escolas, alunoId, admin = false }: { p: { apelido: string; nome: string | null; whatsapp: string | null; escola: string | null }; escolas: string[]; alunoId?: string; admin?: boolean }) {
   const [state, action] = useActionState(salvarPerfil, undefined);
+  // o aluno não troca WhatsApp nem escola depois de preenchidos: só o admin (ficha do aluno)
+  const livre = !!alunoId || admin;
+  const zapTravado = !livre && !!p.whatsapp;
+  const escolaTravada = !livre && !!p.escola?.trim();
   return (
     <form action={action} className="flex flex-col gap-4">
       {alunoId && (
@@ -187,11 +191,25 @@ export function PerfilForm({ p, escolas, alunoId }: { p: { apelido: string; nome
         Nome completo
         <input name="nome" required maxLength={80} defaultValue={p.nome ?? ""} className={input} />
       </label>
-      <CampoTelefone inicial={p.whatsapp} />
-      <CampoEscola inicial={p.escola ?? ""} escolas={escolas} />
+      {zapTravado ? <CampoTravado rotulo="WhatsApp" valor={p.whatsapp!} /> : <CampoTelefone inicial={p.whatsapp} />}
+      {escolaTravada ? <CampoTravado rotulo="Escola de aviação" valor={p.escola!} /> : <CampoEscola inicial={p.escola ?? ""} escolas={escolas} />}
+      {(zapTravado || escolaTravada) && (
+        <p className="text-[14px] text-muted">Para alterar e-mail, WhatsApp ou escola, fale com o suporte em <Link href="/conta/suporte" className="font-semibold text-navy underline underline-offset-4">Minha conta › Suporte</Link>.</p>
+      )}
       <Aviso state={state} />
       <Enviar className="self-start">Salvar</Enviar>
     </form>
+  );
+}
+
+function CampoTravado({ rotulo, valor }: { rotulo: string; valor: string }) {
+  return (
+    <div className={label}>
+      {rotulo}
+      <p className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-[#f4f5f8] px-4 text-[16px] font-normal text-ink-2">
+        <span aria-hidden>🔒</span> {valor}
+      </p>
+    </div>
   );
 }
 
