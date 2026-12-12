@@ -77,14 +77,21 @@ export default function AvatarForm({ atual, iniciais, obrigatoria, alunoId }: { 
     const h = img.height * escala * k;
     ctx.drawImage(img, (SAIDA - w) / 2 + pos.x * k, (SAIDA - h) / 2 + pos.y * k, w, h);
     setSalva(out.toDataURL("image/webp", 0.86));
-    out.toBlob((b) => {
-      if (!b || b.type !== "image/webp") return setErro("Seu navegador não conseguiu preparar a foto. Atualize o navegador e tente de novo.");
+    const enviar = (b: Blob) => {
       const fd = new FormData();
-      fd.append("foto", new File([b], "avatar.webp", { type: "image/webp" }));
+      fd.append("foto", new File([b], b.type === "image/jpeg" ? "avatar.jpg" : "avatar.webp", { type: b.type }));
       if (alunoId) fd.append("aluno_id", alunoId);
       startTransition(() => action(fd));
       setImg(null);
       if (input.current) input.current.value = "";
+    };
+    // WebP primeiro; o Safari do iPhone/Mac não gera WebP (devolve PNG), então cai para JPEG
+    out.toBlob((b) => {
+      if (b && b.type === "image/webp") return enviar(b);
+      out.toBlob((j) => {
+        if (j && j.type === "image/jpeg") return enviar(j);
+        setErro("Seu navegador não conseguiu preparar a foto. Atualize o navegador e tente de novo.");
+      }, "image/jpeg", 0.88);
     }, "image/webp", 0.86);
   }
 

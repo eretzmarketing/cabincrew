@@ -328,6 +328,9 @@ function seguro(caminho: string) {
 }
 
 /* ---------- Foto de perfil (avatar) ---------- */
+// WebP (Chrome/Android) ou JPEG (Safari do iPhone, que não gera WebP). O arquivo continua em avatar.webp;
+// o navegador usa o tipo real gravado no Storage, então a foto abre normalmente.
+const FOTO_TIPOS = ["image/webp", "image/jpeg"];
 export async function enviarAvatar(_: FormState, form: FormData): Promise<FormState> {
   const { supabase, user, profile } = await getUser();
   if (!user) redirect("/entrar?modo=entrar&next=/conta");
@@ -335,11 +338,11 @@ export async function enviarAvatar(_: FormState, form: FormData): Promise<FormSt
   if (alunoId && profile?.is_admin && /^[0-9a-f-]{36}$/i.test(alunoId) && alunoId !== user.id) return enviarAvatarAluno(supabase, alunoId, form);
   const foto = form.get("foto");
   if (!(foto instanceof File) || foto.size === 0) return { erro: "Escolha uma foto." };
-  if (foto.type !== "image/webp" || foto.size > 600 * 1024) return { erro: "Não foi possível preparar a foto. Tente outra imagem." };
+  if (!FOTO_TIPOS.includes(foto.type) || foto.size > 600 * 1024) return { erro: "Não foi possível preparar a foto. Tente outra imagem." };
 
   const { error } = await supabase.storage
     .from("avatares")
-    .upload(`${user.id}/avatar.webp`, foto, { upsert: true, contentType: "image/webp", cacheControl: "3600" });
+    .upload(`${user.id}/avatar.webp`, foto, { upsert: true, contentType: foto.type, cacheControl: "3600" });
   if (error) {
     console.error("[avatar] upload", error.message);
     return { erro: "Não foi possível enviar a foto agora. Tente de novo em instantes." };
@@ -357,8 +360,8 @@ export async function enviarAvatar(_: FormState, form: FormData): Promise<FormSt
 async function enviarAvatarAluno(supabase: Awaited<ReturnType<typeof getUser>>["supabase"], alunoId: string, form: FormData): Promise<FormState> {
   const foto = form.get("foto");
   if (!(foto instanceof File) || foto.size === 0) return { erro: "Escolha uma foto." };
-  if (foto.type !== "image/webp" || foto.size > 600 * 1024) return { erro: "Não foi possível preparar a foto. Tente outra imagem." };
-  const { error } = await supabase.storage.from("avatares").upload(`${alunoId}/avatar.webp`, foto, { upsert: true, contentType: "image/webp", cacheControl: "3600" });
+  if (!FOTO_TIPOS.includes(foto.type) || foto.size > 600 * 1024) return { erro: "Não foi possível preparar a foto. Tente outra imagem." };
+  const { error } = await supabase.storage.from("avatares").upload(`${alunoId}/avatar.webp`, foto, { upsert: true, contentType: foto.type, cacheControl: "3600" });
   if (error) return { erro: error.message.toLowerCase().includes("policy") ? "Falta rodar o SQL 0081_admin_editar_perfil.sql no Supabase." : "Não foi possível enviar a foto agora." };
   const { error: e2 } = await supabase.rpc("admin_confirmar_avatar", { p_user: alunoId, p_tem: true });
   if (e2) return { erro: "A foto foi enviada, mas não conseguimos salvar no perfil do aluno." };
