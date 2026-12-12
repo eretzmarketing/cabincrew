@@ -16,6 +16,7 @@ export default function AvatarForm({ atual, iniciais, obrigatoria, alunoId }: { 
   const [pos, setPos] = useState<Pos>({ x: 0, y: 0 });
   const [erro, setErro] = useState("");
   const [salva, setSalva] = useState<string | null>(atual);
+  const [sobre, setSobre] = useState(false); // arquivo sendo arrastado por cima
   const canvas = useRef<HTMLCanvasElement>(null);
   const arraste = useRef<{ inicio: Pos; pos: Pos } | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -60,7 +61,9 @@ export default function AvatarForm({ atual, iniciais, obrigatoria, alunoId }: { 
       setZoom(1);
       setPos({ x: 0, y: 0 });
     };
-    i.onerror = () => setErro("Não conseguimos abrir essa foto. Tente outra (JPG ou PNG).");
+    i.onerror = () => setErro(/heic|heif/i.test(f.type + f.name)
+      ? "Este navegador não abre fotos HEIC (formato do iPhone). Salve a foto como JPG ou tire um print dela e envie de novo."
+      : "Não conseguimos abrir essa foto. Tente outra (JPG ou PNG).");
     i.src = url;
   }
 
@@ -106,7 +109,12 @@ export default function AvatarForm({ atual, iniciais, obrigatoria, alunoId }: { 
       )}
 
       {!img ? (
-        <div className="flex flex-wrap items-center gap-5">
+        <div
+          // arrastar e soltar a foto (computador)
+          onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; setSobre(true); }}
+          onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSobre(false); }}
+          onDrop={(e) => { e.preventDefault(); setSobre(false); const f = e.dataTransfer.files?.[0]; if (f) escolher(f); }}
+          className={`flex flex-wrap items-center gap-5 rounded-2xl border-2 border-dashed p-4 transition-colors ${sobre ? "border-brand-strong bg-brand-soft" : "border-transparent"}`}>
           {temFoto ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={salva!} alt="Sua foto de perfil" width={112} height={112} className="h-28 w-28 rounded-full border-4 border-white object-cover shadow-[0_0_0_2px_#e3e6ee]" />
@@ -116,10 +124,13 @@ export default function AvatarForm({ atual, iniciais, obrigatoria, alunoId }: { 
           <div className="flex flex-col gap-2">
             <label className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-navy px-6 font-semibold text-white hover:bg-navy-deep focus-within:outline-3 focus-within:outline-brand">
               {temFoto ? "Trocar foto" : "Adicionar foto"}
-              <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) escolher(f); }} />
+              <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="sr-only" onClick={(e) => { (e.target as HTMLInputElement).value = ""; }} onChange={(e) => { const f = e.target.files?.[0]; if (f) escolher(f); }} />
             </label>
             {enviando && <span role="status" className="text-[14px] font-semibold text-navy">Salvando sua foto…</span>}
-            <span className="max-w-[300px] text-[13px] leading-snug text-muted">Foto do rosto, de frente e bem iluminada, como numa foto profissional.</span>
+            <span className="max-w-[300px] text-[13px] leading-snug text-muted">
+              Foto do rosto, de frente e bem iluminada, como numa foto profissional.
+              <span className="hidden sm:inline"> Você também pode <strong>arrastar a foto e soltar aqui</strong>.</span>
+            </span>
           </div>
         </div>
       ) : (
@@ -131,6 +142,8 @@ export default function AvatarForm({ atual, iniciais, obrigatoria, alunoId }: { 
             onPointerMove={(e) => { const a = arraste.current; if (a) setPos(limitar({ x: a.pos.x + e.clientX - a.inicio.x, y: a.pos.y + e.clientY - a.inicio.y })); }}
             onPointerUp={() => { arraste.current = null; }}
             onPointerCancel={() => { arraste.current = null; }}
+            // rodinha do mouse / gesto de pinça no trackpad: zoom
+            onWheel={(e) => { const z = Math.min(3, Math.max(1, zoom - e.deltaY * 0.002)); setZoom(z); setPos((p) => limitar(p, z)); }}
           >
             <canvas ref={canvas} style={{ width: LADO, height: LADO }} aria-label="Prévia do recorte da foto. Arraste para posicionar." role="img" />
             {/* círculo: mostra como a foto vai aparecer */}
@@ -140,7 +153,7 @@ export default function AvatarForm({ atual, iniciais, obrigatoria, alunoId }: { 
             Zoom
             <input type="range" min={1} max={3} step={0.01} value={zoom} onChange={(e) => { const z = Number(e.target.value); setZoom(z); setPos((p) => limitar(p, z)); }} className="accent-brand-strong" />
           </label>
-          <p className="text-[13px] text-muted">Arraste a foto para centralizar o rosto no círculo.</p>
+          <p className="text-[13px] text-muted">Arraste a foto para centralizar o rosto no círculo. Use o zoom (ou a rodinha do mouse) para aproximar.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={salvar} disabled={enviando} className="min-h-12 cursor-pointer rounded-full bg-brand-strong px-6 font-display font-bold text-white hover:bg-brand-deep disabled:opacity-60">
               {enviando ? "Salvando…" : "Salvar foto"}
