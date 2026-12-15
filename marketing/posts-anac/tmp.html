@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{font-family:'Inter',sans-serif;color:#fff;position:relative;
+ background:radial-gradient(ellipse 900px 700px at 1120px -60px, rgba(150,25,60,.75), rgba(150,25,60,0) 70%),
+            linear-gradient(180deg,#222a3d 0%,#1d2335 55%,#181e2e 100%)}
+.pill{position:absolute;left:60px;top:60px;height:58px;padding:0 22px;border-radius:29px;background:#e30b3c;
+ font-weight:800;font-size:30px;line-height:58px;letter-spacing:.2px}
+h1{position:absolute;left:60px;top:142px;font-weight:800;font-size:80px;letter-spacing:-1px;line-height:1.1}
+.sub{position:absolute;left:62px;top:236px;font-weight:600;font-size:34px;color:#c9ceda}
+.card{position:absolute;left:60px;right:60px;top:380px;background:#fff;border-radius:34px;padding:42px 38px 38px;
+ box-shadow:0 18px 50px rgba(0,0,0,.35);border:2px solid #e9ebf1}
+.cat{font-weight:500;font-size:21px;color:#5d6478;margin-bottom:30px}
+.enun{font-weight:600;font-size:27.5px;line-height:1.82;color:#232a3d;margin-bottom:34px}
+.alt{display:flex;align-items:center;gap:26px;border:3px solid #e3e6ee;border-radius:22px;padding:18px 26px;min-height:104px;margin-top:16px}
+.alt:first-of-type{margin-top:0}
+.let{flex:0 0 54px;height:54px;border-radius:27px;background:#f2f3f7;color:#232a3d;font-weight:700;font-size:23px;
+ display:flex;align-items:center;justify-content:center}
+.txt{font-size:27.5px;line-height:1.4;color:#232a3d}
+.rod{position:absolute;left:60px;top:1255px;font-weight:600;font-size:31px;color:#d6d9e2}
+.rod b{color:#fff}
+.logo{position:absolute;right:66px;top:1243px;width:295px}
+</style></head><body>
+<div class="pill">SIMULADO ANAC · BLOCO 1</div>
+<h1>Você acertaria?</h1>
+<div class="sub">Responda nos comentários: A, B, C ou D?</div>
+<div class="card" id="card">
+ <div class="cat">Segurança e Emergência</div>
+ <div class="enun" id="enun">INDIQUE O MÉTODO DE EXTINÇÃO QUE IMPEDE QUE AS MOLÉCULAS INCANDESCENTES ENTREM EM CONTATO COM OS VAPORES EMANADOS DO COMBUSTÍVEL.</div>
+ <div class="alt"><div class="let">A</div><div class="txt">QUEBRA DA REAÇÃO EM CADEIA</div></div><div class="alt"><div class="let">B</div><div class="txt">ABAFAMENTO</div></div><div class="alt"><div class="let">C</div><div class="txt">ISOLAMENTO</div></div><div class="alt"><div class="let">D</div><div class="txt">RESFRIAMENTO</div></div>
+</div>
+<div class="rod">Treine grátis: <b>cabincrew.com.br</b></div>
+<img class="logo" src="file:///home/claude/cabincrew/marketing/posts-anac/../../public/img/logo-branco.png">
+<script>
+// se o cartão passar do espaço, diminui um pouco o texto
+const c=document.getElementById('card');
+let tam=27.5;
+while(c.getBoundingClientRect().bottom>1205 && tam>18){tam-=1;
+ document.querySelectorAll('.enun,.txt').forEach(e=>e.style.fontSize=tam+'px');
+ document.querySelectorAll('.alt').forEach(e=>{e.style.minHeight=(tam*3.6)+'px'});}
+document.title=String(Math.round(c.getBoundingClientRect().bottom));
+</script>
+</body></html>

@@ -1,0 +1,722 @@
+[
+ {
+  "n": 1,
+  "slug": "anac2-01-seg",
+  "bloco": "Segurança e Emergência",
+  "enunciado": "INDIQUE O MÉTODO DE EXTINÇÃO QUE IMPEDE QUE AS MOLÉCULAS INCANDESCENTES ENTREM EM CONTATO COM OS VAPORES EMANADOS DO COMBUSTÍVEL.",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "QUEBRA DA REAÇÃO EM CADEIA"
+   },
+   {
+    "letra": "B",
+    "texto": "ABAFAMENTO"
+   },
+   {
+    "letra": "C",
+    "texto": "ISOLAMENTO"
+   },
+   {
+    "letra": "D",
+    "texto": "RESFRIAMENTO"
+   }
+  ]
+ },
+ {
+  "n": 2,
+  "slug": "anac2-02-leg",
+  "bloco": "Legislação Aeronáutica",
+  "enunciado": "O ÓRGÃO FISCALIZADOR DA ANAC, PRESENTE NOS PRINCIPAIS AEROPORTOS BRASILEIROS, É A",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "superintendência de infra-estrutura aeroportuária - SIA"
+   },
+   {
+    "letra": "B",
+    "texto": "gerência regional - GER"
+   },
+   {
+    "letra": "C",
+    "texto": "superintendência de segurança operacional - SSO"
+   },
+   {
+    "letra": "D",
+    "texto": "núcleo regional de aviação civil - NURAC"
+   }
+  ]
+ },
+ {
+  "n": 3,
+  "slug": "anac2-03-ps",
+  "bloco": "Primeiros Socorros",
+  "enunciado": "A QUEIMADURA DE 1° GRAU CARACTERIZA-SE POR",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "ERITEMA E DOR LOCAL"
+   },
+   {
+    "letra": "B",
+    "texto": "ERITEMA E BOLHAS"
+   },
+   {
+    "letra": "C",
+    "texto": "DORMÊNCIA E INCHAÇO"
+   },
+   {
+    "letra": "D",
+    "texto": "DORMÊNCIA E CALOR"
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "slug": "anac2-04-tec",
+  "bloco": "Conhecimentos Técnicos",
+  "enunciado": "LINHAS QUE UNEM PONTOS ONDE A PRESSÃO ATMOSFÉRICA NA SUPERFÍCIE É A MESMA:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "isotérmicas"
+   },
+   {
+    "letra": "B",
+    "texto": "isóbaras"
+   },
+   {
+    "letra": "C",
+    "texto": "isogônicas"
+   },
+   {
+    "letra": "D",
+    "texto": "isoclínicas"
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "slug": "anac2-05-seg",
+  "bloco": "Segurança e Emergência",
+  "enunciado": "PARA UM TRIPULANTE UTILIZAR CAF EM CASOS DE EMERGÊNCIA ANTES DE VESTI-LO DEVERÁ:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "puxar a alça de liberação de O2"
+   },
+   {
+    "letra": "B",
+    "texto": "abrir a caixa e retirar o CAF"
+   },
+   {
+    "letra": "C",
+    "texto": "colocar o invólucro que recobre a caixa"
+   },
+   {
+    "letra": "D",
+    "texto": "limpar a máscara com álcool"
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "slug": "anac2-06-leg",
+  "bloco": "Legislação Aeronáutica",
+  "enunciado": "PARA AERONAVE DE ASA FIXA, O TEMPO DE VOO É DEFINIDO COMO SENDO O PERÍODO COMPREENDIDO ENTRE O(A):",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "início da decolagem e o pouso"
+   },
+   {
+    "letra": "B",
+    "texto": "partida e o corte dos motores"
+   },
+   {
+    "letra": "C",
+    "texto": "início do deslocamento e o estacionamento da aeronave"
+   },
+   {
+    "letra": "D",
+    "texto": "início do deslocamento, por seus próprios meios, e a parada total da aeronave"
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "slug": "anac2-07-tec",
+  "bloco": "Conhecimentos Técnicos",
+  "enunciado": "A TURBULÊNCIA OROGRÁFICA É UMA TURBULÊNCIA DO TIPO",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "mecânica"
+   },
+   {
+    "letra": "B",
+    "texto": "convectiva"
+   },
+   {
+    "letra": "C",
+    "texto": "dinâmica"
+   },
+   {
+    "letra": "D",
+    "texto": "térmica"
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "slug": "anac2-08-seg",
+  "bloco": "Segurança e Emergência",
+  "enunciado": "A MAIOR DIFICULDADE DOS SOBREVIVENTES, INSTALADOS EM UMA ESCORREGADEIRA-BARCO, QUANDO EM ALTO MAR É O (A)",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "FRIO"
+   },
+   {
+    "letra": "B",
+    "texto": "CALOR"
+   },
+   {
+    "letra": "C",
+    "texto": "DESORIENTAÇÃO"
+   },
+   {
+    "letra": "D",
+    "texto": "ESCASSEZ DE ÁGUA POTÁVEL"
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "slug": "anac2-09-leg",
+  "bloco": "Legislação Aeronáutica",
+  "enunciado": "EXAMINAR OS GASTOS E APROVAR AS CONTAS DA ORGANIZAÇÃO DE AVIAÇÃO CIVIL INTERNACIONAL (OACI) ESTÁ ENTRE AS ATRIBUIÇÕES DO(A) SEU(SUA)",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "COMITÊ GESTOR"
+   },
+   {
+    "letra": "B",
+    "texto": "ASSEMBLEIA"
+   },
+   {
+    "letra": "C",
+    "texto": "PRESIDENTE"
+   },
+   {
+    "letra": "D",
+    "texto": "CONSELHO"
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "slug": "anac2-10-ps",
+  "bloco": "Primeiros Socorros",
+  "enunciado": "DAS CÉLULAS QUE COMPÕEM O TECIDO SANGUÍNEO, QUAL É RESPONSÁVEL PELO TRANSPORTE DE OXIGÊNIO?",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "plaquetas"
+   },
+   {
+    "letra": "B",
+    "texto": "leucócitos"
+   },
+   {
+    "letra": "C",
+    "texto": "glóbulos roxos"
+   },
+   {
+    "letra": "D",
+    "texto": "eritrócitos (hemácias)"
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "slug": "anac2-11-tec",
+  "bloco": "Conhecimentos Técnicos",
+  "enunciado": "A DISTÂNCIA ANGULAR ENTRE O PARALELO DE UM LUGAR E O POLO A QUE PERTENCE A LATITUDE DESSE LUGAR DEFINE O(A)",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "latitude"
+   },
+   {
+    "letra": "B",
+    "texto": "longitude"
+   },
+   {
+    "letra": "C",
+    "texto": "colatitude"
+   },
+   {
+    "letra": "D",
+    "texto": "antimeridiano"
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "slug": "anac2-12-seg",
+  "bloco": "Segurança e Emergência",
+  "enunciado": "TENDO DE PERMANECER 6 DIAS NA SELVA, APÓS UM POUSO DE EMERGÊNCIA, DEVEMOS DISTRIBUIR AS PROVISÕES:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "distribui-se toda a ração de alimento para o 1º dia"
+   },
+   {
+    "letra": "B",
+    "texto": "1/2 para os 3 primeiros dias e 1/2 para os outros 3 dias"
+   },
+   {
+    "letra": "C",
+    "texto": "2/3 para os 3 primeiros dias e 1/3 para os outros 3 dias"
+   },
+   {
+    "letra": "D",
+    "texto": "1/3 para os 3 primeiros dias e 2/3 para os outros 3 dias"
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "slug": "anac2-13-leg",
+  "bloco": "Legislação Aeronáutica",
+  "enunciado": "A ÁREA DE ABORDAGEM DA SEGURANÇA DE VOO QUE SE REFERE À AERONAVE, NOS SEUS ASPECTOS DE PROJETO, FABRICAÇÃO E MANUSEIO DE COMPONENTES AERONÁUTICOS, RELACIONA-SE AO FATOR",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "ocasional"
+   },
+   {
+    "letra": "B",
+    "texto": "operacional"
+   },
+   {
+    "letra": "C",
+    "texto": "material"
+   },
+   {
+    "letra": "D",
+    "texto": "humano"
+   }
+  ]
+ },
+ {
+  "n": 14,
+  "slug": "anac2-14-tec",
+  "bloco": "Conhecimentos Técnicos",
+  "enunciado": "SÃO EXEMPLOS DE LITOMETEOROS:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "saraiva, granizo e neve"
+   },
+   {
+    "letra": "B",
+    "texto": "névoa úmida, geada e nevoeiro"
+   },
+   {
+    "letra": "C",
+    "texto": "névoa seca, chuva e chuvisco"
+   },
+   {
+    "letra": "D",
+    "texto": "fumaça, areia e poeira"
+   }
+  ]
+ },
+ {
+  "n": 15,
+  "slug": "anac2-15-seg",
+  "bloco": "Segurança e Emergência",
+  "enunciado": "O EXTINTOR QUE COMBATE O FOGO POR RESFRIAMENTO É O DE",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "ÁGUA"
+   },
+   {
+    "letra": "B",
+    "texto": "PQS"
+   },
+   {
+    "letra": "C",
+    "texto": "HALON"
+   },
+   {
+    "letra": "D",
+    "texto": "CO2"
+   }
+  ]
+ },
+ {
+  "n": 16,
+  "slug": "anac2-16-leg",
+  "bloco": "Legislação Aeronáutica",
+  "enunciado": "A ASSEMBLEIA DA OACI É COMPOSTA POR UNIDADES DENOMINADAS:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "nações unidas"
+   },
+   {
+    "letra": "B",
+    "texto": "estados contratantes"
+   },
+   {
+    "letra": "C",
+    "texto": "sócios ativos"
+   },
+   {
+    "letra": "D",
+    "texto": "países membros"
+   }
+  ]
+ },
+ {
+  "n": 17,
+  "slug": "anac2-17-ps",
+  "bloco": "Primeiros Socorros",
+  "enunciado": "FADIGA, TONTEIRA, LASSIDÃO E CEFALEIA SÃO SINTOMAS ASSOCIADOS, QUANDO EM VOO, A (O)",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "GLICEMIA"
+   },
+   {
+    "letra": "B",
+    "texto": "UREMIA"
+   },
+   {
+    "letra": "C",
+    "texto": "ESCORBUTO"
+   },
+   {
+    "letra": "D",
+    "texto": "HIPOXIA"
+   }
+  ]
+ },
+ {
+  "n": 18,
+  "slug": "anac2-18-tec",
+  "bloco": "Conhecimentos Técnicos",
+  "enunciado": "SE O AILERON DA ASA ESQUERDA ESTIVER PARA CIMA, A ASA DIREITA:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "levantará"
+   },
+   {
+    "letra": "B",
+    "texto": "abaixará"
+   },
+   {
+    "letra": "C",
+    "texto": "nada acontecerá"
+   },
+   {
+    "letra": "D",
+    "texto": "impossível calcular"
+   }
+  ]
+ },
+ {
+  "n": 19,
+  "slug": "anac2-19-seg",
+  "bloco": "Segurança e Emergência",
+  "enunciado": "NO CHEQUE PRÉ-VOO DO CAF (CAPUZ ANTIFUMAÇA) OU PBE (PROTECTIVE BREATHING EQUIPMENT), DEVE-SE VERIFICAR",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "LACRE E INTEGRIDADE DA MEMBRANA AJUSTÁVEL"
+   },
+   {
+    "letra": "B",
+    "texto": "FIXAÇÃO, LACRE E VISOR DE INTEGRIDADE NA COR VERDE"
+   },
+   {
+    "letra": "C",
+    "texto": "LOCALIZAÇÃO E PRESSÃO DO CILINDRO"
+   },
+   {
+    "letra": "D",
+    "texto": "LOCALIZAÇÃO, LIMPEZA DO VISOR E PRESSÃO DO CILINDRO DE INFLAÇÃO DO SMOKE HOOD"
+   }
+  ]
+ },
+ {
+  "n": 20,
+  "slug": "anac2-20-leg",
+  "bloco": "Legislação Aeronáutica",
+  "enunciado": "CONFORME O CBA, UMA AERONAVE PRIVADA BRASILEIRA POUSADA OU SOBREVOANDO TERRITÓRIO NEUTRO É CONSIDERADA TERRITÓRIO:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "sem nacionalidade"
+   },
+   {
+    "letra": "B",
+    "texto": "estrangeiro"
+   },
+   {
+    "letra": "C",
+    "texto": "neutro"
+   },
+   {
+    "letra": "D",
+    "texto": "brasileiro"
+   }
+  ]
+ },
+ {
+  "n": 21,
+  "slug": "anac2-21-tec",
+  "bloco": "Conhecimentos Técnicos",
+  "enunciado": "A DIFERENÇA DE PRESSÃO ENTRE O DORSO E O VENTRE NA PONTA DA ASA PROVOCA UM TURBILHONAMENTO QUE CAUSA:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "arrasto induzido"
+   },
+   {
+    "letra": "B",
+    "texto": "tração"
+   },
+   {
+    "letra": "C",
+    "texto": "arrasto total"
+   },
+   {
+    "letra": "D",
+    "texto": "arrasto parasita"
+   }
+  ]
+ },
+ {
+  "n": 22,
+  "slug": "anac2-22-seg",
+  "bloco": "Segurança e Emergência",
+  "enunciado": "DURANTE O DIA, UMA AERONAVE DE BUSCA E SALVAMENTO RESPONDERÁ QUE ENTENDEU A SINALIZAÇÃO FEITA PELOS SOBREVIVENTES",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "FAZENDO CURVA DE 360 GRAUS, À DIREITA"
+   },
+   {
+    "letra": "B",
+    "texto": "ENVIANDO COMUNICAÇÃO PELO RÁDIO"
+   },
+   {
+    "letra": "C",
+    "texto": "COM O BALANÇAR DAS ASAS"
+   },
+   {
+    "letra": "D",
+    "texto": "FAZENDO CURVA DE 180º, À ESQUERDA"
+   }
+  ]
+ },
+ {
+  "n": 23,
+  "slug": "anac2-23-leg",
+  "bloco": "Legislação Aeronáutica",
+  "enunciado": "A EXPLORAÇÃO DO TRANSPORTE AÉREO PÚBLICO DOMÉSTICO É RESERVADA ÀS:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "pessoas jurídicas brasileiras"
+   },
+   {
+    "letra": "B",
+    "texto": "pessoas físicas brasileiras"
+   },
+   {
+    "letra": "C",
+    "texto": "pessoas jurídicas estrangeiras"
+   },
+   {
+    "letra": "D",
+    "texto": "pessoas físicas estrangeiras"
+   }
+  ]
+ },
+ {
+  "n": 24,
+  "slug": "anac2-24-ps",
+  "bloco": "Primeiros Socorros",
+  "enunciado": "DE ACORDO COM A LEI DE BOYLE, QUANDO O SER HUMANO FICA EXPOSTO À BAIXA PRESSÃO BAROMÉTRICA, O VOLUME DE UM GÁS NORMALMENTE PRESENTE NAS CAVIDADES DO CORPO",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "AUMENTA"
+   },
+   {
+    "letra": "B",
+    "texto": "PERMANECE INALTERADO"
+   },
+   {
+    "letra": "C",
+    "texto": "DIMINUI"
+   },
+   {
+    "letra": "D",
+    "texto": "EQUALIZA-SE"
+   }
+  ]
+ },
+ {
+  "n": 25,
+  "slug": "anac2-25-tec",
+  "bloco": "Conhecimentos Técnicos",
+  "enunciado": "A DIREÇÃO QUE MANTÉM ORIENTADO O EIXO LONGITUDINAL DA AERONAVE DENOMINA-SE",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "rumo"
+   },
+   {
+    "letra": "B",
+    "texto": "distância"
+   },
+   {
+    "letra": "C",
+    "texto": "deriva"
+   },
+   {
+    "letra": "D",
+    "texto": "proa"
+   }
+  ]
+ },
+ {
+  "n": 26,
+  "slug": "anac2-26-seg",
+  "bloco": "Segurança e Emergência",
+  "enunciado": "MARQUE A ALTERNATIVA QUE TRAZ OS DOCUMENTOS REFERENTES À SEGURANÇA DA AVIAÇÃO CIVIL CONTRA ATOS DE INTERFERÊNCIA ILÍCITA.",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "RBAC 108 E ANEXO 17"
+   },
+   {
+    "letra": "B",
+    "texto": "RBAC 128 E ANEXO 18"
+   },
+   {
+    "letra": "C",
+    "texto": "RBAC 133 E ANEXO 19"
+   },
+   {
+    "letra": "D",
+    "texto": "RBAC 140 E ANEXO 20"
+   }
+  ]
+ },
+ {
+  "n": 27,
+  "slug": "anac2-27-leg",
+  "bloco": "Legislação Aeronáutica",
+  "enunciado": "O GRUPO FORMADO POR PILOTOS E MECÂNICOS DE VOO E O GRUPO FORMADO POR COMISSÁRIOS DE VOO SÃO DENOMINADOS, RESPECTIVAMENTE:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "tripulantes técnicos e tripulantes comerciais"
+   },
+   {
+    "letra": "B",
+    "texto": "tripulantes técnicos e tripulantes não técnicos"
+   },
+   {
+    "letra": "C",
+    "texto": "tripulantes de cabine e tripulantes de voo"
+   },
+   {
+    "letra": "D",
+    "texto": "tripulantes de voo e tripulantes de cabine"
+   }
+  ]
+ },
+ {
+  "n": 28,
+  "slug": "anac2-28-tec",
+  "bloco": "Conhecimentos Técnicos",
+  "enunciado": "O ÂNGULO DE ATAQUE É FORMADO ENTRE O",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "vento relativo e a linha da corda da asa"
+   },
+   {
+    "letra": "B",
+    "texto": "plano da asa e o eixo lateral"
+   },
+   {
+    "letra": "C",
+    "texto": "eixo longitudinal e a linha de corda da asa"
+   },
+   {
+    "letra": "D",
+    "texto": "eixo lateral e o bordo de fuga da asa"
+   }
+  ]
+ },
+ {
+  "n": 29,
+  "slug": "anac2-29-seg",
+  "bloco": "Segurança e Emergência",
+  "enunciado": "O CORANTE MARCADOR D'ÁGUA É UM RECURSO UTILIZADO PARA SE FAZER SINALIZAÇÃO:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "apenas durante o dia"
+   },
+   {
+    "letra": "B",
+    "texto": "diurna e noturna"
+   },
+   {
+    "letra": "C",
+    "texto": "noturna, quando se ouvir ruído de aeronave"
+   },
+   {
+    "letra": "D",
+    "texto": "apenas durante a noite"
+   }
+  ]
+ },
+ {
+  "n": 30,
+  "slug": "anac2-30-tec",
+  "bloco": "Conhecimentos Técnicos",
+  "enunciado": "A ATMOSFERA PADRÃO É CONHECIDA COMO:",
+  "alternativas": [
+   {
+    "letra": "A",
+    "texto": "Gradiente"
+   },
+   {
+    "letra": "B",
+    "texto": "Gradiente Térmico"
+   },
+   {
+    "letra": "C",
+    "texto": "CB"
+   },
+   {
+    "letra": "D",
+    "texto": "ISA"
+   }
+  ]
+ }
+]

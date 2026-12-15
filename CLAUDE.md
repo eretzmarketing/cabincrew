@@ -38,6 +38,8 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
 - Horsky (horsky.com.br) também é do Daniel (único dono, confirmado em 30/11/2026). Migrar alunos de lá foi autorizado
   (só quem fez simulados ANAC), com marca `origem = 'horsky'` e aviso claro de que a Horsky agora faz parte do Cabin Crew.
 - Prints e materiais de divulgação usam a conta de exemplo, nunca dados de aluno real.
+- Posts de Instagram "Você acertaria?" (Simulado ANAC): modelo e passo a passo em `marketing/posts-anac/` (README.md, `gerar.py`,
+  questões já usadas em `questoes-lote*.json`). Imagens públicas na branch `zernio-cc-assets`; agendamento pela API do Zernio.
 
 ## Mapa rápido
 - Cursos: Head Hunter (`modulos`/`aulas`, curso `head-hunter`), English/Spanish (conteúdo em código + ajustes em `idioma_conteudo`),
