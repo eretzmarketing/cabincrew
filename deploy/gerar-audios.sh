@@ -9,6 +9,7 @@
 # Áudios curtos (vocabulário, expressões, ditado, exercícios):  --frases   (+ --curso spanish, --custo, --modulo, --refazer)
 # (sem --curso: Flight Attendant English)
 # Narração das aulas de texto do Head Hunter:  --head-hunter --modulo 12   (--custo  --voz)
+# Narração de vídeo explicativo:  --video portas-automatico   (texto em videos/narracoes/<nome>.txt)
 # A chave da API é pedida sem aparecer na tela e não fica salva em lugar nenhum.
 # =====================================================================
 set -euo pipefail
@@ -24,7 +25,9 @@ if [ -z "${ELEVENLABS_API_KEY:-}" ] && [[ " $* " != *" --custo "* ]]; then
   export ELEVENLABS_API_KEY
 fi
 
-if [ "${1:-}" = "--head-hunter" ]; then
+if [ "${1:-}" = "--video" ]; then
+  npx --yes tsx@4 scripts/gerar-narracao-video.ts "$@"
+elif [ "${1:-}" = "--head-hunter" ]; then
   shift
   npx --yes tsx@4 scripts/gerar-audios-aulas.ts "$@"
 else

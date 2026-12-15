@@ -1,0 +1,10 @@
+“Tripulação, portas em automático e cross-check.”
+O que isso significa?
+Toda porta de saída tem uma escorregadeira guardada na parte de baixo.
+Colocar a porta em automático é prender a barra da escorregadeira no piso do avião.
+Se a porta for aberta numa emergência, a escorregadeira sai e infla sozinha, em poucos segundos.
+Isso é feito antes da decolagem, com as portas fechadas, sob o comando do chefe de cabine.
+No cross-check, cada comissário confere a porta do colega.
+Depois do pouso: “Tripulação, portas em manual.”
+A barra é solta do piso, e a porta abre sem inflar a escorregadeira.
+Em automático: escorregadeira pronta. Em manual: a porta abre sem inflar.
