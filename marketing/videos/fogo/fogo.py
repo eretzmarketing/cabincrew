@@ -33,7 +33,7 @@ TEXTOS = [
 ]
 CENA_DA_FALA = ["intro", "intro", "regra", "resfriamento", "abafamento", "isolamento", "quebra", "resumo", "resumo", "fim"]
 # tempos provisórios (trocados pelos da narração real)
-TEMPOS = [(0.35, 4.08), (5.57, 10.81), (12.32, 16.93), (18.38, 22.47), (23.91, 29.11), (30.62, 35.38), (36.82, 44.15), (45.63, 51.22), (52.70, 57.14), (58.65, 62.10)]  # narração real (silencedetect) + 0,3 s
+TEMPOS = [(0.38, 4.08), (4.94, 10.18), (11.04, 15.65), (16.51, 20.6), (21.46, 26.66), (27.52, 32.28), (33.14, 40.47), (41.33, 46.92), (47.78, 52.22), (53.08, 56.53)]  # narração com pausas de 0,7 s (narracao-curta.wav)
 O = 0.3  # a narração começa em 0,3 s
 
 
@@ -43,25 +43,56 @@ def montar(tempos):
     for i in range(len(falas)):
         nome = CENA_DA_FALA[i]
         if i + 1 < len(falas) and CENA_DA_FALA[i + 1] == nome: continue
-        fim = (falas[i][1] + falas[i + 1][0]) / 2 if i + 1 < len(falas) else falas[i][1] + 2.4
+        fim = (falas[i][1] + falas[i + 1][0]) / 2 if i + 1 < len(falas) else min(59.0, falas[i][1] + 2.0)
         cenas.append((nome, ini, fim)); ini = fim
     return falas, cenas
 
 
 FALAS, CENAS = montar(TEMPOS)
 
-# ---------------------------------------------------------------- tripulantes (Lia e Rafa, imagem com fundo transparente)
-_trip = None
-def tripulantes(ctx, cx, base_y, altura, a=1.0):
-    global _trip
-    if a <= 0: return
-    if _trip is None: _trip = cairo.ImageSurface.create_from_png(os.path.join(AQUI, "..", "tripulantes.png"))
-    k = altura / _trip.get_height()
-    ctx.save(); ctx.translate(cx - _trip.get_width() * k / 2, base_y - altura); ctx.scale(k, k)
-    ctx.set_source_surface(_trip, 0, 0); ctx.get_source().set_filter(cairo.FILTER_BEST); ctx.paint_with_alpha(a); ctx.restore()
-    # sombra no chão
-    ctx.save(); ctx.translate(cx, base_y + 6); ctx.scale(_trip.get_width() * k * 0.5, 14); ctx.arc(0, 0, 1, 0, 2 * math.pi)
-    ctx.restore(); cor(ctx, NAVY, 0.08 * a); ctx.fill()
+# ---------------------------------------------------------------- tripulantes (Lia e Rafa, imagens com fundo transparente)
+_img = {}
+def _foto(nome):
+    if nome not in _img: _img[nome] = cairo.ImageSurface.create_from_png(os.path.join(AQUI, "..", "tripulantes", nome + ".png"))
+    return _img[nome]
+
+
+def pessoa(ctx, nome, cx, base_y, altura, a=1.0, t=0.0, fase=0.0, pulso=0.0):
+    """Desenha um tripulante com respiração leve; pulso (0-1) dá um pulinho de ênfase."""
+    if a <= 0.01: return
+    im = _foto(nome)
+    k = altura / im.get_height() * (1 + 0.035 * pulso)
+    dy = math.sin(t * 2.1 + fase) * 3 - 14 * pulso
+    w = im.get_width() * k
+    ctx.save(); ctx.translate(cx, base_y + 6); ctx.scale(w * 0.55, 10); ctx.arc(0, 0, 1, 0, 2 * math.pi); ctx.restore()
+    cor(ctx, NAVY, 0.09 * a); ctx.fill()
+    ctx.save(); ctx.translate(cx, base_y + dy); ctx.rotate(math.sin(t * 1.3 + fase) * 0.012)
+    ctx.translate(-w / 2, -im.get_height() * k); ctx.scale(k, k)
+    ctx.set_source_surface(im, 0, 0); ctx.get_source().set_filter(cairo.FILTER_BEST); ctx.paint_with_alpha(a); ctx.restore()
+
+
+def bico_extintor(cx, base_y, altura):
+    """Ponto da válvula do extintor da Lia (para o jato sair dali)."""
+    im = _foto("lia-extintor"); k = altura / im.get_height()
+    return cx - im.get_width() * k / 2 + 190 * k, base_y - altura + 272 * k
+
+
+def t_palavra(i, palavra):
+    """Instante (no vídeo) em que a palavra da fala i acende na legenda."""
+    ini, fim, txt = FALAS[i][0], FALAS[i][1], FALAS[i][2]
+    ps = txt.split(); pesos = [len(x) + 2 for x in ps]; tot = sum(pesos); acc = 0
+    for x, w in zip(ps, pesos):
+        if x.strip("“”.,:?").lower().startswith(palavra.lower()): return ini + (fim - ini) * 0.92 * acc / tot
+        acc += w
+    return ini
+
+
+def pulso(t, momentos):
+    v = 0.0
+    for m in momentos:
+        d = t - m
+        if 0 <= d < 0.5: v = max(v, math.sin(d / 0.5 * math.pi))
+    return v
 
 
 # ---------------------------------------------------------------- desenhos
@@ -127,83 +158,119 @@ def titulo_metodo(ctx, nome, tira, a):
     texto_c(ctx, tira, W / 2, 246, 28, NAVY2, a, cairo.FONT_WEIGHT_NORMAL)
 
 
+POS4 = [(190, 330), (530, 330), (190, 460), (530, 460)]
+ALT = 430; BASE = 1000; XL, XR = 125, 595   # tripulantes nos cantos, acima da legenda
+
+
+def dupla(ctx, t, lia="lia-tablet", a_lia=1.0, a_rafa=1.0, p_lia=(), p_rafa=(), xl=XL, xr=XR, alt=ALT):
+    pessoa(ctx, lia, xl, BASE, alt, a_lia, t, 0.0, pulso(t, p_lia))
+    pessoa(ctx, "rafa", xr, BASE, alt * 1.04, a_rafa, t, 1.7, pulso(t, p_rafa))
+
+
 def cena(ctx, nome, t, tl):
+    F = lambda i: FALAS[i][0]
     if nome == "intro":
-        # abertura: os tripulantes apresentam o tema e saem; a chama entra
-        entra = ease_out(clamp(tl / 0.7)); sai = janela(tl, 3.9, 4.6)
-        tripulantes(ctx, W / 2 - sai * 260, 950 + (1 - entra) * 60, 720 * (1 - 0.25 * sai), entra * (1 - sai))
-        if tl > 4.3:
-            chama(ctx, W / 2, 720, t, ease_out(clamp((tl - 4.3) / 0.6)))
+        # 1ª fala: os dois em destaque no centro; depois vão para os cantos e a chama entra
+        e = ease_out(clamp(tl / 0.7)); m = janela(t, FALAS[0][1] - 0.1, FALAS[0][1] + 0.7)
+        y0 = 960 + (1 - e) * 60
+        pessoa(ctx, "lia-tablet", lerp(250, XL, m), lerp(y0, BASE, m), lerp(640, ALT, m), e, t, 0.0, pulso(t, [t_palavra(0, "quatro")]))
+        pessoa(ctx, "rafa", lerp(470, XR, m), lerp(y0, BASE, m), lerp(665, ALT * 1.04, m), e, t, 1.7, pulso(t, [t_palavra(0, "existe")]))
+        if m > 0.3: chama(ctx, W / 2, 900, t, 0.8 * ease_out(clamp((m - 0.3) / 0.7)))
         for i, (tit, sub, c) in enumerate(ELEMENTOS):
-            k = janela(tl, 5.6 + i * 1.25, 6.2 + i * 1.25)
+            t0 = t_palavra(1, ["Combustível", "comburente", "calor", "reação"][i])
+            k = janela(t, t0 - 0.2, t0 + 0.3)
             if k > 0: cartao_elemento(ctx, POS4[i][0], POS4[i][1] + (1 - k) * 20, tit, sub, c, k)
     elif nome == "regra":
-        risco = janela(tl, 1.8, 2.6)
-        chama(ctx, W / 2, 720, t, 1.0, 1 - janela(tl, 2.6, 3.6))
+        tr = t_palavra(2, "tirar"); tq = t_palavra(2, "quatro")
+        risco = janela(t, tr, tr + 0.6)
         for i, (tit, sub, c) in enumerate(ELEMENTOS):
             cartao_elemento(ctx, POS4[i][0], POS4[i][1], tit, sub, c, 1.0, risco if i == 2 else 0)
-        k = janela(tl, 3.4, 4.0)
-        if k > 0: etiqueta(ctx, "4 MÉTODOS DE EXTINÇÃO", W / 2, 560, VERM, BRANCO, tam=26, a=k)
+        dupla(ctx, t, p_lia=[tr], p_rafa=[tq])
+        chama(ctx, W / 2, 900, t, 0.8, 1 - janela(t, tr + 0.6, tr + 1.6))
+        k = janela(t, tq - 0.2, tq + 0.3)
+        if k > 0: etiqueta(ctx, "4 MÉTODOS DE EXTINÇÃO", W / 2, 640, VERM, BRANCO, tam=22, a=k)
     elif nome == "resfriamento":
         titulo_metodo(ctx, "Resfriamento", "tira o CALOR", janela(tl, 0, 0.5))
-        jato = janela(tl, 1.2, 1.6)
-        chama(ctx, W / 2 + 60, 820, t, 1.0, 1 - janela(tl, 2.0, 4.0))
-        # extintor de água
-        ex, ey = 130, 560
-        cor(ctx, VERM); rrect(ctx, ex - 45, ey, 90, 230, 30); ctx.fill()
-        cor(ctx, NAVY); rrect(ctx, ex - 20, ey - 40, 40, 44, 10); ctx.fill()
-        etiqueta(ctx, "ÁGUA", ex, ey + 120, BRANCO, AZUL, tam=20)
+        troca = janela(tl, 0, 0.5)   # Lia troca o tablet pelo extintor; Rafa dá espaço
+        pessoa(ctx, "lia-tablet", XL, BASE, ALT, 1 - troca, t)
+        xl = lerp(XL, 150, troca); alt = lerp(ALT, 470, troca)
+        pessoa(ctx, "lia-extintor", xl, BASE, alt, troca, t, 0.0, pulso(t, [F(3) + 0.1]))
+        pessoa(ctx, "rafa", XR + troca * 260, BASE, ALT * 1.04, 1 - troca, t, 1.7)
+        tc = t_palavra(3, "calor")
+        jato = janela(t, tc - 0.4, tc)
+        chama(ctx, 500, 900, t, 0.85, 1 - janela(t, tc + 0.2, tc + 2.2))
         if jato > 0:
+            bx, by = bico_extintor(xl, BASE, alt)
             for i in range(26):
                 f = ((t * 1.6 + i / 26) % 1.0)
-                x = lerp(ex + 30, W / 2 + 60, f); y = lerp(ey - 30, 760, f) - math.sin(f * math.pi) * 120
-                cor(ctx, AZUL, 0.85 * jato); ctx.arc(x, y, 9, 0, 2 * math.pi); ctx.fill()
-        cartao_elemento(ctx, W / 2, 1000 - 40, "Calor", "retirado com água", LARANJA, janela(tl, 2.4, 2.9), janela(tl, 3.0, 3.6))
+                x = lerp(bx, 500, f); y = lerp(by, 840, f) - math.sin(f * math.pi) * 110
+                cor(ctx, AZUL, 0.85 * jato); ctx.arc(x, y, 8, 0, 2 * math.pi); ctx.fill()
+        cartao_elemento(ctx, W / 2, 360, "Calor", "retirado com água", LARANJA, janela(t, tc - 0.2, tc + 0.3), janela(t, tc + 0.6, tc + 1.2))
     elif nome == "abafamento":
         titulo_metodo(ctx, "Abafamento", "tira o OXIGÊNIO", janela(tl, 0, 0.5))
-        cobre = janela(tl, 1.2, 3.0)
-        chama(ctx, W / 2, 800, t, 1.0, 1 - janela(tl, 2.4, 3.6))
-        # espuma caindo e cobrindo
-        for i in range(18):
-            x = W / 2 - 170 + (i % 6) * 68
-            y = lerp(380, 700 + (i // 6) * 40, ease_out(clamp(cobre * 1.4 - i * 0.03)))
-            cor(ctx, (0.93, 0.95, 0.98)); ctx.arc(x, y, 42, 0, 2 * math.pi); ctx.fill()
-            cor(ctx, CINZA, 0.8); ctx.set_line_width(2); ctx.arc(x, y, 42, 0, 2 * math.pi); ctx.stroke()
-        etiqueta(ctx, "ESPUMA · CO2", W / 2, 330, AZUL, BRANCO, tam=22, a=janela(tl, 1.0, 1.5))
-        cartao_elemento(ctx, W / 2, 960, "Oxigênio", "sem ar, o fogo apaga", AZUL, janela(tl, 2.6, 3.1), janela(tl, 3.2, 3.8))
+        volta = janela(tl, 0, 0.6)
+        pessoa(ctx, "lia-extintor", 150, BASE, 470, 1 - volta * 0.0, t, 0.0, pulso(t, [t_palavra(4, "carbônico")]))
+        pessoa(ctx, "rafa", XR + (1 - volta) * 260, BASE, ALT * 1.04, volta, t, 1.7, pulso(t, [t_palavra(4, "espuma")]))
+        te = t_palavra(4, "espuma")
+        cobre = janela(t, te - 1.0, te + 0.8)
+        chama(ctx, 380, 880, t, 0.75, 1 - janela(t, te, te + 1.2))
+        for i in range(12):
+            x = 380 - 120 + (i % 4) * 80
+            y = lerp(520, 760 + (i // 4) * 44, ease_out(clamp(cobre * 1.4 - i * 0.04)))
+            cor(ctx, (0.93, 0.95, 0.98)); ctx.arc(x, y, 44, 0, 2 * math.pi); ctx.fill()
+            cor(ctx, CINZA, 0.8); ctx.set_line_width(2); ctx.arc(x, y, 44, 0, 2 * math.pi); ctx.stroke()
+        to = t_palavra(4, "oxigênio")
+        cartao_elemento(ctx, W / 2, 360, "Oxigênio", "sem ar, o fogo apaga", AZUL, janela(t, to - 0.2, to + 0.3), janela(t, to + 0.5, to + 1.1))
+        etiqueta(ctx, "ESPUMA · CO2", W / 2, 470, AZUL, BRANCO, tam=22, a=janela(t, te - 0.2, te + 0.3))
     elif nome == "isolamento":
         titulo_metodo(ctx, "Isolamento", "tira o COMBUSTÍVEL", janela(tl, 0, 0.5))
-        afasta = janela(tl, 1.6, 3.4)
-        toras(ctx, W / 2, 820, afasta)
-        chama(ctx, W / 2, 800, t, 0.8, 1 - 0.55 * janela(tl, 3.0, 4.2))
-        k = janela(tl, 3.4, 3.9)
-        if k > 0:
-            etiqueta(ctx, "afasta o que ainda não queimou", W / 2, 940, NAVY, BRANCO, tam=22, a=k)
+        troca = janela(tl, 0, 0.5)
+        ta = t_palavra(5, "afastando")
+        pessoa(ctx, "lia-extintor", lerp(150, XL, troca), BASE, lerp(470, ALT, troca), 1 - troca, t)
+        dupla(ctx, t, a_lia=troca, p_lia=[t_palavra(5, "combustível")], p_rafa=[ta])
+        afasta = janela(t, ta - 0.3, ta + 1.4)
+        for i, dx in enumerate((-110, 0, 110)):
+            desl = 0 if dx == 0 else (dx / abs(dx)) * afasta * 60
+            x = W / 2 + dx * 0.8 + desl; y = 900
+            ctx.save(); ctx.push_group()
+            cor(ctx, (0.45, 0.28, 0.16)); base.rrect(ctx, x - 60, y - 20, 120, 40, 20); ctx.fill()
+            cor(ctx, (0.62, 0.42, 0.25)); ctx.arc(x + 48, y, 16, 0, 2 * math.pi); ctx.fill()
+            ctx.pop_group_to_source(); ctx.paint_with_alpha(1 - (afasta * 0.6 if dx else 0)); ctx.restore()
+        chama(ctx, W / 2, 885, t, 0.6, 1 - 0.55 * janela(t, ta + 0.6, ta + 1.8))
+        tcb = t_palavra(5, "combustível")
+        cartao_elemento(ctx, W / 2, 360, "Combustível", "afastado do fogo", (0.45, 0.28, 0.16), janela(t, tcb - 0.2, tcb + 0.3), janela(t, ta + 0.4, ta + 1.0))
     elif nome == "quebra":
         titulo_metodo(ctx, "Quebra da reação", "em cadeia: interrompe a química do fogo", janela(tl, 0, 0.5))
-        q = janela(tl, 3.2, 4.4)
-        chama(ctx, W / 2, 900, t, 0.75, 1 - janela(tl, 4.2, 5.4))
-        corrente(ctx, W / 2, 470, q)
-        etiqueta(ctx, "HALON · PÓ QUÍMICO", W / 2, 600, VERM, BRANCO, tam=22, a=janela(tl, 5.8, 6.3))
+        ti = t_palavra(6, "interrompe"); th = t_palavra(6, "halon")
+        dupla(ctx, t, p_lia=[ti], p_rafa=[th])
+        corrente(ctx, W / 2, 420, janela(t, ti - 0.3, ti + 0.9))
+        chama(ctx, W / 2, 900, t, 0.65, 1 - janela(t, ti + 0.6, ti + 1.8))
+        etiqueta(ctx, "HALON · PÓ QUÍMICO", W / 2, 560, VERM, BRANCO, tam=22, a=janela(t, th - 0.2, th + 0.3))
     elif nome == "resumo":
+        sai = janela(tl, 0, 0.6); volta = janela(t, FALAS[8][1] - 0.6, FALAS[8][1] + 0.2)
         texto_c(ctx, "Na prova, lembre", W / 2, 220, 42, NAVY)
+        momentos = [t_palavra(7, "água"), t_palavra(7, "Espuma"), t_palavra(8, "Isolamento"), t_palavra(8, "halon")]
         linhas = [("Resfriamento", "tira o calor", "água", LARANJA), ("Abafamento", "tira o oxigênio", "espuma · CO2", AZUL),
                   ("Isolamento", "tira o combustível", "afastar o material", (0.45, 0.28, 0.16)),
                   ("Quebra da reação", "interrompe a cadeia", "halon · pó químico", VERM)]
         for i, (m, tira, ag, c) in enumerate(linhas):
-            t0 = (1.4, 3.6, 7.9, 9.9)[i]; k = janela(tl, t0, t0 + 0.5)
+            k = janela(t, momentos[i] - 0.2, momentos[i] + 0.3)
             y = 290 + i * 168 + (1 - k) * 24
-            cor(ctx, BRANCO, k); rrect(ctx, 56, y, W - 112, 140, 26); ctx.fill()
-            cor(ctx, c, k); rrect(ctx, 56, y, 14, 140, 7); ctx.fill()
+            cor(ctx, BRANCO, k); base.rrect(ctx, 56, y, W - 112, 140, 26); ctx.fill()
+            cor(ctx, c, k); base.rrect(ctx, 56, y, 14, 140, 7); ctx.fill()
             fonte(ctx, 30); cor(ctx, NAVY, k); ctx.move_to(96, y + 52); ctx.show_text(m)
             fonte(ctx, 22, cairo.FONT_WEIGHT_NORMAL); cor(ctx, NAVY2, k); ctx.move_to(96, y + 90); ctx.show_text(tira)
             fonte(ctx, 22); cor(ctx, c, k); ctx.move_to(96, y + 122); ctx.show_text(ag)
+        # os dois dão espaço para o resumo (saem pelos lados) e voltam no fechamento
+        dupla(ctx, t, a_lia=1 - sai, a_rafa=1 - sai, xl=XL - sai * 200, xr=XR + sai * 200)
     elif nome == "fim":
-        entra = ease_out(clamp((tl - 0.2) / 0.8))
-        tripulantes(ctx, W / 2, 730 + (1 - entra) * 50, 560, entra)
-        k = janela(tl, 1.0, 1.8)
-        texto_c(ctx, "Treine os Simulados ANAC", W / 2, 810, 36, NAVY, k)
-        texto_c(ctx, "cabincrew.com.br", W / 2, 862, 36, VERM, k)
+        e = ease_out(clamp(tl / 0.7))
+        e = ease_out(clamp(tl / 0.9))
+        pessoa(ctx, "lia-tablet", lerp(XL, 270, e), lerp(BASE, 760, e), lerp(ALT, 520, e), 1, t, 0.0, pulso(t, [t_palavra(9, "simulados")]))
+        pessoa(ctx, "rafa", lerp(XR, 450, e), lerp(BASE, 760, e), lerp(ALT * 1.04, 540, e), 1, t, 1.7, pulso(t, [t_palavra(9, "Cabin")]))
+        k = janela(tl, 0.8, 1.5)
+        texto_c(ctx, "Treine os Simulados ANAC", W / 2, 830, 36, NAVY, k)
+        texto_c(ctx, "cabincrew.com.br", W / 2, 880, 36, VERM, k)
 
 
 def quadro(t):
