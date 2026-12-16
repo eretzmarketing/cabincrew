@@ -41,7 +41,7 @@ def provisorios():
     return out
 
 
-TEMPOS = provisorios()
+TEMPOS = [(0.3, 3.27), (4.13, 9.31), (10.17, 13.45), (14.31, 18.8), (19.66, 22.63), (23.49, 26.54), (27.4, 30.66), (31.52, 35.84), (36.7, 43.33), (44.19, 48.32)]  # narração real com pausas de 0,7 s (narracao-curta.wav)
 
 
 def montar(tempos):
