@@ -50,6 +50,20 @@ def montar(tempos):
 
 FALAS, CENAS = montar(TEMPOS)
 
+# ---------------------------------------------------------------- tripulantes (Lia e Rafa, imagem com fundo transparente)
+_trip = None
+def tripulantes(ctx, cx, base_y, altura, a=1.0):
+    global _trip
+    if a <= 0: return
+    if _trip is None: _trip = cairo.ImageSurface.create_from_png(os.path.join(AQUI, "..", "tripulantes.png"))
+    k = altura / _trip.get_height()
+    ctx.save(); ctx.translate(cx - _trip.get_width() * k / 2, base_y - altura); ctx.scale(k, k)
+    ctx.set_source_surface(_trip, 0, 0); ctx.get_source().set_filter(cairo.FILTER_BEST); ctx.paint_with_alpha(a); ctx.restore()
+    # sombra no chão
+    ctx.save(); ctx.translate(cx, base_y + 6); ctx.scale(_trip.get_width() * k * 0.5, 14); ctx.arc(0, 0, 1, 0, 2 * math.pi)
+    ctx.restore(); cor(ctx, NAVY, 0.08 * a); ctx.fill()
+
+
 # ---------------------------------------------------------------- desenhos
 def chama(ctx, cx, base_y, t, tam=1.0, forca=1.0):
     """Chama animada; forca 0 = apagada."""
@@ -115,7 +129,11 @@ def titulo_metodo(ctx, nome, tira, a):
 
 def cena(ctx, nome, t, tl):
     if nome == "intro":
-        chama(ctx, W / 2, 720, t, 1.0)
+        # abertura: os tripulantes apresentam o tema e saem; a chama entra
+        entra = ease_out(clamp(tl / 0.7)); sai = janela(tl, 3.9, 4.6)
+        tripulantes(ctx, W / 2 - sai * 260, 950 + (1 - entra) * 60, 720 * (1 - 0.25 * sai), entra * (1 - sai))
+        if tl > 4.3:
+            chama(ctx, W / 2, 720, t, ease_out(clamp((tl - 4.3) / 0.6)))
         for i, (tit, sub, c) in enumerate(ELEMENTOS):
             k = janela(tl, 5.6 + i * 1.25, 6.2 + i * 1.25)
             if k > 0: cartao_elemento(ctx, POS4[i][0], POS4[i][1] + (1 - k) * 20, tit, sub, c, k)
@@ -181,10 +199,11 @@ def cena(ctx, nome, t, tl):
             fonte(ctx, 22, cairo.FONT_WEIGHT_NORMAL); cor(ctx, NAVY2, k); ctx.move_to(96, y + 90); ctx.show_text(tira)
             fonte(ctx, 22); cor(ctx, c, k); ctx.move_to(96, y + 122); ctx.show_text(ag)
     elif nome == "fim":
-        chama(ctx, W / 2, 620, t, 0.7, 1 - janela(tl, 0.2, 1.4))
+        entra = ease_out(clamp((tl - 0.2) / 0.8))
+        tripulantes(ctx, W / 2, 730 + (1 - entra) * 50, 560, entra)
         k = janela(tl, 1.0, 1.8)
-        texto_c(ctx, "Treine os Simulados ANAC", W / 2, 720, 38, NAVY, k)
-        texto_c(ctx, "cabincrew.com.br", W / 2, 776, 38, VERM, k)
+        texto_c(ctx, "Treine os Simulados ANAC", W / 2, 810, 36, NAVY, k)
+        texto_c(ctx, "cabincrew.com.br", W / 2, 862, 36, VERM, k)
 
 
 def quadro(t):
