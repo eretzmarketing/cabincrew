@@ -15,7 +15,7 @@ Fluxo de um vídeo novo:
 ## Regras
 - **Todo vídeo tem no máximo 59 segundos.** Se a narração passar, encurte as pausas entre as frases (pedaços da voz com 0,7 s
   de silêncio entre eles, sem acelerar a voz): ver `narracao-curta.wav` em `fogo/fogo.py` (tempos em TEMPOS).
-- Os tripulantes participam das cenas (não só abertura/fechamento).
+- Os tripulantes aparecem só no fechamento (decisão do Daniel em 16/12/2026: nas cenas não ficou bom).
 
 ## Tripulantes (Lia e Rafa)
 `tripulantes/lia-tablet.png`, `tripulantes/lia-extintor.png`, `tripulantes/rafa.png`: recortes com fundo transparente das imagens
