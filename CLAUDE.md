@@ -50,6 +50,9 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
 - Admin: `src/app/admin/*`, menu em `src/components/AdminNav.tsx`. Gestão de alunos em Usuários.
   Toda liberação de acesso do aluno fica em `/admin/usuarios/[id]/acessos` (cursos, Questões Plus, IA, reset de módulos).
   Editar perfil do aluno (dados, apelido, foto, e-mail de login, link de nova senha): `/admin/usuarios/[id]/editar` (SQL 0081, RPCs `admin_trocar_email`, `admin_confirmar_avatar`).
+  Senha pelo admin (SQL 0096, RPC `admin_trocar_senha`): `TrocarSenha` em `EditarAlunoForms.tsx` + `src/app/senha-admin-actions.ts`
+  (gera/digita, salva, envia por WhatsApp ou SMS; no histórico a senha fica escondida). Links de nova senha usam fluxo implícito
+  (`src/lib/supabase/recuperacao.ts` → `/auth/callback` → `/auth/recuperar` lê o #fragmento e chama `entrarComTokens`), para funcionar em qualquer navegador.
   Acompanhamento por curso (quem estuda/parou/em risco): `/admin/acompanhamento?curso=…` + RPC `admin_acompanhamento` (SQL 0072);
   `/admin/head-hunter/alunos` redireciona para a aba Head Hunter.
 - Questões que mais erram (SQL 0073, paginação 0082 com `p_offset`): `/admin/questoes/erros` + RPC `admin_questoes_erros` (por bloco, período, alternativa mais marcada; 50/100/500 por página).

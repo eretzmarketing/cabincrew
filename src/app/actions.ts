@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { VERSAO_LEGAL } from "@/lib/legal";
 import { createClient, getUser } from "@/lib/supabase/server";
+import { enviarEmailRecuperacao } from "@/lib/supabase/recuperacao";
 import { slugify } from "@/lib/forum";
 import { getConfig } from "@/lib/config";
 import { paisPorIso, telefoneInternacional } from "@/lib/paises";
@@ -126,10 +127,7 @@ export async function esqueciSenha(_: FormState, form: FormData): Promise<FormSt
   if (!EMAIL_RE.test(email)) return { erro: "Digite um e-mail válido." };
   const h = await headers();
   const origem = process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
-  const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origem}/auth/callback?next=/conta/nova-senha`,
-  });
+  await enviarEmailRecuperacao(email, origem);
   return { ok: true, msg: "Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha. Confira também o spam." };
 }
 
@@ -399,14 +397,22 @@ export async function trocarEmailAluno(_: FormState, form: FormData): Promise<Fo
 
 /** Admin: manda para o aluno o link de criar uma nova senha. */
 export async function enviarLinkSenhaAluno(email: string): Promise<FormState> {
-  const { supabase, profile } = await getUser();
+  const { profile } = await getUser();
   if (!profile?.is_admin) return { erro: "Acesso negado." };
   if (!EMAIL_RE.test(email)) return { erro: "O aluno não tem um e-mail válido." };
   const h = await headers();
   const origem = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origem}/auth/callback?next=/conta/nova-senha` });
+  const { error } = await enviarEmailRecuperacao(email, origem);
   if (error) return { erro: "Não foi possível enviar agora. Tente de novo em alguns minutos." };
   return { ok: true, msg: `Link enviado para ${email} ✓` };
+}
+
+/** Link de nova senha (fluxo implícito): abre a sessão no servidor com os tokens que vieram no link. */
+export async function entrarComTokens(access: string, refresh: string): Promise<{ ok: boolean }> {
+  if (!access || !refresh || access.length > 4000 || refresh.length > 400) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.setSession({ access_token: access, refresh_token: refresh });
+  return { ok: !error };
 }
 
 /* ---------- Excluir a própria conta ---------- */

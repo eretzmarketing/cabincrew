@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-/** Destino do link mágico enviado por e-mail. */
+/** Destino dos links enviados por e-mail (link mágico e nova senha). */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
@@ -12,6 +12,9 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(`${origin}${destino}`);
+    return NextResponse.redirect(`${origin}/entrar?modo=esqueci&erro=link`);
   }
-  return NextResponse.redirect(`${origin}/entrar?erro=link`);
+  // Fluxo implícito: os tokens vêm no #fragmento, que só o navegador vê.
+  // O navegador mantém o fragmento no redirecionamento, e /auth/recuperar o lê.
+  return NextResponse.redirect(`${origin}/auth/recuperar?next=${encodeURIComponent(destino)}`);
 }

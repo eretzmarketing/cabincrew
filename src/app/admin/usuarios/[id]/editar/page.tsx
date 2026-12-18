@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AvatarForm from "@/components/AvatarForm";
 import { Card, Titulo } from "@/components/admin-ui";
-import { LinkSenha, RemoverFoto, TrocarEmailForm } from "@/components/EditarAlunoForms";
+import { LinkSenha, RemoverFoto, TrocarEmailForm, TrocarSenha } from "@/components/EditarAlunoForms";
 import { PerfilForm } from "@/components/forms";
 import { listaEscolas } from "@/lib/escolas-dados";
 import { avatarUrl, getUser } from "@/lib/supabase/server";
@@ -28,7 +28,7 @@ export default async function EditarAluno({ params }: { params: Promise<{ id: st
   return (
     <>
       <Link href={`/admin/usuarios/${id}`} className="text-sm font-semibold text-navy">← Ficha de {nome}</Link>
-      <Titulo sub="Corrija os dados, a foto e o e-mail de acesso do aluno. O aluno não recebe aviso dessas mudanças.">Editar perfil</Titulo>
+      <Titulo sub="Corrija os dados, a foto, o e-mail de acesso e a senha do aluno. O aluno não recebe aviso dessas mudanças.">Editar perfil</Titulo>
       <Card className="flex flex-col gap-4">
         <h2 className="font-display text-xl font-bold">Foto</h2>
         <AvatarForm atual={foto} iniciais={(p.apelido ?? "").slice(0, 2)} obrigatoria={false} alunoId={id} />
@@ -44,6 +44,8 @@ export default async function EditarAluno({ params }: { params: Promise<{ id: st
       </Card>
       <Card className="flex flex-col gap-4">
         <h2 className="font-display text-xl font-bold">Senha</h2>
+        <TrocarSenha alunoId={id} whatsapp={p.whatsapp} />
+        <hr className="border-line" />
         <LinkSenha email={email} />
       </Card>
     </>
