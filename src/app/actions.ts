@@ -125,9 +125,7 @@ export async function entrar(_: FormState, form: FormData): Promise<FormState> {
 export async function esqueciSenha(_: FormState, form: FormData): Promise<FormState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return { erro: "Digite um e-mail válido." };
-  const h = await headers();
-  const origem = process.env.NEXT_PUBLIC_SITE_URL ?? `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
-  await enviarEmailRecuperacao(email, origem);
+  await enviarEmailRecuperacao(email);
   return { ok: true, msg: "Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha. Confira também o spam." };
 }
 
@@ -400,9 +398,7 @@ export async function enviarLinkSenhaAluno(email: string): Promise<FormState> {
   const { profile } = await getUser();
   if (!profile?.is_admin) return { erro: "Acesso negado." };
   if (!EMAIL_RE.test(email)) return { erro: "O aluno não tem um e-mail válido." };
-  const h = await headers();
-  const origem = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
-  const { error } = await enviarEmailRecuperacao(email, origem);
+  const { error } = await enviarEmailRecuperacao(email);
   if (error) return { erro: "Não foi possível enviar agora. Tente de novo em alguns minutos." };
   return { ok: true, msg: `Link enviado para ${email} ✓` };
 }

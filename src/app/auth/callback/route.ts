@@ -1,9 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { SITE } from "@/lib/supabase/recuperacao";
 
 /** Destino dos links enviados por e-mail (link mágico e nova senha). */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = SITE; // o Host da requisição vem como localhost atrás do proxy
   const code = searchParams.get("code");
   const next = searchParams.get("next") ?? "/inicio";
   const destino = next.startsWith("/") && !next.startsWith("//") ? next : "/inicio";
