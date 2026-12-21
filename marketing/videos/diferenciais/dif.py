@@ -99,6 +99,9 @@ VIDEOS = {
 }
 
 NOME = sys.argv[1]
+ILUS = "--prints" not in sys.argv  # padrão: cenas desenhadas (cenas_ilus.py)
+if ILUS:
+    import cenas_ilus
 V = VIDEOS[NOME]
 
 
@@ -181,10 +184,15 @@ def moldura(ctx, t):
 
 def cena(ctx, i, t, tl, dur):
     txt, rec, pil = V["falas"][i]
+    desenho = cenas_ilus.C.get((NOME, i)) if ILUS else None
     if i == 0:
         k1 = ease_out(clamp((tl - 0.05) / 0.5)); k2 = ease_out(clamp((tl - 0.45) / 0.45))
         manchete(ctx, V["titulo"][0], V["titulo"][1], 210, k1, k2)
         kc = ease_out(clamp((tl - 0.3) / 0.6))
+        if desenho:
+            s = 540 / 740; ctx.save(); ctx.translate((W - 640 * s) / 2, 425 + (1 - kc) * 30); ctx.scale(s, s)
+            ctx.push_group(); desenho(ctx, tl, dur); ctx.pop_group_to_source(); ctx.paint_with_alpha(kc); ctx.restore()
+            return
         cartao(ctx, rec[0], rec[1], rec[2], ease(clamp(tl / max(dur, 0.1))), kc, y=440 + (1 - kc) * 40, h=540)
         return
     if rec is None:  # final
@@ -197,7 +205,11 @@ def cena(ctx, i, t, tl, dur):
         pilula(ctx, "cabincrew.com.br", 0, 0, VERM, BRANCO, 34, k, 32, 72); ctx.restore()
         return
     kc = ease_out(clamp(tl / 0.5))
-    cartao(ctx, rec[0], rec[1], rec[2], ease(clamp(tl / max(dur, 0.1))), 1.0, y=CY + (1 - kc) * 30)
+    if desenho:
+        s = 0.93; ctx.save(); ctx.translate(CX + (CW - 640 * s) / 2, CY + 34 + (1 - kc) * 30); ctx.scale(s, s)
+        desenho(ctx, tl, dur); ctx.restore()
+    else:
+        cartao(ctx, rec[0], rec[1], rec[2], ease(clamp(tl / max(dur, 0.1))), 1.0, y=CY + (1 - kc) * 30)
     if pil:
         kp = ease_out(clamp((tl - 0.35) / 0.4))
         ctx.save(); ctx.translate(W / 2, CY + 4); ctx.scale(0.7 + 0.3 * kp, 0.7 + 0.3 * kp)
@@ -232,6 +244,7 @@ def render_cena(a, b, destino):
 
 if __name__ == "__main__":
     modo = sys.argv[2]
+    sys.argv = [a for a in sys.argv if a != "--prints"]
     if modo == "tempos":
         for f in FALAS: print(f[0], f[1], f[2][:50])
         print("duração", DUR)
