@@ -96,17 +96,17 @@ VIDEOS = {
    ("Depois, a inteligência artificial avalia o seu vídeo e mostra o que melhorar.", ("video-ia", (560, 950, 560), (560, 940, 480)), "Avaliação com IA"),
    ("Assim você chega na seleção mais seguro.", ("video-ia", (540, 1050, 700), (540, 1050, 620)), "Mais segurança"),
    ("Treine no Head Hunter em cabincrew.com.br.", None, None)]),
- "convite-horsky-crise": dict(tag="HORSKY SECURITY", tag_cor=(1.0, 0.17, 0.44), titulo=("Convite especial", "para você, tripulante!"), url="horsky.com.br", fim2="Cupom CABINCREW",
-   destaque={"convite", "especial", "horsky", "security", "gerenciamento", "crise.", "31", "janeiro,", "paulo.", "presencial,", "certificado,", "25", "calma,", "método", "mega", "desconto.", "cupom", "cabincrew", "horsky.com.br."},
-   fim="Gerenciamento de Crise", falas=[
+ "convite-horsky-crise": dict(tag="HORSKY SECURITY", tag_cor=(1.0, 0.17, 0.44), titulo=("Convite especial", "para você, tripulante!"), fim_logo="sympla-logo", fim2="Cupom CABINCREW",
+   destaque={"convite", "especial", "horsky", "security", "gerenciamento", "crise", "aviação.", "31", "janeiro,", "paulo.", "presencial", "certificado.", "plano", "resposta", "emergência,", "sala", "comitê", "comunicação", "cenipa", "imprensa,", "liderança", "diferencial", "currículo", "mega", "desconto:", "cupom", "cabincrew", "limitadas.", "sympla."},
+   fim="Gerenciamento de Crise para Aviação", falas=[
    ("Atenção, tripulante do Cabin Crew! Temos um convite especial para você.", "ilus", None),
-   ("A Horsky Security vai realizar o curso de Gerenciamento de Crise.", "ilus", "Horsky Security"),
-   ("Será no dia 31 de janeiro, em São Paulo.", "ilus", "31 de janeiro · São Paulo"),
-   ("Um treinamento presencial, com certificado, de quem tem 25 anos de experiência em segurança na aviação.", "ilus", "Presencial e com certificado"),
-   ("Você aprende a manter a calma, decidir rápido e agir com método quando o inesperado acontece.", "ilus", "O que você aprende"),
-   ("E quem é usuário do Cabin Crew tem um mega desconto.", "ilus", "Exclusivo Cabin Crew"),
-   ("É só usar o cupom CABINCREW no ato da inscrição.", "ilus", "Use o cupom"),
-   ("Garanta a sua vaga em horsky.com.br.", None, None)]),
+   ("A Horsky Security apresenta o curso de Gerenciamento de Crise para Aviação.", "ilus", "Horsky Security"),
+   ("Será no dia 31 de janeiro, em São Paulo. Presencial e com certificado.", "ilus", "31 de janeiro · São Paulo"),
+   ("Você vai entender o Plano de Resposta à Emergência, a Sala de Crise e o papel do Comitê de Crise.", "ilus", "Conteúdo do curso"),
+   ("E ainda comunicação em situações críticas, relação com o CENIPA e com a imprensa, e liderança sob pressão.", "ilus", "Conteúdo do curso"),
+   ("Um diferencial no currículo de quem quer crescer na aviação.", "ilus", "Diferencial no currículo"),
+   ("E quem é usuário do Cabin Crew tem um mega desconto: use o cupom CABINCREW na inscrição.", "ilus", "Exclusivo Cabin Crew"),
+   ("As vagas são limitadas. Garanta a sua pela Sympla.", None, None)]),
 }
 
 NOME = sys.argv[1]
@@ -211,11 +211,18 @@ def cena(ctx, i, t, tl, dur):
         pessoa(ctx, "lia-tablet", 255, 700 + (1 - e) * 50, 500, e, t, 0.0)
         pessoa(ctx, "rafa", 465, 700 + (1 - e) * 50, 520, e, t, 1.7)
         k = janela(tl, 0.6, 1.3)
-        texto_c(ctx, V["fim"], W / 2, 790, 38 if len(V["fim"]) < 26 else 32, NAVY, k)
+        texto_c(ctx, V["fim"], W / 2, 790, 38 if len(V["fim"]) < 26 else (32 if len(V["fim"]) < 32 else 28), NAVY, k)
         ctx.save(); ctx.translate(W / 2, 865); s = 1 + 0.03 * math.sin(tl * 4) * k; ctx.scale(s, s)
-        pilula(ctx, V.get("url", "cabincrew.com.br"), 0, 0, VERM, BRANCO, 34, k, 32, 72); ctx.restore()
+        if V.get("fim_logo"):
+            im = img(V["fim_logo"]); lw = 250; sc = lw / im.get_width(); lh = im.get_height() * sc
+            cor(ctx, NAVY, 0.12 * k); rrect(ctx, -lw / 2 - 30, -lh / 2 - 18 + 6, lw + 60, lh + 36, 24); ctx.fill()
+            cor(ctx, BRANCO, k); rrect(ctx, -lw / 2 - 30, -lh / 2 - 18, lw + 60, lh + 36, 24); ctx.fill()
+            ctx.translate(-lw / 2, -lh / 2); ctx.scale(sc, sc); ctx.set_source_surface(im, 0, 0); ctx.paint_with_alpha(k)
+        else:
+            pilula(ctx, V.get("url", "cabincrew.com.br"), 0, 0, VERM, BRANCO, 34, k, 32, 72)
+        ctx.restore()
         if V.get("fim2"):
-            ctx.save(); ctx.translate(W / 2, 950); pilula(ctx, V["fim2"], 0, 0, NAVY, BRANCO, 28, janela(tl, 1.0, 1.6), 26, 60); ctx.restore()
+            ctx.save(); ctx.translate(W / 2, 965); pilula(ctx, V["fim2"], 0, 0, NAVY, BRANCO, 28, janela(tl, 1.0, 1.6), 26, 60); ctx.restore()
         return
     kc = ease_out(clamp(tl / 0.5))
     if desenho:

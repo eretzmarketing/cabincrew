@@ -937,9 +937,10 @@ def _(ctx, tl, d):
     cartao(ctx, 30, 380, 580, 270, q2, NAVY_H)
     escudo(ctx, 130, 515, 0.95, ROSA, q2)
     check(ctx, 130, 512, 40, BRANCO, 7, clamp((tl - 1.5) / 0.5))
-    texto(ctx, "Curso de", 230, 480, 26, (0.8, 0.83, 0.9), q2, NORMAL)
-    texto(ctx, "Gerenciamento", 230, 528, 40, BRANCO, q2)
-    texto(ctx, "de Crise", 230, 576, 40, ROSA, q2)
+    texto(ctx, "Curso de", 230, 466, 24, (0.8, 0.83, 0.9), q2, NORMAL)
+    texto(ctx, "Gerenciamento", 230, 510, 38, BRANCO, q2)
+    texto(ctx, "de Crise", 230, 554, 38, BRANCO, q2)
+    texto(ctx, "para Aviação", 230, 598, 38, ROSA, q2)
     ctx.restore()
 
 
@@ -962,8 +963,8 @@ def _(ctx, tl, d):
     cor(ctx, BRANCO, q2); ctx.arc(480, cy, 30, 0, 2 * math.pi); ctx.fill()
     texto_c(ctx, "São Paulo", 480, 530, 40, NAVY_H, q2)
     q3 = k(tl, 2.0)
-    cartao(ctx, 60, 590, 520, 100, q3, NAVY_H)
-    texto_c(ctx, "31 de janeiro · São Paulo", 320, 654, 32, BRANCO, q3)
+    cartao(ctx, 50, 590, 540, 100, q3, NAVY_H)
+    texto_c(ctx, "Presencial · Com certificado", 320, 654, 30, BRANCO, q3)
 
 
 @cena(V_H, 3)
@@ -1049,3 +1050,102 @@ def _(ctx, tl, d):
 
 def base_fundo():
     return (0.955, 0.96, 0.972)
+
+
+def icone_sala(ctx, cx, cy, s, a=1.0):
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s)
+    for dx in (-34, 34):
+        cor(ctx, NAVY_H, a); rrect(ctx, dx - 30, -40, 60, 42, 6); ctx.fill()
+        cor(ctx, ROSA, a); rrect(ctx, dx - 22, -32, 44, 8, 4); ctx.fill()
+    cor(ctx, NAVY_H, a); rrect(ctx, -60, 12, 120, 14, 7); ctx.fill(); rrect(ctx, -6, 26, 12, 22, 4); ctx.fill()
+    ctx.restore()
+
+
+def icone_grupo(ctx, cx, cy, s, a=1.0):
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s)
+    for dx, c in ((-34, NAVY2), (34, NAVY2), (0, NAVY_H)):
+        cor(ctx, c, a); ctx.arc(dx, -16 if dx else -22, 14, 0, 2 * math.pi); ctx.fill()
+        ctx.arc(dx, 30 if dx else 24, 26, math.pi, 2 * math.pi); ctx.fill()
+    ctx.restore()
+
+
+@cena(V_H, 3)
+def _(ctx, tl, d):
+    itens = [("Plano de Resposta", "à Emergência (PRE)", "doc", 0.3), ("Sala de Crise", "ativação e gestão", "sala", 1.6), ("Comitê de Crise", "papéis e responsabilidades", "grupo", 3.0)]
+    for i, (s1, s2, ic, t0) in enumerate(itens):
+        q = k(tl, t0); yy = 40 + i * 225
+        ctx.save(); ctx.translate((1 - q) * 50, 0)
+        cartao(ctx, 30, yy, 580, 195, q)
+        cor(ctx, (1.0, 0.9, 0.94), q); ctx.arc(125, yy + 97, 64, 0, 2 * math.pi); ctx.fill()
+        if ic == "doc":
+            cor(ctx, BRANCO, q); rrect(ctx, 95, yy + 55, 60, 80, 8); ctx.fill(); cor(ctx, NAVY_H, q); ctx.set_line_width(3); rrect(ctx, 95, yy + 55, 60, 80, 8); ctx.stroke()
+            barras(ctx, 105, yy + 70, [40, 32, 40, 24], q, ROSA, 6, 14)
+        elif ic == "sala": icone_sala(ctx, 125, yy + 100, 0.85, q)
+        else: icone_grupo(ctx, 125, yy + 100, 1.0, q)
+        texto(ctx, s1, 215, yy + 90, 32, NAVY_H, q)
+        texto(ctx, s2, 215, yy + 132, 23, NAVY2, q, NORMAL)
+        ctx.restore()
+
+
+@cena(V_H, 4)
+def _(ctx, tl, d):
+    itens = [("Comunicação", "em situações críticas", 0.2), ("CENIPA", "e autoridades", 1.3), ("Imprensa", "e imagem", 2.4), ("Liderança", "sob pressão", 3.6)]
+    for i, (s1, s2, t0) in enumerate(itens):
+        q = k(tl, t0); cx = 170 + (i % 2) * 300; cy = 190 + (i // 2) * 320
+        ctx.save(); pop(ctx, cx, cy, 0.6 + 0.4 * q)
+        cartao(ctx, cx - 140, cy - 150, 280, 290, q)
+        ic_y = cy - 50
+        if i == 0:
+            balao(ctx, cx - 60, ic_y - 40, 120, 70, ROSA, q)
+            for j in range(3): cor(ctx, BRANCO, q); ctx.arc(cx - 24 + j * 24, ic_y - 5, 7, 0, 2 * math.pi); ctx.fill()
+        elif i == 1: aviao_mini(ctx, cx - 10, ic_y, 1.3, -0.3, NAVY_H, q); lupa(ctx, cx + 30, ic_y + 10, 0.55, ROSA, q)
+        elif i == 2: microfone(ctx, cx, ic_y, 1.3, ROSA, q)
+        else: estrela(ctx, cx, ic_y, 50, ROSA, q, rot=math.sin(tl * 2) * 0.1)
+        texto_c(ctx, s1, cx, cy + 62, 30, NAVY_H, q)
+        texto_c(ctx, s2, cx, cy + 100, 20, NAVY2, q, NORMAL)
+        ctx.restore()
+
+
+@cena(V_H, 5)
+def _(ctx, tl, d):
+    documento(ctx, 60, 60, 330, 470, k(tl, 0.1))
+    q = k(tl, 0.7, 0.5)
+    ctx.save(); pop(ctx, 330, 420, 0.5 + 0.5 * q)
+    cor(ctx, ROSA, q); ctx.arc(330, 420, 72, 0, 2 * math.pi); ctx.fill()
+    escudo(ctx, 330, 420, 0.7, BRANCO, q); check(ctx, 330, 418, 30, ROSA, 6, clamp((tl - 1.0) / 0.5))
+    ctx.restore()
+    for i, h in enumerate((90, 160, 240, 330)):
+        qi = kk(tl, 1.2 + i * 0.25, 0.5)
+        cor(ctx, [NAVY2, NAVY2, NAVY_H, ROSA][i]); rrect(ctx, 430 + i * 50, 600 - h * qi, 38, h * qi, 8); ctx.fill()
+    seta(ctx, 420, 560, 600, 240, ROSA, k(tl, 2.4), 7)
+    texto_c(ctx, "Cresça na aviação", 320, 680, 34, NAVY_H, k(tl, 2.0))
+
+
+@cena(V_H, 6)
+def _(ctx, tl, d):
+    q = k(tl, 0.1, 0.6)
+    ctx.save(); ctx.translate(320, 160); ctx.rotate(-0.12 + math.sin(tl * 2) * 0.03); ctx.scale(0.4 + 0.3 * q, 0.4 + 0.3 * q)
+    cor(ctx, ROSA, q); ctx.move_to(-230, -120); ctx.line_to(170, -120); ctx.line_to(260, 0); ctx.line_to(170, 120); ctx.line_to(-230, 120); ctx.close_path(); ctx.fill()
+    cor(ctx, BRANCO, q); ctx.arc(175, 0, 20, 0, 2 * math.pi); ctx.fill()
+    texto_c(ctx, "MEGA", -40, -14, 64, BRANCO, q); texto_c(ctx, "DESCONTO", -40, 58, 56, BRANCO, q)
+    ctx.restore()
+    for i in range(8):
+        a = i * 2 * math.pi / 8 + tl * 0.6
+        estrela(ctx, 320 + 250 * math.cos(a), 160 + 120 * math.sin(a), 12, AMARELO, k(tl, 0.5))
+    t1 = 1.6
+    q2 = k(tl, t1, 0.5)
+    x, y, w, h = 50, 340, 540, 200
+    ctx.save(); pop(ctx, 320, y + h / 2, 0.7 + 0.3 * q2)
+    cor(ctx, NAVY, 0.14 * q2); rrect(ctx, x, y + 10, w, h, 26); ctx.fill()
+    cor(ctx, NAVY_H, q2); rrect(ctx, x, y, w, h, 26); ctx.fill()
+    cor(ctx, base_fundo(), q2); ctx.arc(x, y + h / 2, 28, 0, 2 * math.pi); ctx.fill(); ctx.arc(x + w, y + h / 2, 28, 0, 2 * math.pi); ctx.fill()
+    cor(ctx, BRANCO, 0.4 * q2); ctx.set_line_width(3); ctx.set_dash([10, 8]); ctx.move_to(x + 150, y + 20); ctx.line_to(x + 150, y + h - 20); ctx.stroke(); ctx.set_dash([])
+    texto_c(ctx, "CUPOM", x + 88, y + h / 2 + 10, 24, ROSA, q2)
+    n = int(clamp((tl - t1 - 0.3) / 1.2) * 9)
+    texto_c(ctx, "CABINCREW"[:n] + ("|" if n < 9 and (tl % 0.6) < 0.3 else ""), x + 340, y + h / 2 + 17, 46, BRANCO, q2)
+    ctx.restore()
+    q3 = k(tl, t1 + 1.0)
+    cartao(ctx, 60, 590, 520, 100, q3, NAVY)
+    cor(ctx, VERM, q3); ctx.arc(130, 640, 30, 0, 2 * math.pi); ctx.fill(); aviao_mini(ctx, 130, 640, 0.55, 0, BRANCO, q3)
+    texto(ctx, "Para usuários", 180, 632, 26, BRANCO, q3, NORMAL)
+    texto(ctx, "do Cabin Crew", 180, 667, 28, BRANCO, q3)
