@@ -96,6 +96,17 @@ VIDEOS = {
    ("Depois, a inteligência artificial avalia o seu vídeo e mostra o que melhorar.", ("video-ia", (560, 950, 560), (560, 940, 480)), "Avaliação com IA"),
    ("Assim você chega na seleção mais seguro.", ("video-ia", (540, 1050, 700), (540, 1050, 620)), "Mais segurança"),
    ("Treine no Head Hunter em cabincrew.com.br.", None, None)]),
+ "convite-horsky-crise": dict(tag="HORSKY SECURITY", tag_cor=(1.0, 0.17, 0.44), titulo=("Convite especial", "para você, tripulante!"), url="horsky.com.br", fim2="Cupom CABINCREW",
+   destaque={"convite", "especial", "horsky", "security", "gerenciamento", "crise.", "31", "janeiro,", "paulo.", "presencial,", "certificado,", "25", "calma,", "método", "mega", "desconto.", "cupom", "cabincrew", "horsky.com.br."},
+   fim="Gerenciamento de Crise", falas=[
+   ("Atenção, tripulante do Cabin Crew! Temos um convite especial para você.", "ilus", None),
+   ("A Horsky Security vai realizar o curso de Gerenciamento de Crise.", "ilus", "Horsky Security"),
+   ("Será no dia 31 de janeiro, em São Paulo.", "ilus", "31 de janeiro · São Paulo"),
+   ("Um treinamento presencial, com certificado, de quem tem 25 anos de experiência em segurança na aviação.", "ilus", "Presencial e com certificado"),
+   ("Você aprende a manter a calma, decidir rápido e agir com método quando o inesperado acontece.", "ilus", "O que você aprende"),
+   ("E quem é usuário do Cabin Crew tem um mega desconto.", "ilus", "Exclusivo Cabin Crew"),
+   ("É só usar o cupom CABINCREW no ato da inscrição.", "ilus", "Use o cupom"),
+   ("Garanta a sua vaga em horsky.com.br.", None, None)]),
 }
 
 NOME = sys.argv[1]
@@ -177,7 +188,7 @@ def moldura(ctx, t):
     cor(ctx, base.FUNDO); ctx.paint()
     base.logo(ctx, 40, 44, 230)
     fonte(ctx, 17); w = ctx.text_extents(V["tag"])[4]
-    etiqueta(ctx, V["tag"], W - 40 - (w + 28) / 2, 74, VERM, BRANCO, tam=17, pad=14)
+    etiqueta(ctx, V["tag"], W - 40 - (w + 28) / 2, 74, V.get("tag_cor", VERM), BRANCO, tam=17, pad=14)
     cor(ctx, CINZA2); rrect(ctx, 40, H - 52, W - 80, 6, 3); ctx.fill()
     cor(ctx, VERM); rrect(ctx, 40, H - 52, (W - 80) * clamp(t / DUR), 6, 3); ctx.fill()
 
@@ -202,7 +213,9 @@ def cena(ctx, i, t, tl, dur):
         k = janela(tl, 0.6, 1.3)
         texto_c(ctx, V["fim"], W / 2, 790, 38 if len(V["fim"]) < 26 else 32, NAVY, k)
         ctx.save(); ctx.translate(W / 2, 865); s = 1 + 0.03 * math.sin(tl * 4) * k; ctx.scale(s, s)
-        pilula(ctx, "cabincrew.com.br", 0, 0, VERM, BRANCO, 34, k, 32, 72); ctx.restore()
+        pilula(ctx, V.get("url", "cabincrew.com.br"), 0, 0, VERM, BRANCO, 34, k, 32, 72); ctx.restore()
+        if V.get("fim2"):
+            ctx.save(); ctx.translate(W / 2, 950); pilula(ctx, V["fim2"], 0, 0, NAVY, BRANCO, 28, janela(tl, 1.0, 1.6), 26, 60); ctx.restore()
         return
     kc = ease_out(clamp(tl / 0.5))
     if desenho:
