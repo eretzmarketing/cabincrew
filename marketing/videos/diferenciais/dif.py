@@ -17,7 +17,7 @@ O = 0.3
 # Cada fala: (legenda, recorte, pílula). recorte = (arte, (cx, cy, largura) início, (cx, cy, largura) fim) em pixels da arte.
 # A fala 0 é a abertura (manchete) e a última é o final (tripulantes).
 VIDEOS = {
- "curriculo-ia": dict(tag="HEAD HUNTER · IA", titulo=("Seu currículo passa", "no robô das companhias?"), destaque={"robô", "triagem", "inteligência", "artificial", "palavras-chave", "corrigir", "fortes", "head", "hunter.", "cabincrew.com.br."},
+ "curriculo-ia": dict(tag="HEAD HUNTER", titulo=("Seu currículo passa", "no robô das companhias?"), destaque={"robô", "triagem", "inteligência", "artificial", "palavras-chave", "corrigir", "fortes", "head", "hunter.", "cabincrew.com.br."},
    fim="Análise de currículo com IA", falas=[
    ("Seu currículo passa no robô das companhias aéreas?", ("curriculo-ia", (420, 1060, 760), (420, 1060, 640)), None),
    ("Antes de um recrutador ver o seu currículo, um sistema de triagem decide se ele segue ou não.", ("curriculo-ia", (790, 870, 520), (790, 880, 430)), "Robô de triagem (ATS)"),
@@ -86,7 +86,7 @@ VIDEOS = {
    ("O seu progresso fica salvo, e você continua de onde parou, no computador ou no celular.", ("jornada", (800, 960, 720), (820, 980, 620)), "Computador ou celular"),
    ("E ainda sobe no ranking da semana.", ("jornada", (980, 640, 320), (980, 650, 280)), "Ranking da semana"),
    ("Comece a sua jornada em cabincrew.com.br.", None, None)]),
- "video-ia": dict(tag="HEAD HUNTER · IA", titulo=("Grave, revise,", "brilhe."), destaque={"brilhe.", "vídeo", "apresentação,", "tópicos,", "tópicos", "câmera,", "minuto", "meio.", "inteligência", "artificial", "seguro.", "cabincrew.com.br."},
+ "video-ia": dict(tag="HEAD HUNTER", titulo=("Grave, revise,", "brilhe."), destaque={"brilhe.", "vídeo", "apresentação,", "tópicos,", "tópicos", "câmera,", "minuto", "meio.", "inteligência", "artificial", "seguro.", "cabincrew.com.br."},
    fim="Treino de vídeo com IA", falas=[
    ("Grave, revise, brilhe.", ("video-ia", (540, 1020, 900), (540, 1000, 760)), None),
    ("Muitas seleções pedem um vídeo de apresentação, e a entrevista sempre começa com o “fale sobre você”.", ("video-ia", (540, 1040, 720), (540, 1000, 600)), "Vídeo de apresentação"),
