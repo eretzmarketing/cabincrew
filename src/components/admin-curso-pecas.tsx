@@ -1,4 +1,7 @@
 /** Peças da tela de edição de curso (Admin › Cursos), usadas também no curso Familiarização A320. */
+import { alternarCurso } from "@/app/cursos-actions";
+import { Interruptor } from "@/components/admin-ui";
+
 export const mini = "inline-flex min-h-9 cursor-pointer items-center justify-center gap-1 rounded-full border border-line bg-white px-3 text-[13px] font-semibold text-navy hover:border-navy disabled:cursor-default disabled:opacity-35";
 export const miniLink = `${mini} no-underline`;
 
@@ -64,5 +67,41 @@ export function LinhaAula({ titulo, sub, selos, acoes, apagada }: { titulo: stri
       <span className="flex flex-wrap gap-1.5">{selos}</span>
       <span className="flex flex-wrap items-start gap-1.5">{acoes}</span>
     </li>
+  );
+}
+
+/** Bloco que abre e fecha (Informações, Preço e venda…). */
+export function Secao({ titulo, sub, aberta, children }: { titulo: string; sub: string; aberta?: boolean; children: React.ReactNode }) {
+  return (
+    <details open={aberta} className="group rounded-[22px] border border-line bg-white">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 md:px-6">
+        <span className="flex flex-col">
+          <strong className="font-display text-xl font-extrabold">{titulo}</strong>
+          <span className="text-[14px] text-muted">{sub}</span>
+        </span>
+        <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-90">›</span>
+      </summary>
+      <div className="border-t border-line px-5 pt-5 pb-6 md:px-6">{children}</div>
+    </details>
+  );
+}
+
+/** Ativar e desativar: igual em todos os cursos. */
+export function SituacaoCurso({ slug, ativo, gratis, aviso }: { slug: string; ativo: boolean; gratis?: boolean; aviso?: string }) {
+  return (
+    <form action={alternarCurso} className={`flex flex-wrap items-center justify-between gap-4 rounded-[22px] border px-5 py-4 md:px-6 ${ativo ? "border-line bg-white" : "border-[#ffe0b2] bg-[#fff8ee]"}`}>
+      <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="ativo" value={ativo ? "0" : "1"} />
+      <span className="flex max-w-[620px] flex-col gap-1">
+        <strong className="font-display text-xl font-extrabold">{ativo ? "Curso ativo" : "Curso desativado"}</strong>
+        <span className="text-[15px] leading-relaxed text-ink-2">
+          {gratis
+            ? ativo ? "Os alunos veem o curso no site e podem estudar. Ao desativar, só administradores abrem. O progresso dos alunos fica guardado." : "Só administradores abrem este curso. Ative para os alunos verem."
+            : ativo ? "Aparece no site. Ao desativar, some do site e sai de venda, mas quem já tem acesso continua estudando." : "Não aparece no site e não está à venda. Quem já tem acesso continua estudando."}
+        </span>
+        {aviso && <span className="text-[14px] font-semibold text-[#8a4b00]">{aviso}</span>}
+      </span>
+      <Interruptor ligado={ativo} titulo="Situação do curso" textos={["Ativo", "Desativado"]} />
+    </form>
   );
 }

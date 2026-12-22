@@ -24,6 +24,19 @@ export function Numero({ rotulo, valor, detalhe }: { rotulo: string; valor: Reac
 }
 
 /** Chave liga/desliga de uma configuração do site. */
+/** Botão liga/desliga (envia o formulário em que está). */
+export function Interruptor({ ligado, titulo, textos = ["Ligado", "Desligado"] }: { ligado: boolean; titulo: string; textos?: [string, string] }) {
+  return (
+    <button type="submit" role="switch" aria-checked={ligado} aria-label={`${titulo}: ${ligado ? textos[0] : textos[1]}. Clique para mudar.`}
+      className={`inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-full border-2 px-4 font-semibold ${ligado ? "border-[#0f6b3a] bg-[#e5f6ec] text-[#0f6b3a]" : "border-[#c9cedb] bg-white text-ink-2"}`}>
+      <span className={`relative h-6 w-11 rounded-full transition ${ligado ? "bg-[#0f6b3a]" : "bg-[#c9cedb]"}`} aria-hidden="true">
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${ligado ? "left-[22px]" : "left-0.5"}`} />
+      </span>
+      {ligado ? textos[0] : textos[1]}
+    </button>
+  );
+}
+
 export function Chave({ chave, ligado, titulo, descricao }: { chave: string; ligado: boolean; titulo: string; descricao: string }) {
   return (
     <form action={alterarConfig} className="flex flex-wrap items-center justify-between gap-4">
@@ -33,20 +46,7 @@ export function Chave({ chave, ligado, titulo, descricao }: { chave: string; lig
         <strong className="font-display text-[17px]">{titulo}</strong>
         <span className="text-[15px] leading-relaxed text-ink-2">{descricao}</span>
       </div>
-      <button
-        type="submit"
-        role="switch"
-        aria-checked={ligado}
-        aria-label={`${titulo}: ${ligado ? "ligado" : "desligado"}. Clique para ${ligado ? "desligar" : "ligar"}.`}
-        className={`inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-full border-2 px-4 font-semibold ${
-          ligado ? "border-[#0f6b3a] bg-[#e5f6ec] text-[#0f6b3a]" : "border-[#c9cedb] bg-white text-ink-2"
-        }`}
-      >
-        <span className={`relative h-6 w-11 rounded-full transition ${ligado ? "bg-[#0f6b3a]" : "bg-[#c9cedb]"}`} aria-hidden="true">
-          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${ligado ? "left-[22px]" : "left-0.5"}`} />
-        </span>
-        {ligado ? "Ligado" : "Desligado"}
-      </button>
+      <Interruptor ligado={ligado} titulo={titulo} />
     </form>
   );
 }

@@ -11,8 +11,7 @@ export type DadosMenu = {
   logado: boolean; admin: boolean; nome: string; iniciais: string; avatar: string | null;
   forum: boolean; publico: boolean; // publico = site aberto (sem modo manutenção)
   naoLidas?: number;
-  instrutor?: boolean;
-};
+  instrutor?: boolean; /** cursos que aparecem no menu */ cursos: string[] };
 
 
 /* ---------- ícones (traço 2px, 24x24) ---------- */
@@ -137,9 +136,9 @@ export function MenuMobile({ d }: { d: DadosMenu }) {
               {(d.logado || d.publico) && (
                 <>
                   {titulo("Estudar")}
-                  {d.logado && lk("/head-hunter", "Head Hunter", I.jornada)}
-                  {d.logado && lk("/english", "Flight Attendant English", I.cursos)}
-                  {d.logado && lk("/spanish", "Flight Attendant Spanish", I.cursos)}
+                  {d.cursos.includes("head-hunter") && lk("/head-hunter", "Head Hunter", I.jornada)}
+                  {d.cursos.includes("english") && lk("/english", "Flight Attendant English", I.cursos)}
+                  {d.cursos.includes("spanish") && lk("/spanish", "Flight Attendant Spanish", I.cursos)}
                   {lk("/cursos", "Todos os cursos", I.cursos)}
                   {lk("/simulados-anac", "Simulados ANAC", I.simulado)}
                   {titulo("Comprar")}
@@ -195,7 +194,7 @@ export function BarraInferior({ d }: { d: DadosMenu }) {
       ]
     : d.logado
       ? [
-          { href: "/head-hunter", rotulo: "Jornada", ic: I.jornada },
+          ...(d.cursos.includes("head-hunter") ? [{ href: "/head-hunter", rotulo: "Jornada", ic: I.jornada }] : []),
           { href: "/simulados-anac", rotulo: "Simulados", ic: I.simulado },
           { href: "/cursos", rotulo: "Cursos", ic: I.cursos },
           { href: "/conta", rotulo: "Conta", ic: I.conta, exato: true },

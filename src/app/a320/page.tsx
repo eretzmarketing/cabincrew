@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cursoA320, resumoA320, type ItemA320 } from "@/lib/a320";
+import { carregarA320 } from "@/lib/a320-conteudo";
 import { linkEntrarA320, linkFotoA320, situacaoA320 } from "@/lib/a320-gate";
 import { pacoteAtual } from "@/lib/a320-pacote";
 import { getConfig } from "@/lib/config";
@@ -23,7 +24,7 @@ export default async function CursoA320() {
   const { supabase, user, estado, admin, cfg } = await situacaoA320();
   if (estado === "oculto") notFound();
   if (estado === "bloqueado") redirect("/bloqueado");
-  const curso = cursoA320(cfg);
+  const { curso } = await carregarA320(supabase, cfg);
   const pacote = await pacoteAtual();
   const { data } = user ? await supabase.from("a320_progresso").select("item, acertos, total").eq("user_id", user.id) : { data: null };
   const r = resumoA320((data ?? []) as ItemA320[], curso.visiveis);
@@ -86,7 +87,7 @@ export default async function CursoA320() {
                 </span>
                 {aberto && (
                   <span className={`basis-full pl-[52px] text-[14px] font-semibold sm:basis-auto sm:pl-0 sm:text-right ${m.completo ? "text-[#0f6b3a]" : "text-ink-2"}`}>
-                    {m.completo ? `Concluído, quiz ${m.quiz!.acertos}/10` : ouvidas || m.quiz ? `${ouvidas} de 5 aulas${m.quiz ? `, quiz ${m.quiz.acertos}/10` : ""}` : "Abrir →"}
+                    {m.completo ? `Concluído, quiz ${m.quiz!.acertos}/10` : ouvidas || m.quiz ? `${ouvidas} de ${m.abertas.length} aulas${m.quiz ? `, quiz ${m.quiz.acertos}/10` : ""}` : "Abrir →"}
                   </span>
                 )}
               </>
@@ -94,10 +95,15 @@ export default async function CursoA320() {
             const linha = "flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-5 sm:flex-nowrap sm:gap-x-5 md:px-7";
             return (
               <li key={m.n} className="border-b border-line last:border-b-0">
-                {aberto ? <Link href={`/a320/aula/${m.n}/abrir`} prefetch={false} className={`${linha} hover:bg-soft`}>{texto}</Link> : (
+                {aberto ? <><Link href={`/a320/aula/${m.n}/abrir`} prefetch={false} className={`${linha} hover:bg-soft`}>{texto}</Link>
+                  {m.abertas.some((x) => x.extra) && (
+                    <ul className="flex flex-wrap gap-2 px-5 pb-5 pl-[72px] md:pl-[84px]">
+                      {m.abertas.map((x, k) => x.extra && <li key={x.n}><Link href={`/a320/extra/${m.n}.${x.n}`} prefetch={false} className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-[15px] font-semibold hover:border-navy">{m.ouvidas[k] ? "✓ " : ""}{x.titulo}</Link></li>)}
+                    </ul>
+                  )}</> : (
                   <details className="group">
                     <summary className={`${linha} cursor-pointer list-none hover:bg-soft [&::-webkit-details-marker]:hidden`}>{texto}<span className="hidden text-[14px] font-semibold text-ink-2 sm:inline"><span className="group-open:hidden">Ver aulas</span><span className="hidden group-open:inline">Fechar</span></span></summary>
-                    <ul className="flex flex-col gap-1.5 px-5 pb-5 pl-[72px] text-[15px] text-ink-2 md:pl-[84px]">{m.aulas.map((a) => <li key={a}>{a}</li>)}</ul>
+                    <ul className="flex flex-col gap-1.5 px-5 pb-5 pl-[72px] text-[15px] text-ink-2 md:pl-[84px]">{m.abertas.map((a) => <li key={a.n}>{a.titulo}</li>)}</ul>
                   </details>
                 )}
               </li>

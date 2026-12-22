@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/actions";
-import { criarCurso, salvarAulaIdioma, salvarInfoA320, salvarModuloA320, salvarInfoCurso, salvarModuloIdioma, salvarVendaCurso } from "@/app/cursos-actions";
+import { CampoMidia } from "@/components/SeletorMidia";
+import { criarCurso, salvarAulaA320, salvarAulaIdioma, salvarInfoA320, salvarInfoCurso, salvarModuloA320, salvarModuloIdioma, salvarQuizA320, salvarVendaCurso } from "@/app/cursos-actions";
 
 const input = "min-h-12 w-full rounded-xl border border-[#c9cedb] bg-white px-3.5 text-[15px] font-normal text-navy placeholder:text-muted";
 const area = "w-full rounded-xl border border-[#c9cedb] bg-white p-3.5 text-[15px] leading-relaxed font-normal text-navy placeholder:text-muted";
@@ -19,8 +20,20 @@ function Aviso({ state }: { state: FormState }) {
   );
 }
 
-function Salvar({ children }: { children: React.ReactNode }) {
-  const { pending } = useFormStatus();
+/** Envia sem limpar o formulário: se der erro, o que foi digitado continua na tela. */
+function useEnvio(acao: (s: FormState, f: FormData) => Promise<FormState>) {
+  const [state, action, enviando] = useActionState(acao, undefined);
+  const onSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const dados = new FormData(e.currentTarget, e.nativeEvent.submitter);
+    startTransition(() => action(dados));
+  };
+  return { state, onSubmit, enviando };
+}
+
+function Salvar({ children, enviando }: { children: React.ReactNode; enviando?: boolean }) {
+  const status = useFormStatus();
+  const pending = enviando ?? status.pending;
   return (
     <button type="submit" disabled={pending} className="min-h-12 cursor-pointer rounded-full bg-brand-strong px-7 font-display font-bold text-white hover:bg-brand-deep disabled:opacity-60">
       {pending ? "Salvando…" : children}
@@ -79,7 +92,7 @@ export function CampoImagem({ name, inicial, rotulo = "Imagem de destaque", prop
 }
 
 /* ---------- informações do curso ---------- */
-export function CursoInfoForm({ slug, titulo, descricao, imagem, publicado }: { slug: string; titulo: string; descricao: string; imagem: string; publicado?: boolean }) {
+export function CursoInfoForm({ slug, titulo, descricao, imagem }: { slug: string; titulo: string; descricao: string; imagem: string }) {
   const [state, action] = useActionState(salvarInfoCurso, undefined);
   return (
     <form action={action} className="flex flex-col gap-5">
@@ -92,15 +105,6 @@ export function CursoInfoForm({ slug, titulo, descricao, imagem, publicado }: { 
         <textarea name="descricao" rows={6} maxLength={4000} defaultValue={descricao} className={area} />
       </label>
       <CampoImagem name="imagem" inicial={imagem} />
-      {publicado !== undefined && (
-        <>
-          <input type="hidden" name="publicado_campo" value="1" />
-          <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[15px]">
-            <input type="checkbox" name="publicado" defaultChecked={publicado} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-strong" />
-            <span><strong>Curso publicado</strong><span className="block text-[13px] text-muted">Desmarcado, o curso fica em rascunho: só você vê. Para vender, ligue também “À venda” em Preço e venda.</span></span>
-          </label>
-        </>
-      )}
       <Aviso state={state} />
       <div><Salvar>Salvar informações</Salvar></div>
     </form>
@@ -109,9 +113,9 @@ export function CursoInfoForm({ slug, titulo, descricao, imagem, publicado }: { 
 
 /* ---------- Familiarização A320 ---------- */
 export function InfoA320Form({ titulo, descricao, imagem, capaTrocada }: { titulo: string; descricao: string; imagem: string; capaTrocada: boolean }) {
-  const [state, action] = useActionState(salvarInfoA320, undefined);
+  const { state, onSubmit, enviando } = useEnvio(salvarInfoA320);
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form onSubmit={onSubmit} className="flex flex-col gap-5">
       <label className={label}>Título do curso
         <input name="titulo" required maxLength={120} defaultValue={titulo} className={input} />
       </label>
@@ -122,7 +126,7 @@ export function InfoA320Form({ titulo, descricao, imagem, capaTrocada }: { titul
       <CampoImagem key={imagem} name="imagem" inicial={imagem} proporcao="aspect-[16/10]" />
       <Aviso state={state} />
       <div className="flex flex-wrap items-center gap-3">
-        <Salvar>Salvar informações</Salvar>
+        <Salvar enviando={enviando}>Salvar informações</Salvar>
         {capaTrocada && <button type="submit" name="padrao" value="1" className="min-h-11 cursor-pointer rounded-full px-4 text-[15px] font-semibold text-navy underline underline-offset-4 hover:bg-soft">Voltar à capa original</button>}
       </div>
     </form>
@@ -130,14 +134,70 @@ export function InfoA320Form({ titulo, descricao, imagem, capaTrocada }: { titul
 }
 
 export function ModuloA320Form({ n, titulo, resumo }: { n: number; titulo: string; resumo: string }) {
-  const [state, action] = useActionState(salvarModuloA320, undefined);
+  const { state, onSubmit, enviando } = useEnvio(salvarModuloA320);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <input type="hidden" name="modulo" value={n} />
       <label className={label}>Título<input name="titulo" required maxLength={120} defaultValue={titulo} className={input} /></label>
       <label className={label}>Resumo<textarea name="resumo" rows={2} maxLength={400} defaultValue={resumo} className={area} /></label>
       <Aviso state={state} />
-      <div><Salvar>Salvar módulo</Salvar></div>
+      <div><Salvar enviando={enviando}>Salvar módulo</Salvar></div>
+    </form>
+  );
+}
+
+/** Aula do A320: nas originais muda só o título; nas criadas no admin, tudo. */
+export function AulaA320Form({ modulo, aula, extra, a }: { modulo: number; aula: number | null; extra: boolean; a: { titulo: string; resumo: string; video: string; audio: string; pdf: string; texto: string } }) {
+  const { state, onSubmit, enviando } = useEnvio(salvarAulaA320);
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-5">
+      <input type="hidden" name="modulo" value={modulo} />
+      <input type="hidden" name="aula" value={aula ?? "nova"} />
+      <label className={label}>Título da aula<input name="titulo" required maxLength={120} defaultValue={a.titulo} className={input} /></label>
+      {extra && (
+        <>
+          <label className={label}>Resumo<input name="resumo" maxLength={400} defaultValue={a.resumo} placeholder="Uma ou duas frases que aparecem no topo" className={input} /></label>
+          <CampoMidia name="video" tipo="video" inicial={a.video} rotulo="Vídeo" dica="(da galeria ou link do YouTube/Vimeo)" placeholder="https://youtu.be/… ou escolha da galeria" />
+          <CampoMidia name="audio" tipo="audio" aceitaLink={false} inicial={a.audio} rotulo="Áudio" dica="(MP3 da galeria)" />
+          <CampoMidia name="pdf" tipo="documento" aceitaLink={false} inicial={a.pdf} rotulo="Material em PDF" />
+          <label className={label}>Texto da aula
+            <span className={dica}>Deixe uma linha em branco entre os parágrafos. Use ## antes de um subtítulo e - em cada item de lista.</span>
+            <textarea name="texto" rows={12} maxLength={40000} defaultValue={a.texto} className={area} />
+          </label>
+        </>
+      )}
+      <Aviso state={state} />
+      <div><Salvar enviando={enviando}>Salvar aula</Salvar></div>
+    </form>
+  );
+}
+
+/** As 10 perguntas do quiz de um módulo do A320 (valem também no simulado final). */
+export function QuizA320Form({ modulo, perguntas }: { modulo: number; perguntas: { q: string; o: string[]; a: number; e: string }[] }) {
+  const { state, onSubmit, enviando } = useEnvio(salvarQuizA320);
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-5">
+      <input type="hidden" name="modulo" value={modulo} />
+      {perguntas.map((p, i) => (
+        <Bloco key={i} titulo={`Pergunta ${i + 1}`}>
+          <label className={label}>Pergunta<textarea name={`q${i}`} required rows={2} maxLength={400} defaultValue={p.q} className={area} /></label>
+          <div className="flex flex-col gap-2" role="radiogroup" aria-label={`Resposta certa da pergunta ${i + 1}`}>
+            <span className="text-sm font-semibold">Respostas <span className="font-normal text-muted">(marque a certa)</span></span>
+            {p.o.map((o, k) => (
+              <span key={k} className="flex items-center gap-3">
+                <input type="radio" name={`a${i}`} value={k} defaultChecked={p.a === k} aria-label={`Resposta ${k + 1} é a certa`} className="h-5 w-5 shrink-0 accent-[#0f6b3a]" />
+                <input name={`o${i}-${k}`} required maxLength={200} defaultValue={o} aria-label={`Resposta ${k + 1}`} className={input} />
+              </span>
+            ))}
+          </div>
+          <label className={label}>Explicação<textarea name={`e${i}`} rows={2} maxLength={500} defaultValue={p.e} className={area} /></label>
+        </Bloco>
+      ))}
+      <Aviso state={state} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Salvar enviando={enviando}>Salvar quiz</Salvar>
+        <button type="submit" name="original" value="1" formNoValidate className="min-h-11 cursor-pointer rounded-full px-4 text-[15px] font-semibold text-navy underline underline-offset-4 hover:bg-soft">Voltar às perguntas originais</button>
+      </div>
     </form>
   );
 }
@@ -305,7 +365,7 @@ export function CriarCursoForm() {
       <CampoImagem name="imagem" inicial="" />
       <h2 className="pt-2 font-display text-xl font-extrabold">Preço</h2>
       <CamposVenda p={null} mostrarAtivo={false} />
-      <p className="rounded-xl bg-[#e7efff] px-4 py-3 text-[14px] text-[#1d3f8f]">O curso começa como <strong>rascunho e fora de venda</strong>. Depois de criar, monte os módulos e as aulas; quando estiver pronto, publique e coloque à venda.</p>
+      <p className="rounded-xl bg-[#e7efff] px-4 py-3 text-[14px] text-[#1d3f8f]">O curso começa <strong>desativado e fora de venda</strong>. Depois de criar, monte os módulos e as aulas; quando estiver pronto, ative e coloque à venda.</p>
       <Aviso state={state} />
       <div><Salvar>Criar curso</Salvar></div>
     </form>

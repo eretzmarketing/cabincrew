@@ -15,21 +15,32 @@ export const MODULOS_A320: { titulo: string; resumo: string; aulas: string[] }[]
   { titulo: "Equipamentos", resumo: "Oxigênio, extintores, PBE e o que conferir antes do voo.", aulas: ["Oxigênio", "Combate ao fogo", "Primeiros socorros", "Luzes de emergência", "Localização e cheque"] },
   { titulo: "Rotina de voo", resumo: "Do cheque pré-voo ao desembarque, com a cabine pronta em cada fase.", aulas: ["O cheque pré-voo", "A demonstração de segurança", "A cabine pronta para decolar", "Cabine estéril", "Descida, pouso e desembarque"] },
   { titulo: "Emergências", resumo: "Despressurização, evacuação, água e situações para decidir.", aulas: ["Despressurização", "Evacuação em terra", "Pouso na água", "A cabine preparada", "Incapacitação de piloto"] },
-  { titulo: "A321neo", resumo: "O que muda no avião maior: porta 3, janelas, bote e uma revisão geral.", aulas: ["O que muda no A321neo", "A porta 3", "A porta 3 na água", "O bote salva-vidas", "Revisão geral"] },
+  { titulo: "A321neo ACF", resumo: "O que muda no avião maior: porta 3, saídas sobre as asas, bote e uma revisão geral.", aulas: ["O que muda no A321neo ACF", "A porta 3", "A porta 3 na água", "O bote salva-vidas", "Revisão geral"] },
 ];
 
 export type ItemA320 = { item: string; acertos: number | null; total: number | null };
-export const ITEM_A320 = /^(aula-(10|[1-9])-[1-5]|quiz-(10|[1-9])|simulado)$/;
+export const ITEM_A320 = /^(aula-(10|[1-9])-[1-9][0-9]?|quiz-(10|[1-9])|simulado)$/;
 /** O que o admin mudou no painel (chave a320_ajustes): só o que for diferente do original. */
 export type AjustesA320 = { titulo?: string; descricao?: string; modulos?: Record<string, { titulo?: string; resumo?: string; oculto?: boolean }> };
-export type ModuloA320 = { n: number; titulo: string; resumo: string; aulas: string[]; oculto: boolean; editado: boolean };
+/** Aula: 1 a 5 vêm no pacote; 6 em diante foram criadas no admin (extra). */
+export type AulaA320 = { n: number; titulo: string; oculta: boolean; extra: boolean; editada: boolean };
+export type IndiceA320 = { modulo: number; aula: number; titulo: string | null; oculto: boolean };
+export type ModuloA320 = { n: number; titulo: string; resumo: string; aulas: AulaA320[]; oculto: boolean; editado: boolean };
 
-/** Curso pronto para mostrar: textos originais + mudanças do admin. */
-export function cursoA320(cfg: { a320_capa: string; a320_ajustes: Record<string, unknown> }) {
+/** Curso pronto para mostrar: textos originais + mudanças do admin. O índice de aulas vem de carregarA320 (a320-conteudo.ts). */
+export function cursoA320(cfg: { a320_capa: string; a320_ajustes: Record<string, unknown> }, indice: IndiceA320[] = []) {
   const a = cfg.a320_ajustes as AjustesA320;
   const modulos: ModuloA320[] = MODULOS_A320.map((m, i) => {
     const x = a.modulos?.[String(i + 1)];
-    return { n: i + 1, titulo: x?.titulo || m.titulo, resumo: x?.resumo || m.resumo, aulas: m.aulas, oculto: x?.oculto === true, editado: !!(x?.titulo || x?.resumo) };
+    const daqui = indice.filter((l) => l.modulo === i + 1);
+    const aulas: AulaA320[] = [
+      ...m.aulas.map((titulo, k) => {
+        const l = daqui.find((d) => d.aula === k + 1);
+        return { n: k + 1, titulo: l?.titulo || titulo, oculta: !!l?.oculto, extra: false, editada: !!l?.titulo };
+      }),
+      ...daqui.filter((d) => d.aula > 5).map((d) => ({ n: d.aula, titulo: d.titulo || "Aula nova", oculta: d.oculto, extra: true, editada: false })),
+    ];
+    return { n: i + 1, titulo: x?.titulo || m.titulo, resumo: x?.resumo || m.resumo, aulas, oculto: x?.oculto === true, editado: !!(x?.titulo || x?.resumo) };
   });
   return { titulo: a.titulo || A320.titulo, descricao: a.descricao || A320.descricao, imagem: cfg.a320_capa || A320.imagem, modulos, visiveis: modulos.filter((m) => !m.oculto) };
 }
@@ -39,13 +50,14 @@ export function resumoA320(itens: ItemA320[], visiveis: ModuloA320[]) {
   const mapa = new Map(itens.map((i) => [i.item, i]));
   const modulos = visiveis.map((m) => {
     const n = m.n;
-    const ouvidas = [1, 2, 3, 4, 5].map((a) => mapa.has(`aula-${n}-${a}`));
+    const abertas = m.aulas.filter((a) => !a.oculta);
+    const ouvidas = abertas.map((a) => mapa.has(`aula-${n}-${a.n}`));
     const quiz = mapa.get(`quiz-${n}`) ?? null;
-    return { ...m, ouvidas, quiz, completo: ouvidas.every(Boolean) && !!quiz };
+    return { ...m, abertas, ouvidas, quiz, completo: ouvidas.every(Boolean) && !!quiz };
   });
   const simulado = mapa.get("simulado") ?? null;
   const feitos = modulos.reduce((t, m) => t + m.ouvidas.filter(Boolean).length + (m.quiz ? 1 : 0), 0) + (simulado ? 1 : 0);
-  // 5 aulas + quiz em cada módulo, e o simulado final
-  const total = modulos.length * 6 + 1;
+  // aulas visíveis + quiz de cada módulo, e o simulado final
+  const total = modulos.reduce((t, m) => t + m.ouvidas.length + 1, 0) + 1;
   return { modulos, simulado, feitos, pct: Math.round((feitos / total) * 100), proximo: modulos.find((m) => !m.completo)?.n ?? null };
 }

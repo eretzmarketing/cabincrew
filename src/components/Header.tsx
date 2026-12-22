@@ -1,23 +1,25 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BarraInferior, MenuMobile, type DadosMenu } from "@/components/MenuMobile";
+import { cursosDoMenu } from "@/lib/crew-gate";
 import { getConfig } from "@/lib/config";
 import { ehInstrutor } from "@/lib/instrutor";
 import { avatarUrl, getUser } from "@/lib/supabase/server";
 
 export default async function Header() {
   const [{ supabase, user, profile }, { forum_ativo, manutencao }] = await Promise.all([getUser(), getConfig()]);
-  const [naoLidas, instrutor] = user
+  const [naoLidas, instrutor, cursos] = user
     ? await Promise.all([
         supabase.from("notificacoes").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("lida_em", null).then((r) => r.count ?? 0),
         profile?.is_admin ? Promise.resolve(false) : ehInstrutor(supabase, user.id),
+        cursosDoMenu(supabase, user.id, !!profile?.is_admin),
       ])
-    : [0, false];
+    : [0, false, [] as string[]];
   const link = "text-navy hover:text-brand-strong inline-flex min-h-10 items-center md:min-h-0";
   const dados: DadosMenu = {
     logado: !!user, admin: !!profile?.is_admin, nome: profile?.nome || profile?.apelido || "Minha conta",
     iniciais: profile?.apelido?.slice(0, 2) ?? "CC", avatar: user ? avatarUrl(user.id, profile?.avatar_em) ?? null : null,
-    forum: !!forum_ativo, publico: !manutencao, naoLidas, instrutor,
+    forum: !!forum_ativo, publico: !manutencao, naoLidas, instrutor, cursos,
   };
 
   return (
@@ -29,9 +31,9 @@ export default async function Header() {
 
         {(user || !manutencao) && (
           <nav aria-label="Principal" className="hidden flex-wrap items-center gap-x-4 gap-y-0 font-display text-[15px] font-semibold xl:flex">
-            {user && <Link href="/head-hunter" className={link}>Head Hunter</Link>}
-            {user && <Link href="/english" className={link}>English</Link>}
-            {user && <Link href="/spanish" className={link}>Spanish</Link>}
+            {cursos.includes("head-hunter") && <Link href="/head-hunter" className={link}>Head Hunter</Link>}
+            {cursos.includes("english") && <Link href="/english" className={link}>English</Link>}
+            {cursos.includes("spanish") && <Link href="/spanish" className={link}>Spanish</Link>}
             <Link href="/cursos" className={link}>Cursos</Link>
             <Link href="/simulados-anac" className={link}>Simulados ANAC</Link>
             <Link href="/planos" className={link}>Planos</Link>

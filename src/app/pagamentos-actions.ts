@@ -89,6 +89,7 @@ export async function salvarProduto(_: Estado, form: FormData): Promise<Estado> 
   if ("erro" in r) return { erro: r.erro };
   const base = CURSOS_BASE.includes(slug);
   if (!base && !r.inclui.length) return { erro: "Marque pelo menos um curso que este plano libera." };
+  if (base && r.dados.ativo && (await infoCursos()).find((c) => c.slug === slug)?.publicado === false) return { erro: "Este curso está desativado. Ative em Admin › Cursos antes de colocar à venda." };
   const extra = base ? {} : { inclui: r.inclui, endereco: ENDERECO[r.inclui[0]] };
   const { error } = await supabase.from("produtos").update({ ...r.dados, ...extra }).eq("slug", slug);
   if (error) return { erro: error.message.includes("excluido") || error.message.includes("ordem") ? "Rode o SQL 0046_planos_editaveis.sql no Supabase." : "Não foi possível salvar." };

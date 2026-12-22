@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/actions";
 import { A320, MODULOS_A320, type AjustesA320 } from "@/lib/a320";
+import { quizOriginal, type QuizMudado } from "@/lib/a320-conteudo";
 import { CURSOS } from "@/lib/cursos";
 import { CURSOS_IDIOMA, type ProdutoIdioma } from "@/lib/cursos-idioma";
 import { cursoIdioma, infoCurso } from "@/lib/cursos-dados";
@@ -43,8 +44,7 @@ export async function salvarInfoCurso(_: FormState, form: FormData): Promise<For
   const imagem = txt(form, "imagem", 300);
   if (titulo.length < 2) return { erro: "Informe o título do curso." };
   if (imagem && !imagemValida(imagem)) return { erro: "Escolha a imagem pelo botão “Enviar imagem” (ou use um endereço do próprio site, começando com /)." };
-  const publicado = form.has("publicado_campo") ? { publicado: form.get("publicado") === "on" } : {};
-  const { error } = await supabase.from("cursos").upsert({ slug, titulo, descricao, imagem: imagem || null, ...publicado, atualizado_em: new Date().toISOString() }, { onConflict: "slug" });
+  const { error } = await supabase.from("cursos").upsert({ slug, titulo, descricao, imagem: imagem || null, atualizado_em: new Date().toISOString() }, { onConflict: "slug" });
   if (error) return { erro: semSql(error.message) ? ERRO_SQL : "Não foi possível salvar." };
   atualizar(slug);
   return { ok: true, msg: "Informações salvas. Já aparecem no site." };
@@ -67,7 +67,7 @@ async function lerAjustesA320(supabase: Banco): Promise<AjustesA320 | null> {
 }
 function atualizarA320() {
   revalidatePath("/", "layout");
-  revalidatePath("/admin/a320");
+  revalidatePath("/admin/cursos/a320", "layout");
 }
 
 /** Título, descrição e capa. Campo igual ao original não é guardado. */
@@ -114,6 +114,124 @@ export async function alternarModuloA320(form: FormData) {
   if (!n || !a) return;
   await gravarA320(supabase, "a320_ajustes", { ...a, modulos: { ...a.modulos, [n]: { ...a.modulos?.[n], oculto: form.get("oculto") === "1" } } });
   atualizarA320();
+}
+
+type LinhaA320 = { dados: Record<string, unknown>; oculto: boolean };
+const SQL_A320 = "Rode o SQL 0098_a320_editor.sql no Supabase para editar as aulas e os quizzes do A320.";
+const aulaA320 = (form: FormData) => {
+  const n = int(form, "aula");
+  return n >= 1 && n <= 99 ? n : null;
+};
+async function linhaA320(supabase: Banco, modulo: number, aula: number) {
+  const { data, error } = await supabase.from("a320_conteudo").select("dados, oculto").match({ modulo, aula }).maybeSingle();
+  return { linha: data as LinhaA320 | null, falhou: !!error };
+}
+const gravarLinhaA320 = async (supabase: Banco, modulo: number, aula: number, l: LinhaA320) =>
+  !(await supabase.from("a320_conteudo").upsert({ modulo, aula, ...l, atualizado_em: new Date().toISOString() }, { onConflict: "modulo,aula" })).error;
+
+/** Aula original: só o título. Aula criada no admin: título, resumo, vídeo, áudio, PDF e texto. */
+export async function salvarAulaA320(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await admin();
+  const modulo = moduloA320(form);
+  if (!modulo) return { erro: "Módulo inválido." };
+  const nova = form.get("aula") === "nova";
+  const titulo = txt(form, "titulo", 120);
+  if (titulo.length < 2) return { erro: "Informe o título da aula." };
+  let aula = aulaA320(form);
+  if (nova) {
+    const { data, error } = await supabase.from("a320_conteudo").select("aula").eq("modulo", modulo).order("aula", { ascending: false }).limit(1).maybeSingle();
+    if (error) return { erro: SQL_A320 };
+    aula = Math.max(5, Number(data?.aula) || 0) + 1;
+  }
+  if (!aula || aula > 99) return { erro: "Aula inválida." };
+  const { linha, falhou } = await linhaA320(supabase, modulo, aula);
+  if (falhou) return { erro: SQL_A320 };
+  let dados: Record<string, unknown>;
+  if (aula <= 5) dados = { titulo: titulo === MODULOS_A320[modulo - 1].aulas[aula - 1] ? "" : titulo };
+  else {
+    const video = txt(form, "video", 500), audio = txt(form, "audio", 300), pdf = txt(form, "pdf", 300), texto = txt(form, "texto", 40000);
+    if (video && !imagemValida(video) && !/^https:\/\/\S+$/.test(video)) return { erro: "O vídeo precisa ser da galeria ou um link que comece com https://" };
+    if ((audio && !imagemValida(audio)) || (pdf && !imagemValida(pdf))) return { erro: "Escolha o áudio e o PDF pela galeria." };
+    if (!video && !audio && !pdf && !texto) return { erro: "Coloque pelo menos um conteúdo: vídeo, áudio, PDF ou texto." };
+    dados = { titulo, resumo: txt(form, "resumo", 400), video, audio, pdf, texto };
+  }
+  // aula nova começa oculta, para você revisar antes
+  if (!(await gravarLinhaA320(supabase, modulo, aula, { dados, oculto: linha?.oculto ?? nova }))) return { erro: "Não foi possível salvar a aula." };
+  atualizarA320();
+  if (nova) redirect(`/admin/cursos/a320/aula/${modulo}.${aula}?criada=1`);
+  return { ok: true, msg: "Aula salva." };
+}
+
+export async function alternarAulaA320(form: FormData) {
+  const { supabase } = await admin();
+  const modulo = moduloA320(form), aula = aulaA320(form);
+  if (!modulo || !aula) return;
+  const { linha, falhou } = await linhaA320(supabase, modulo, aula);
+  if (falhou || (!linha && aula > 5)) redirect("/admin/cursos/a320?erro=sql");
+  await gravarLinhaA320(supabase, modulo, aula, { dados: linha?.dados ?? {}, oculto: form.get("oculto") === "1" });
+  atualizarA320();
+}
+
+export async function excluirAulaA320(form: FormData) {
+  const { supabase } = await admin();
+  const modulo = moduloA320(form), aula = aulaA320(form);
+  if (!modulo || !aula || aula <= 5) return;
+  const { error } = await supabase.from("a320_conteudo").delete().match({ modulo, aula });
+  if (!error) await supabase.from("a320_progresso").delete().eq("item", `aula-${modulo}-${aula}`);
+  atualizarA320();
+}
+
+/** Guarda só as perguntas diferentes das originais. */
+export async function salvarQuizA320(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await admin();
+  const modulo = moduloA320(form);
+  const originais = modulo ? await quizOriginal(modulo) : [];
+  if (!modulo || !originais.length) return { erro: "Envie o arquivo das aulas antes de editar o quiz." };
+  const quiz: QuizMudado = {};
+  if (form.get("original") !== "1") {
+    for (const [i, o] of originais.entries()) {
+      const p = { q: txt(form, `q${i}`, 400), o: o.o.map((_x, k) => txt(form, `o${i}-${k}`, 200)), a: int(form, `a${i}`), e: txt(form, `e${i}`, 500) };
+      if (!p.q || p.o.some((x) => !x) || !(p.a >= 0 && p.a < p.o.length)) return { erro: `Complete a pergunta ${i + 1}: o texto, as respostas e qual é a certa.` };
+      if (new Set(p.o.map((x) => x.toLowerCase())).size < p.o.length) return { erro: `A pergunta ${i + 1} tem respostas repetidas.` };
+      if (JSON.stringify(p) !== JSON.stringify(o)) quiz[i] = p;
+    }
+  }
+  if (!(await gravarLinhaA320(supabase, modulo, 0, { dados: { quiz }, oculto: false }))) return { erro: SQL_A320 };
+  atualizarA320();
+  if (form.get("original") === "1") redirect(`/admin/cursos/a320/quiz/${modulo}?original=${Date.now()}`);
+  const n = Object.keys(quiz).length;
+  return { ok: true, msg: n ? `Quiz salvo. ${n} ${n === 1 ? "pergunta diferente" : "perguntas diferentes"} do original.` : "O quiz está com as perguntas originais." };
+}
+
+/* ------------------------------------------------------------------ ativar e desativar (todos os cursos) */
+
+/**
+ * Desativado: some do site e sai de venda; quem já tem acesso continua (crew-gate.ts).
+ * A venda pausada fica anotada em cursos_venda_pausada para voltar sozinha quando o curso for ativado.
+ */
+export async function alternarCurso(form: FormData) {
+  const { supabase } = await admin();
+  const slug = txt(form, "slug", 60);
+  const ativo = form.get("ativo") === "1";
+  if (slug === "a320") {
+    await supabase.from("configuracoes").upsert({ chave: "a320_publicado", valor: ativo, updated_at: new Date().toISOString() }, { onConflict: "chave" });
+    return atualizarA320();
+  }
+  const info = await infoCurso(slug);
+  if (!info) return;
+  const { error } = await supabase.from("cursos").upsert({ slug, titulo: info.titulo, publicado: ativo, atualizado_em: new Date().toISOString() }, { onConflict: "slug" });
+  if (error) redirect(`/admin/cursos/${slug}?erro=sql`);
+  const [{ data: cfg, error: e1 }, { data: prod }] = await Promise.all([
+    supabase.from("configuracoes").select("valor").eq("chave", "cursos_venda_pausada").maybeSingle(),
+    supabase.from("produtos").select("ativo").eq("slug", slug).maybeSingle(),
+  ]);
+  const pausados = { ...((cfg?.valor ?? {}) as Record<string, boolean>) };
+  const venda = (v: boolean) => supabase.from("produtos").update({ ativo: v, updated_at: new Date().toISOString() }).eq("slug", slug);
+  if (!ativo && prod?.ativo) { pausados[slug] = true; await venda(false); }
+  else if (ativo && pausados[slug]) { delete pausados[slug]; await venda(true); }
+  else return atualizar(slug);
+  if (!e1) await supabase.from("configuracoes").upsert({ chave: "cursos_venda_pausada", valor: pausados, descricao: "Cursos desativados que estavam à venda (voltam à venda ao ativar)", updated_at: new Date().toISOString() }, { onConflict: "chave" });
+  atualizar(slug);
 }
 
 /* ------------------------------------------------------------------ Head Hunter: ordem e visibilidade */
@@ -361,7 +479,7 @@ export async function listarMidias(tipo: string): Promise<MidiaEscolha[]> {
 /* ------------------------------------------------------------------ cursos criados no admin */
 
 const paraSlug = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 34);
-const RESERVADOS = ["head-hunter", "english", "spanish", "combo", "combo-completo", "novo", "loja", "planos", "admin"];
+const RESERVADOS = ["head-hunter", "english", "spanish", "a320", "combo", "combo-completo", "novo", "loja", "planos", "admin"];
 
 function lerVenda(form: FormData) {
   const preco = Number(String(form.get("preco") ?? "").replace(/\./g, "").replace(",", "."));
@@ -417,6 +535,7 @@ export async function salvarVendaCurso(_: FormState, form: FormData): Promise<Fo
   if (!info) return { erro: "Curso inválido." };
   const v = lerVenda(form);
   if ("erro" in v) return { erro: v.erro };
+  if (v.dados.ativo && !info.publicado) return { erro: "O curso está desativado. Ative no topo da página antes de colocar à venda." };
   const { data: existe } = await supabase.from("produtos").select("slug").eq("slug", slug).maybeSingle();
   const { error } = existe
     ? await supabase.from("produtos").update({ ...v.dados, updated_at: new Date().toISOString() }).eq("slug", slug)

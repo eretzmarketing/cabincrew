@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { alternarAulaA320, alternarModuloA320, excluirAulaA320 } from "@/app/cursos-actions";
+import { InfoA320Form, ModuloA320Form } from "@/components/AdminCursosForms";
+import EnviarPacoteA320 from "@/components/EnviarPacoteA320";
+import { Acao, Excluir, LinhaAula, ModuloCaixa, Secao, Selo, SituacaoCurso, mini, miniLink } from "@/components/admin-curso-pecas";
+import { Chave, Numero, Titulo, btnSecundario } from "@/components/admin-ui";
+import { carregarA320 } from "@/lib/a320-conteudo";
+import { pacoteAtual } from "@/lib/a320-pacote";
+import { getConfig } from "@/lib/config";
+import { tamanhoLegivel } from "@/lib/midia-comum";
+import { getUser } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Familiarização A320" };
+export const dynamic = "force-dynamic";
+
+type Resumo = { alunos: number; aulas: number; quizzes: number; simulados: number; media_simulado: number | null };
+
+export default async function AdminA320({ searchParams }: { searchParams: Promise<{ erro?: string; editar?: string }> }) {
+  const sp = await searchParams;
+  const [cfg, pacote, { supabase }] = await Promise.all([getConfig(), pacoteAtual(), getUser()]);
+  const { data, error } = await supabase.rpc("admin_a320_resumo");
+  const r = data as Resumo | null;
+  const quando = pacote && new Date(pacote.instalado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
+  const { curso, semSql } = await carregarA320(supabase, cfg);
+  return (
+    <>
+      <Link href="/admin/cursos" className="text-sm font-semibold text-muted hover:text-navy">← Todos os cursos</Link>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <Titulo sub={cfg.a320_publicado ? "Mudanças valem na hora para os alunos." : "Curso desativado. Você pode editar tudo e ativar quando estiver pronto."}>{curso.titulo}</Titulo>
+        <Link href="/a320" target="_blank" className={btnSecundario}>Ver como aluno ↗</Link>
+      </div>
+      {error && <p role="alert" className="rounded-2xl bg-[#fff3e0] px-5 py-4 font-semibold text-[#8a4b00]">Falta rodar o SQL 0097_a320.sql no Supabase. Sem ele, o progresso dos alunos não é salvo.</p>}
+
+      {(semSql || sp.erro === "sql") && <p role="alert" className="rounded-2xl bg-[#fff3e0] px-5 py-4 font-semibold text-[#8a4b00]">Falta rodar o SQL 0098_a320_editor.sql no Supabase. Sem ele, não dá para editar as aulas e os quizzes.</p>}
+
+      <SituacaoCurso slug="a320" gratis ativo={cfg.a320_publicado} aviso={pacote ? undefined : "Envie o arquivo das aulas antes de ativar."} />
+
+      <Secao titulo="Informações do curso" sub="Título, descrição e imagem de destaque" aberta>
+        <InfoA320Form titulo={curso.titulo} descricao={curso.descricao} imagem={curso.imagem} capaTrocada={!!cfg.a320_capa} />
+      </Secao>
+
+      <Secao titulo="Preço e acesso" sub={`Grátis${cfg.foto_a320 ? " · exige foto de perfil" : " · basta ter cadastro"}`}>
+        <Chave chave="foto_a320" ligado={cfg.foto_a320} titulo="Exigir foto de perfil"
+          descricao="Ligado: só estuda quem tem cadastro e foto. Quem está sem foto é levado para colocar a foto e volta para o curso. Desligado: basta ter cadastro." />
+      </Secao>
+
+      <section aria-labelledby="conteudo" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="conteudo" className="font-display text-2xl font-extrabold">Módulos e aulas</h2>
+          <span className="text-[14px] text-muted">{curso.modulos.length} módulos · {curso.modulos.reduce((t, m) => t + m.aulas.length, 0)} aulas</span>
+        </div>
+        <p className="text-[14px] text-ink-2">Edite títulos, resumos e quizzes, oculte o que quiser e crie aulas com texto, vídeo, áudio ou PDF. Nas 5 aulas originais de cada módulo, a narração e o simulador vêm prontos no arquivo das aulas.</p>
+        {curso.modulos.map((m) => (
+          <ModuloCaixa key={m.n} id={`m-${m.n}`} numero={String(m.n)} titulo={m.titulo} aberto={sp.editar === String(m.n)} sub={`${m.aulas.length} aulas · quiz`}
+            selos={<>
+              {m.oculto && <Selo cor="cinza">Oculto</Selo>}
+              {m.editado && <Selo cor="laranja">Editado</Selo>}
+            </>}
+            barra={<>
+              {pacote && <Link href={`/a320/aula/${m.n}/abrir`} target="_blank" prefetch={false} className={miniLink}>▶ Abrir módulo</Link>}
+              <Acao action={alternarModuloA320} campos={{ modulo: m.n, oculto: m.oculto ? 0 : 1 }} rotulo={m.oculto ? "Mostrar módulo para os alunos" : "Ocultar módulo dos alunos"}>{m.oculto ? "👁 Mostrar" : "🙈 Ocultar"}</Acao>
+              {pacote && <Link href={`/admin/cursos/a320/quiz/${m.n}`} className={miniLink}>❓ Editar quiz</Link>}
+              <details className="w-full sm:w-auto [&[open]]:w-full">
+                <summary className={`${mini} list-none`}>✏️ Editar módulo</summary>
+                <div className="mt-3 rounded-2xl bg-soft p-4"><ModuloA320Form n={m.n} titulo={m.titulo} resumo={m.resumo} /></div>
+              </details>
+            </>}>
+            {m.oculto && <p className="text-[14px] text-ink-2">Os alunos não veem este módulo. As perguntas dele também saem do simulado final.</p>}
+            <ol className="flex flex-col divide-y divide-[#eceef3]">
+              {m.aulas.map((a) => (
+                <LinhaAula key={a.n} apagada={m.oculto || a.oculta} titulo={a.titulo} sub={`Aula ${m.n}.${a.n} · ${a.extra ? "criada no admin" : "narração e simulador"}`}
+                  selos={<>
+                    {a.oculta && <Selo cor="laranja">Oculta</Selo>}
+                    {a.extra && <Selo cor="azul">Nova</Selo>}
+                    {a.editada && <Selo cor="cinza">Editada</Selo>}
+                  </>}
+                  acoes={<>
+                    {(a.extra || pacote) && <Link href={a.extra ? `/a320/extra/${m.n}.${a.n}` : `/a320/aula/${m.n}/abrir?aula=${a.n}`} target="_blank" prefetch={false} className={miniLink}>▶ Ver aula</Link>}
+                    <Acao action={alternarAulaA320} campos={{ modulo: m.n, aula: a.n, oculto: a.oculta ? 0 : 1 }} rotulo={a.oculta ? "Mostrar aula para os alunos" : "Ocultar aula dos alunos"}>{a.oculta ? "👁 Mostrar" : "🙈 Ocultar"}</Acao>
+                    <Link href={`/admin/cursos/a320/aula/${m.n}.${a.n}`} className={miniLink}>✏️ Editar</Link>
+                    {a.extra && <Excluir action={excluirAulaA320} campos={{ modulo: m.n, aula: a.n }} texto={`Excluir a aula “${a.titulo}” e o progresso dos alunos nela? Não dá para desfazer.`} />}
+                  </>} />
+              ))}
+            </ol>
+            <Link href={`/admin/cursos/a320/aula/${m.n}.nova`} className="inline-flex min-h-11 items-center justify-center self-start rounded-full border-2 border-dashed border-[#c9cedb] px-5 text-[14px] font-semibold text-navy hover:border-navy">+ Adicionar aula</Link>
+          </ModuloCaixa>
+        ))}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line bg-white px-5 py-4">
+          <span className="flex flex-col"><strong className="font-display text-[17px]">Simulado final</strong><span className="text-[13px] text-muted">Sorteia 4 perguntas do quiz de cada módulo visível</span></span>
+          {pacote && <Link href="/a320/aula/simulado/abrir" target="_blank" prefetch={false} className={miniLink}>▶ Abrir simulado</Link>}
+        </div>
+      </section>
+
+      <Secao titulo="Arquivo das aulas" sub={pacote ? `Instalado em ${quando} · ${tamanhoLegivel(pacote.tamanho)} · versão ${pacote.versao}` : "Ainda não há conteúdo no servidor"} aberta={!pacote}>
+        <div className="flex flex-col gap-4">
+          <p className="text-[15px] text-ink-2">Aqui ficam as narrações, os simuladores, os vídeos e os quizzes. Envie um arquivo novo só quando o conteúdo das aulas mudar.</p>
+          <EnviarPacoteA320 trocar={!!pacote} />
+        </div>
+      </Secao>
+
+      {r && (
+        <section aria-labelledby="numeros" className="flex flex-col gap-3">
+          <h2 id="numeros" className="font-display text-2xl font-extrabold">Andamento dos alunos</h2>
+          <div className="flex flex-wrap gap-3">
+            <Numero rotulo="Alunos que começaram" valor={r.alunos} />
+            <Numero rotulo="Aulas ouvidas" valor={r.aulas} />
+            <Numero rotulo="Quizzes feitos" valor={r.quizzes} />
+            <Numero rotulo="Simulado final" valor={r.simulados} detalhe={r.media_simulado === null ? undefined : `média de ${r.media_simulado}% de acertos`} />
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

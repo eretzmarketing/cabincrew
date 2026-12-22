@@ -13,13 +13,13 @@ export const dynamic = "force-dynamic";
 type Prod = { preco: number; desconto_pix: number; ativo: boolean; dias_apos_conclusao: number | null; topicos: string[] | null } | null;
 const reais = (v: number) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-/** Curso visível? Rascunho só o admin vê; os cursos originais têm endereço próprio. */
+/** Curso visível? Desativado só o admin e quem já tem acesso veem; os cursos originais têm endereço próprio. */
 async function carregar(slug: string) {
   const info = await infoCurso(slug);
   if (!info) notFound();
   if (info.tipo !== "padrao") redirect(info.endereco);
-  const { profile } = await getUser();
-  if (!info.publicado && !profile?.is_admin) notFound();
+  // desativado: visitante não vê; quem está logado passa por exigirCurso (só entra quem já tem o curso)
+  if (!info.publicado && !(await getUser()).user) notFound();
   return info;
 }
 

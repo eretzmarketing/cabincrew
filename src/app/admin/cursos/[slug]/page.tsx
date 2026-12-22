@@ -7,7 +7,7 @@ import {
   novaAulaIdioma, novoModuloIdioma, restaurarIdioma, excluirCurso,
 } from "@/app/cursos-actions";
 import { Titulo, btnSecundario } from "@/components/admin-ui";
-import { Acao, Excluir, LinhaAula, ModuloCaixa, Selo, mini, miniLink } from "@/components/admin-curso-pecas";
+import { Acao, Excluir, LinhaAula, ModuloCaixa, Secao, Selo, SituacaoCurso, mini, miniLink } from "@/components/admin-curso-pecas";
 import { ModuloForm } from "@/components/admin-forms";
 import { CursoInfoForm, ModuloIdiomaForm, VendaCursoForm } from "@/components/AdminCursosForms";
 import NovaAulaBotao from "@/components/NovaAulaBotao";
@@ -29,13 +29,15 @@ export default async function CursoAdmin({ params, searchParams }: { params: Pro
   if (!info) notFound();
   const { supabase } = await getUser();
   const { data: prod } = await supabase.from("produtos").select("slug, preco, desconto_pix, dias_apos_conclusao, ativo, topicos").eq("slug", slug).maybeSingle();
+  const { data: planos } = await supabase.from("produtos").select("*").eq("ativo", true).neq("slug", slug);
+  const combos = ((planos ?? []) as { nome: string; inclui: string[] | null; excluido?: boolean }[]).filter((x) => !x.excluido && x.inclui?.includes(slug)).map((x) => x.nome);
   const comModulos = info.tipo !== "idioma";
 
   return (
     <>
       <Link href="/admin/cursos" className="text-sm font-semibold text-muted hover:text-navy">← Todos os cursos</Link>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <Titulo sub={info.tipo === "padrao" && !info.publicado ? "Rascunho: os alunos ainda não veem este curso. Monte os módulos e aulas e depois publique em Informações do curso." : "Mudanças valem na hora para os alunos."}>{info.titulo}</Titulo>
+        <Titulo sub={!info.publicado ? "Curso desativado. Você pode editar tudo e ativar quando estiver pronto." : "Mudanças valem na hora para os alunos."}>{info.titulo}</Titulo>
         <div className="flex flex-wrap gap-2">
           {ehProdutoIdioma(slug) && <Link href={`/admin/cursos/${slug}/audios`} className={btnSecundario}>🎧 Áudios e andamento</Link>}
           {comModulos && <Link href="/admin/head-hunter/simulados" className={btnSecundario}>Simulados das aulas</Link>}
@@ -44,34 +46,18 @@ export default async function CursoAdmin({ params, searchParams }: { params: Pro
         </div>
       </div>
       {sp.erro === "sql" && <p role="alert" className="rounded-2xl bg-brand-soft p-5 text-brand-deep">Rode o SQL <strong>0058_cursos_admin.sql</strong> no Supabase para editar os cursos.</p>}
-      {sp.criado && <p role="status" className="rounded-2xl bg-[#e5f6ec] px-5 py-4 font-semibold text-[#0f6b3a]">Curso criado ✓ Agora adicione os módulos e as aulas. Ele começa como rascunho: quando estiver pronto, marque “Curso publicado” em Informações do curso.</p>}
+      {sp.criado && <p role="status" className="rounded-2xl bg-[#e5f6ec] px-5 py-4 font-semibold text-[#0f6b3a]">Curso criado ✓ Agora adicione os módulos e as aulas. Ele começa desativado: quando estiver pronto, ative logo abaixo e coloque à venda em Preço e venda.</p>}
 
-      <details open className="group rounded-[22px] border border-line bg-white">
-        <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 md:px-6">
-          <span className="flex flex-col">
-            <strong className="font-display text-xl font-extrabold">Informações do curso</strong>
-            <span className="text-[14px] text-muted">Título, descrição e imagem de destaque</span>
-          </span>
-          <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-90">›</span>
-        </summary>
-        <div className="border-t border-line px-5 pt-5 pb-6 md:px-6">
-          <CursoInfoForm slug={slug} titulo={info.titulo} descricao={info.descricao} imagem={info.imagem} publicado={info.tipo === "padrao" ? info.publicado : undefined} />
-        </div>
-      </details>
+      <SituacaoCurso slug={slug} ativo={info.publicado} aviso={!info.publicado && combos.length ? `Continua dentro de: ${combos.join(", ")}. Se quiser, tire de venda em Planos e preços.` : undefined} />
 
-      <details className="group rounded-[22px] border border-line bg-white">
-        <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 md:px-6">
-          <span className="flex flex-col">
-            <strong className="font-display text-xl font-extrabold">Preço e venda</strong>
-            <span className="text-[14px] text-muted">{prod ? `${Number(prod.preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} · ${prod.ativo ? "à venda" : "fora de venda"}` : "Sem preço cadastrado"}</span>
-          </span>
-          <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-90">›</span>
-        </summary>
-        <div className="border-t border-line px-5 pt-5 pb-6 md:px-6">
-          <VendaCursoForm slug={slug} p={prod ? { preco: Number(prod.preco), desconto_pix: Number(prod.desconto_pix), dias: prod.dias_apos_conclusao ?? 30, ativo: !!prod.ativo, topicos: (prod.topicos ?? []) as string[] } : null} />
-          <p className="pt-3 text-[13px] text-muted">Combos com este curso ficam em <Link href="/admin/produtos" className="font-semibold underline underline-offset-4">Planos e preços</Link>.</p>
-        </div>
-      </details>
+      <Secao titulo="Informações do curso" sub="Título, descrição e imagem de destaque" aberta>
+        <CursoInfoForm slug={slug} titulo={info.titulo} descricao={info.descricao} imagem={info.imagem} />
+      </Secao>
+
+      <Secao titulo="Preço e venda" sub={prod ? `${Number(prod.preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} · ${prod.ativo ? "à venda" : "fora de venda"}` : "Sem preço cadastrado"}>
+        <VendaCursoForm key={`${prod?.ativo}`} slug={slug} p={prod ? { preco: Number(prod.preco), desconto_pix: Number(prod.desconto_pix), dias: prod.dias_apos_conclusao ?? 30, ativo: !!prod.ativo, topicos: (prod.topicos ?? []) as string[] } : null} />
+        <p className="pt-3 text-[13px] text-muted">Combos com este curso ficam em <Link href="/admin/produtos" className="font-semibold underline underline-offset-4">Planos e preços</Link>.</p>
+      </Secao>
 
       {comModulos ? <ConteudoModulos curso={slug} hh={slug === "head-hunter"} editar={sp.editar} /> : <ConteudoIdioma curso={slug as "english" | "spanish"} editar={sp.editar} />}
 
@@ -80,7 +66,7 @@ export default async function CursoAdmin({ params, searchParams }: { params: Pro
           <summary className="min-h-11 cursor-pointer py-2 font-semibold text-brand-deep">Excluir este curso</summary>
           <form action={excluirCurso} className="flex flex-col gap-3 pb-3">
             <input type="hidden" name="slug" value={slug} />
-            <p className="text-[15px] text-ink-2">Apaga o curso, todos os módulos e aulas dele e o progresso dos alunos. Ele sai da venda; compras e certificados já emitidos continuam registrados. Não dá para desfazer. Para só tirar do ar, desmarque “Curso publicado”.</p>
+            <p className="text-[15px] text-ink-2">Apaga o curso, todos os módulos e aulas dele e o progresso dos alunos. Ele sai da venda; compras e certificados já emitidos continuam registrados. Não dá para desfazer. Para só tirar do ar, desative o curso no topo desta página.</p>
             <label className="flex flex-col gap-1.5 text-sm font-semibold">Digite EXCLUIR para confirmar
               <input name="confirmacao" required autoComplete="off" className="min-h-11 max-w-[240px] rounded-xl border border-[#c9cedb] px-3 text-[15px] font-normal" />
             </label>

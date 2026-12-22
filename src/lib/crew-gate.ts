@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getConfig } from "@/lib/config";
+import { infoCurso, infoCursos } from "@/lib/cursos-dados";
 import { exigirLogin } from "@/lib/supabase/server";
 
 export type Acesso = { status: "ativo" | "concluido" | "revogado"; liberado_em: string; encerrado_em: string | null; concluido_em?: string | null; expira_em?: string | null } | null;
@@ -23,6 +24,8 @@ export async function exigirCurso(curso: Curso, destino: string) {
   // depois de concluir o curso, o acesso continua até expira_em (dias extras para revisar)
   const expirou = !!acesso?.expira_em && Date.parse(acesso.expira_em) <= Date.now();
   const pago = acesso?.status === "ativo" && !expirou;
+  // curso desativado no admin: continua só para quem já tem acesso
+  if (!pago && !ctx.profile.is_admin && (await infoCurso(curso))?.publicado === false) redirect("/cursos");
   const liberado = ctx.profile.is_admin || crew_select_aberto || pago;
   if (liberado && !ctx.profile.is_admin && "avatar_em" in ctx.profile && !ctx.profile.avatar_em) {
     redirect(`/conta?foto=1&next=${encodeURIComponent(destino)}`);
@@ -48,4 +51,12 @@ export async function cursosDoAluno(supabase: Awaited<ReturnType<typeof exigirLo
     if (a.status === "ativo" && (!a.expira_em || Date.parse(a.expira_em) > Date.now())) ativos.add(a.produto);
   }
   return ativos;
+}
+
+/** Cursos que aparecem no menu: os ativos e, entre os desativados, só os que o aluno já tem. */
+export async function cursosDoMenu(supabase: Parameters<typeof cursosDoAluno>[0], userId: string, admin: boolean) {
+  const cursos = await infoCursos();
+  if (admin || cursos.every((c) => c.publicado)) return cursos.map((c) => c.slug);
+  const meus = await cursosDoAluno(supabase, userId);
+  return cursos.filter((c) => c.publicado || meus.has(c.slug)).map((c) => c.slug);
 }

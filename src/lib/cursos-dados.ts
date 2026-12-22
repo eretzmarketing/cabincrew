@@ -31,7 +31,7 @@ export const infoCursos = cache(async (): Promise<InfoCurso[]> => {
     const p = PADRAO[c.slug];
     return {
       slug: c.slug, titulo: l?.titulo || p.titulo, descricao: l?.descricao ?? p.descricao, imagem: l?.imagem || p.imagem, ordem: l?.ordem ?? p.ordem,
-      tipo: c.slug === "head-hunter" ? "head-hunter" : "idioma", publicado: true, endereco: c.endereco,
+      tipo: c.slug === "head-hunter" ? "head-hunter" : "idioma", publicado: l?.publicado ?? true, endereco: c.endereco,
     };
   });
   const novos: InfoCurso[] = [...linhas.values()].filter((l) => l.slug && !CURSOS.some((c) => c.slug === l.slug)).map((l) => ({
