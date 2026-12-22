@@ -3,7 +3,7 @@ import { getConfig } from "@/lib/config";
 import { getUser } from "@/lib/supabase/server";
 
 /** Versão do aviso inicial (/a320/introducao). Fica registrada junto com o "Estou ciente". */
-export const VERSAO_AVISO_A320 = "2026-12-22.2";
+export const VERSAO_AVISO_A320 = "2026-12-22.3";
 
 /**
  * Quem pode abrir o curso Familiarização A320 (grátis):

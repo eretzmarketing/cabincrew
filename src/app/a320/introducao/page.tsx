@@ -39,7 +39,7 @@ export default async function Introducao({ searchParams }: { searchParams: Promi
           </section>
           <section className="flex flex-col gap-1.5">
             <h2 className="font-display text-[20px] font-extrabold">Ele não segue uma empresa aérea específica</h2>
-            <p>As aulas tomaram como referência manuais do fabricante e de operação. Elas não representam os procedimentos de uma empresa específica. Este não é um material oficial da Airbus nem de nenhuma companhia.</p>
+            <p>O conteúdo das aulas tem como base manuais oficiais do fabricante e de operação. O curso foi criado pela Cabin Crew e não representa os procedimentos de uma empresa específica.</p>
           </section>
           <section className="flex flex-col gap-1.5">
             <h2 className="font-display text-[20px] font-extrabold">Na operação, vale o manual da sua empresa</h2>
