@@ -1,7 +1,8 @@
 import "@fontsource/great-vibes/400.css";
 import "@fontsource/playfair-display/400.css";
 import "@fontsource/playfair-display/700.css";
-import { FONTES, textoDoCampo, type Dados, type Modelo } from "@/lib/certificados";
+import { FONTES, linkAutenticacao, textoDoCampo, type Dados, type Modelo } from "@/lib/certificados";
+import QrCertificado from "./QrCertificado";
 
 /**
  * O certificado em si: imagem de fundo e campos posicionados em % (escala junto com a largura).
@@ -19,6 +20,13 @@ export default function CertificadoArte({ modelo, dados, site, selecionado, aoAp
         : <div className="absolute inset-[3%] border-[0.4cqw] border-double border-[#c9a14a]" />}
       {modelo.campos.filter((c) => c.visivel).map((c) => {
         const desloc = c.alinhamento === "center" ? "-50%" : c.alinhamento === "right" ? "-100%" : "0";
+        if (c.tipo === "qr") return (
+          <div key={c.id} onPointerDown={aoApertar ? (e) => aoApertar(c.id, e) : undefined}
+            className={`absolute ${aoApertar ? "cursor-move touch-none" : ""} ${selecionado === c.id ? "outline-2 outline-offset-2 outline-dashed outline-[#2563eb]" : aoApertar ? "hover:outline-1 hover:outline-dashed hover:outline-[#2563eb]/60" : ""}`}
+            style={{ left: `${c.x}%`, top: `${c.y}%`, width: `${c.tamanho}%`, transform: "translate(-50%, -50%)" }}>
+            <QrCertificado texto={linkAutenticacao(site, dados.codigo)} cor={c.cor} />
+          </div>
+        );
         return (
           <div key={c.id} onPointerDown={aoApertar ? (e) => aoApertar(c.id, e) : undefined}
             className={`absolute leading-tight ${aoApertar ? "cursor-move touch-none" : ""} ${selecionado === c.id ? "outline-2 outline-offset-2 outline-dashed outline-[#2563eb]" : aoApertar ? "hover:outline-1 hover:outline-dashed hover:outline-[#2563eb]/60" : ""}`}

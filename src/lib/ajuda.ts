@@ -72,7 +72,7 @@ export const AJUDA: Categoria[] = [
       { p: "Por quanto tempo tenho acesso ao curso?", r: "O acesso vale até você concluir o curso e continua por mais alguns dias para revisão. O número de dias aparece na página de compra. Os detalhes estão nos [Termos de Uso](/termos)." },
       { p: "Meu progresso fica salvo?", r: "Sim. Cada aula e treino concluído fica salvo na sua conta. Você continua de onde parou, em qualquer aparelho." },
       { p: "Como recebo o meu certificado?", r: "A página do curso mostra o que falta para receber: quanto do curso concluir, a nota na prova final ou os dois. Quando você cumpre, aparece ali o botão “Emitir certificado”. Depois de emitido, ele também fica em [Minha conta](/conta). O certificado continua disponível mesmo depois que o acesso termina.", dicas: ["Confira se o seu nome completo está certo em Minha conta antes de baixar.", "Use o código do certificado no seu currículo e no LinkedIn."] },
-      { p: "Como alguém confere se o certificado é verdadeiro?", r: "Cada certificado tem um código. Qualquer pessoa pode conferir em [Autenticar certificado](/autenticar)." },
+      { p: "Como alguém confere se o certificado é verdadeiro?", r: "Cada certificado tem um código e um QR code. Qualquer pessoa pode escanear o QR code com a câmera do celular ou digitar o código em [Autenticar certificado](/autenticar)." },
     ],
   },
   {

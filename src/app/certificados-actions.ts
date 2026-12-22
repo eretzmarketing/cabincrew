@@ -27,7 +27,7 @@ export async function salvarModeloCertificado(curso: string, m: { imagem: string
   if (!(await cursoExiste(curso))) return { erro: "Curso inválido." };
   if (m.imagem && !/^imagens\/certificados\/[a-f0-9]{16}\.jpg$/.test(m.imagem)) return { erro: "Imagem inválida. Envie de novo." };
   const campos = (Array.isArray(m.campos) ? m.campos : []).slice(0, 20).map((c) => ({
-    id: String(c.id).slice(0, 30), tipo: ["nome", "curso", "data", "nota", "codigo", "livre"].includes(c.tipo) ? c.tipo : "livre",
+    id: String(c.id).slice(0, 30), tipo: ["nome", "curso", "data", "nota", "codigo", "qr", "livre"].includes(c.tipo) ? c.tipo : "livre",
     texto: String(c.texto ?? "").slice(0, 300), x: num(c.x, 0, 100, 50), y: num(c.y, 0, 100, 50), tamanho: num(c.tamanho, 0.3, 20, 2),
     cor: /^#[0-9a-fA-F]{6}$/.test(c.cor) ? c.cor : "#1f2a44", fonte: ["manuscrita", "classica", "titulo", "texto"].includes(c.fonte) ? c.fonte : "texto",
     negrito: !!c.negrito, alinhamento: ["left", "center", "right"].includes(c.alinhamento) ? c.alinhamento : "center",

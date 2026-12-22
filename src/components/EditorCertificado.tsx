@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { salvarModeloCertificado } from "@/app/certificados-actions";
 import CertificadoArte from "@/components/CertificadoArte";
-import { CAMPOS_PADRAO, EXEMPLO, FONTES, NOMES_CURSO_CERT, ROTULO_CAMPO, type Campo, type CampoId, type Fonte, type Modelo } from "@/lib/certificados";
+import { CAMPOS_PADRAO, CAMPO_QR, EXEMPLO, FONTES, NOMES_CURSO_CERT, ROTULO_CAMPO, type Campo, type CampoId, type Fonte, type Modelo } from "@/lib/certificados";
 
 const campo = "w-full rounded-xl border border-[#c9cedb] bg-white px-3 py-2 text-[14px] outline-none focus:border-navy";
 const rot = "text-[13px] font-semibold";
@@ -53,11 +53,11 @@ export default function EditorCertificado({ inicial, site, cargaAuto, outros = [
   function adicionar(tipo: CampoId) {
     const id = tipo === "livre" ? `livre-${m.campos.filter((c) => c.tipo === "livre").length + 1}-${m.campos.length}` : tipo;
     if (m.campos.some((c) => c.id === id)) { mudar(id, { visivel: true }); setSel(id); return; }
-    const base = CAMPOS_PADRAO.find((c) => c.tipo === tipo) ?? { ...CAMPOS_PADRAO[1], texto: "Seu texto aqui" };
+    const base = tipo === "qr" ? CAMPO_QR : CAMPOS_PADRAO.find((c) => c.tipo === tipo) ?? { ...CAMPOS_PADRAO[1], texto: "Seu texto aqui" };
     setM((x) => ({ ...x, campos: [...x.campos, { ...base, id, tipo, y: 50, visivel: true }] }));
     setSel(id);
   }
-  const faltando = (["nome", "curso", "data", "nota", "codigo"] as CampoId[]).filter((t) => !m.campos.some((c) => c.tipo === t));
+  const faltando = (["nome", "curso", "data", "nota", "codigo", "qr"] as CampoId[]).filter((t) => !m.campos.some((c) => c.tipo === t));
   const dados = { ...EXEMPLO, curso: NOMES_CURSO_CERT[m.curso] ?? nome ?? m.curso, carga: carga || cargaAuto || "" };
 
   function copiar() {
@@ -119,7 +119,23 @@ export default function EditorCertificado({ inicial, site, cargaAuto, outros = [
             ))}
           </div>
         </div>
-        {atual ? (
+        {atual?.tipo === "qr" ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-[13px] text-ink-2">Cada certificado ganha o seu QR code. Ao escanear, abre a página de autenticação já com o código do aluno.</p>
+            <label className={`flex flex-col gap-1 ${rot}`}>Tamanho
+              <input type="range" min={4} max={20} step={0.2} value={atual.tamanho} onChange={(e) => mudar(atual.id, { tamanho: Number(e.target.value) })} />
+            </label>
+            <label className={`flex items-center gap-2 ${rot}`}>Cor <input type="color" value={atual.cor} onChange={(e) => mudar(atual.id, { cor: e.target.value })} className="h-9 w-12 cursor-pointer rounded border border-line" /></label>
+            <div className="grid grid-cols-2 gap-2 text-[13px]">
+              <label className="flex flex-col gap-1 font-semibold">Posição X (%)<input type="number" step={0.1} value={atual.x} onChange={(e) => mudar(atual.id, { x: Number(e.target.value) })} className={campo} /></label>
+              <label className="flex flex-col gap-1 font-semibold">Posição Y (%)<input type="number" step={0.1} value={atual.y} onChange={(e) => mudar(atual.id, { y: Number(e.target.value) })} className={campo} /></label>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => mudar(atual.id, { visivel: !atual.visivel })} className="min-h-9 cursor-pointer rounded-full border border-line px-3 text-[13px] font-semibold hover:border-navy">{atual.visivel ? "Ocultar" : "Mostrar"}</button>
+              <button type="button" onClick={() => { setM((x) => ({ ...x, campos: x.campos.filter((c) => c.id !== atual.id) })); setSel(null); }} className="min-h-9 cursor-pointer rounded-full border border-line px-3 text-[13px] font-semibold text-brand-deep">Remover</button>
+            </div>
+          </div>
+        ) : atual ? (
           <div className="flex flex-col gap-3">
             <label className={`flex flex-col gap-1 ${rot}`}>Texto <span className="font-normal text-muted">{"{nome} {curso} {data} {nota} {carga} {codigo} {link}"}</span>
               <textarea rows={2} value={atual.texto} onChange={(e) => mudar(atual.id, { texto: e.target.value })} className={campo} />

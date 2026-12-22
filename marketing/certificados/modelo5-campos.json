@@ -70,6 +70,20 @@
   "visivel": true
  },
  {
+  "id": "qr",
+  "tipo": "qr",
+  "texto": "",
+  "x": 61,
+  "y": 89,
+  "tamanho": 6.5,
+  "cor": "#232a3d",
+  "fonte": "texto",
+  "negrito": false,
+  "alinhamento": "center",
+  "largura": 8,
+  "visivel": true
+ },
+ {
   "id": "codigo",
   "tipo": "codigo",
   "texto": "Código {codigo} · verifique em {link}",

@@ -8,6 +8,7 @@ CAMPOS = [
  dict(id="curso", tipo="curso", texto="concluiu o curso {curso},\nrealizado pela plataforma Cabin Crew.", x=50, y=56, tamanho=1.6, cor="#232a3d", fonte="texto", negrito=False, alinhamento="center", largura=62, visivel=True),
  dict(id="data", tipo="data", texto="São Paulo, {data}.", x=50, y=67, tamanho=1.75, cor="#232a3d", fonte="texto", negrito=False, alinhamento="center", largura=50, visivel=True),
  dict(id="nota", tipo="nota", texto="Aproveitamento: {nota}%", x=50, y=73, tamanho=1.25, cor="#6b7287", fonte="texto", negrito=False, alinhamento="center", largura=40, visivel=True),
+ dict(id="qr", tipo="qr", texto="", x=61, y=89, tamanho=6.5, cor="#232a3d", fonte="texto", negrito=False, alinhamento="center", largura=8, visivel=True),
  dict(id="codigo", tipo="codigo", texto="Código {codigo} · verifique em {link}", x=50, y=97, tamanho=0.85, cor="#8a90a0", fonte="texto", negrito=False, alinhamento="center", largura=60, visivel=True),
 ]
 FONTE = {"manuscrita": "Great Vibes", "texto": "Inter", "classica": "Playfair Display"}
@@ -15,7 +16,10 @@ EX = {"{nome}": "Ana Beatriz Carvalho Lima", "{curso}": "Head Hunter · Preparat
 im = Image.open(FUNDO).convert("RGB"); im.save("/tmp/f.png")
 bg = cairo.ImageSurface.create_from_png("/tmp/f.png"); W, H = bg.get_width(), bg.get_height()
 s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(s); c.set_source_surface(bg); c.paint()
+import qrcode_py
 for f in CAMPOS:
+    if f["tipo"] == "qr":
+        qrcode_py.desenhar(c, W * f["x"] / 100, H * f["y"] / 100, W * f["tamanho"] / 100, "https://cabincrew.com.br/autenticar?codigo=AB12CD34"); continue
     t = f["texto"]
     for k, v in EX.items(): t = t.replace(k, v)
     tam = f["tamanho"] / 100 * W; rgb = tuple(int(f["cor"][i:i + 2], 16) / 255 for i in (1, 3, 5))

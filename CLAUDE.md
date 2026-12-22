@@ -137,3 +137,5 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   regra em `certificado_regras` (modo jornada só no Head Hunter | progresso | prova | ambos). O banco confere tudo em `_certificado_situacao` (progresso, prova final, acesso); `certificado_emitir` usa a mesma função.
   Prova final: A320 = simulado final; idiomas = quiz da última aula visível; outros = último simulado ligado a uma aula. Se mudar a lista de aulas dos idiomas no CÓDIGO, atualize `aulas_base` (salvar a regra no painel já regrava).
   Tela do aluno: `CertificadoCurso` / `LinkCertificado` (`src/lib/certificado-situacao.ts`).
+- QR code no certificado (sem SQL): campo tipo `qr` (`CAMPO_QR` em `src/lib/certificados.ts`, desenho em `src/components/QrCertificado.tsx` com o pacote `qrcode`).
+  Abre `/autenticar?codigo=<código>` (`linkAutenticacao`). No editor: botão "+ QR code de verificação"; tamanho = lado em % da largura.

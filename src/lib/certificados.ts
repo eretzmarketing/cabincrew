@@ -1,12 +1,12 @@
 /** Certificados: modelo (imagem + campos posicionados) e texto de cada campo. */
-export type CampoId = "nome" | "curso" | "data" | "nota" | "codigo" | "livre";
+export type CampoId = "nome" | "curso" | "data" | "nota" | "codigo" | "qr" | "livre";
 export type Fonte = "manuscrita" | "classica" | "titulo" | "texto";
 export type Campo = {
   id: string;                 // único no modelo
   tipo: CampoId;
   texto: string;              // com {nome}, {curso}, {data}, {nota}, {codigo}, {link}
   x: number; y: number;       // posição do ponto de ancoragem, em % da largura/altura
-  tamanho: number;            // em % da largura da imagem
+  tamanho: number;            // em % da largura da imagem (no QR: lado do quadrado)
   cor: string;
   fonte: Fonte;
   negrito: boolean;
@@ -31,7 +31,7 @@ export const FONTES: Record<Fonte, { rotulo: string; familia: string }> = {
   texto: { rotulo: "Texto do site (Inter)", familia: "var(--font-inter), sans-serif" },
 };
 
-export const ROTULO_CAMPO: Record<CampoId, string> = { nome: "Nome do aluno", curso: "Curso", data: "Data de conclusão", nota: "Nota", codigo: "Código de verificação", livre: "Texto livre" };
+export const ROTULO_CAMPO: Record<CampoId, string> = { nome: "Nome do aluno", curso: "Curso", data: "Data de conclusão", nota: "Nota", codigo: "Código de verificação", qr: "QR code de verificação", livre: "Texto livre" };
 
 export const CAMPOS_PADRAO: Campo[] = [
   { id: "nome", tipo: "nome", texto: "{nome}", x: 50, y: 46, tamanho: 6, cor: "#1f2a44", fonte: "manuscrita", negrito: false, alinhamento: "center", largura: 80, visivel: true },
@@ -58,5 +58,11 @@ export function textoDoCampo(c: Campo, d: Dados, site: string) {
     .replaceAll("{carga}", d.carga || "")
     .replaceAll("{link}", `${site.replace(/^https?:\/\//, "")}/autenticar`);
 }
+
+/** Endereço que o QR code abre: a página de autenticação já com o código. */
+export const linkAutenticacao = (site: string, codigo: string) => `${site.replace(/\/$/, "")}/autenticar?codigo=${encodeURIComponent(codigo)}`;
+
+/** Campo de QR code (para o editor adicionar). */
+export const CAMPO_QR: Campo = { id: "qr", tipo: "qr", texto: "", x: 86, y: 82, tamanho: 8, cor: "#1f2a44", fonte: "texto", negrito: false, alinhamento: "center", largura: 8, visivel: true };
 
 export const EXEMPLO: Dados = { nome: "Ana Beatriz Carvalho Lima", curso: "", concluido_em: "2026-11-13T15:00:00-03:00", nota: 87.5, codigo: "AB12CD34" };
