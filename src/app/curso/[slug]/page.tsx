@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CertificadoCurso, { LinkCertificado } from "@/components/CertificadoCurso";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -59,7 +60,7 @@ export default async function CursoPage({ params }: { params: Promise<{ slug: st
       {(ate || concluido) && (
         <p className="bg-[#e5f6ec] px-6 py-3 text-center text-[15px] font-semibold text-[#0f6b3a]" role="status">
           🎓 Você concluiu o curso!{ate ? ` Seu acesso continua até ${dataBR(ate)} para revisar.` : ""}{" "}
-          <Link href={`/certificado/novo/${slug}`} className="underline underline-offset-4">Baixar meu certificado</Link>
+          <LinkCertificado curso={slug} className="underline underline-offset-4" />
         </p>
       )}
       <section className="relative overflow-hidden bg-navy text-white">
@@ -87,6 +88,7 @@ export default async function CursoPage({ params }: { params: Promise<{ slug: st
       </section>
 
       <div className="mx-auto flex max-w-[1100px] flex-col gap-5 px-4 pt-10 md:px-6">
+        <CertificadoCurso curso={slug} />
         <h2 className="font-display text-2xl font-extrabold">Módulos</h2>
         {!lista.length && <p className="rounded-[20px] border border-dashed border-[#c9cedb] bg-white p-10 text-center text-ink-2">As aulas deste curso estão sendo preparadas. Volte em breve.</p>}
         <ol className="flex flex-col gap-4">
@@ -139,7 +141,7 @@ function Venda({ info, prod, encerrado }: { info: InfoCurso; prod: Prod; encerra
         <div className="flex flex-[999_1_420px] flex-col gap-4">
           <span className="self-start rounded-full bg-brand px-3 py-1.5 font-display text-xs font-bold tracking-[.08em] text-white uppercase">Curso Cabin Crew</span>
           <h1 className="font-display text-[34px] leading-tight font-extrabold md:text-[42px]">{info.titulo}</h1>
-          {encerrado !== undefined && encerrado !== null && <p className="rounded-xl bg-[#fff8e6] px-4 py-3 text-[15px] text-[#7a5a00]">Seu acesso terminou em {dataBR(encerrado)}. <Link href={`/certificado/novo/${info.slug}`} className="font-semibold underline">Baixar meu certificado</Link></p>}
+          {encerrado !== undefined && encerrado !== null && <p className="rounded-xl bg-[#fff8e6] px-4 py-3 text-[15px] text-[#7a5a00]">Seu acesso terminou em {dataBR(encerrado)}. <LinkCertificado curso={info.slug} className="font-semibold underline" /></p>}
           {info.descricao.split(/\n\s*\n/).filter(Boolean).map((p, i) => <p key={i} className="text-[17px] leading-relaxed whitespace-pre-line text-ink-2">{p.trim()}</p>)}
           {!!prod?.topicos?.length && (
             <ul className="flex flex-col gap-2 text-[16px]">

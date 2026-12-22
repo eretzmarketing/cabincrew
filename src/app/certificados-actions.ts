@@ -2,13 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { Campo } from "@/lib/certificados";
+import { AVISO_A320, camposPadrao, type Campo } from "@/lib/certificados";
 import { getUser } from "@/lib/supabase/server";
-import { infoCursos } from "@/lib/cursos-dados";
+import { nomesCursos } from "@/lib/cursos-dados";
+import { situacaoCertificado } from "@/lib/certificado-situacao";
+import { CURSOS_IDIOMA } from "@/lib/cursos-idioma";
+import { ehProdutoIdioma } from "@/lib/idioma-conteudo";
 import { cargaDoCurso } from "@/lib/carga-curso";
 
 type Estado = { ok?: boolean; msg?: string; erro?: string };
-const cursoExiste = async (slug: string) => (await infoCursos()).some((c) => c.slug === slug);
+const cursoExiste = async (slug: string) => Object.hasOwn(await nomesCursos(), slug);
 
 async function admin() {
   const ctx = await getUser();
@@ -40,6 +43,48 @@ export async function salvarModeloCertificado(curso: string, m: { imagem: string
   if (error) return { erro: error.message.includes("carga_horaria") || error.message.includes("descricao") ? "Rode o SQL 0050_autenticar_certificado.sql no Supabase." : error.message.includes("certificado_modelos") ? "Rode o SQL 0049_certificados.sql no Supabase." : "Não foi possível salvar." };
   revalidatePath("/admin/certificados");
   return { ok: true, msg: "Modelo salvo ✓" };
+}
+
+function atualizarCurso(curso: string) {
+  revalidatePath("/", "layout");
+  revalidatePath(`/admin/cursos/${curso}`);
+}
+
+/** Liga ou desliga o certificado de um curso (os já emitidos continuam valendo). */
+export async function alternarCertificado(form: FormData) {
+  const { supabase } = await admin();
+  const curso = String(form.get("curso") ?? "");
+  if (!(await cursoExiste(curso))) return;
+  const ativo = form.get("ativo") === "1";
+  const { data: mod, error } = await supabase.from("certificado_modelos").select("curso").eq("curso", curso).maybeSingle();
+  if (error) return;
+  const agora = new Date().toISOString();
+  if (mod) await supabase.from("certificado_modelos").update({ ativo, updated_at: agora }).eq("curso", curso);
+  else await supabase.from("certificado_modelos").insert({ curso, ativo, campos: camposPadrao(curso), carga_horaria: await cargaDoCurso(supabase, curso), descricao: curso === "a320" ? AVISO_A320 : null, updated_at: agora });
+  atualizarCurso(curso);
+}
+
+/** O que o aluno precisa para receber: porcentagem do curso, nota na prova final ou os dois. */
+export async function salvarRegraCertificado(curso: string, r: { modo: string; minProgresso: number; minNota: number }): Promise<Estado> {
+  const { supabase } = await admin();
+  if (!(await cursoExiste(curso))) return { erro: "Curso inválido." };
+  const { modo } = r;
+  if (!["progresso", "prova", "ambos"].includes(modo) && !(modo === "jornada" && curso === "head-hunter")) return { erro: "Escolha como o aluno recebe o certificado." };
+  const valido = (n: number) => Number.isInteger(n) && n >= 1 && n <= 100;
+  const usaProg = modo === "progresso" || modo === "ambos", usaProva = modo === "prova" || modo === "ambos";
+  if ((usaProg && !valido(r.minProgresso)) || (usaProva && !valido(r.minNota))) return { erro: "Use um número inteiro de 1 a 100." };
+  const s = await situacaoCertificado(curso);
+  if (!s || s === "sem-sql") return { erro: "Rode o SQL 0101_certificado_regras.sql no Supabase." };
+  if (usaProva && !s.prova) return { erro: "Este curso ainda não tem prova final. Coloque um simulado em uma das aulas." };
+  const novo = { modo, min_progresso: usaProg ? r.minProgresso : s.min_progresso, min_nota: usaProva ? r.minNota : s.min_nota };
+  const mudou = novo.modo !== s.modo || novo.min_progresso !== s.min_progresso || novo.min_nota !== s.min_nota;
+  const { error } = await supabase.from("certificado_regras").upsert({
+    curso, ...novo, ...(mudou ? { desde: new Date().toISOString() } : {}),
+    ...(ehProdutoIdioma(curso) ? { aulas_base: CURSOS_IDIOMA[curso].modulos.map((m) => ({ m: m.numero, a: m.aulas.map((a) => a.numero) })) } : {}),
+  }, { onConflict: "curso" });
+  if (error) return { erro: "Não foi possível salvar a regra." };
+  atualizarCurso(curso);
+  return { ok: true, msg: "Regra salva ✓ Já vale para os alunos." };
 }
 
 export async function revogarCertificado(form: FormData) {

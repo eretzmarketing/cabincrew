@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import AvatarAluno from "@/components/AvatarAluno";
 import CertificadoArte from "@/components/CertificadoArte";
 import { BotoesCertificado } from "@/components/BotoesCertificado";
-import { CAMPOS_PADRAO, CURSOS_CERT, NOMES_CURSO_CERT, dataExtenso, type Modelo } from "@/lib/certificados";
+import { camposPadrao, CURSOS_CERT, NOMES_CURSO_CERT, dataExtenso, type Modelo } from "@/lib/certificados";
 import { SITE } from "@/lib/mercadopago";
 import { avatarUrl, getUser } from "@/lib/supabase/server";
 import { cargaIdioma } from "@/lib/carga-curso";
@@ -24,7 +24,7 @@ async function carregar(codigo: string) {
   const c = ((data ?? []) as Pub[])[0];
   if (!c) return null;
   const { data: mod } = await supabase.from("certificado_modelos").select("*").eq("curso", c.curso).maybeSingle();
-  return { c, modelo: ((mod as Modelo | null) ?? { curso: c.curso, imagem: null, largura: 3508, altura: 2480, campos: CAMPOS_PADRAO }) };
+  return { c, modelo: { curso: c.curso, imagem: null, largura: 3508, altura: 2480, ...((mod as Modelo | null) ?? {}), campos: (mod as Modelo | null)?.campos?.length ? (mod as Modelo).campos : camposPadrao(c.curso) } as Modelo };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ codigo: string }> }): Promise<Metadata> {

@@ -3,8 +3,9 @@ import Link from "next/link";
 import { revogarCertificado } from "@/app/certificados-actions";
 import { Titulo } from "@/components/admin-ui";
 import EditorCertificado from "@/components/EditorCertificado";
+import { AVISO_A320 } from "@/lib/certificados";
 import { cargaDoCurso } from "@/lib/carga-curso";
-import { CAMPOS_PADRAO, CURSOS_CERT, dataExtenso, type Modelo } from "@/lib/certificados";
+import { camposPadrao, CURSOS_CERT, dataExtenso, type Modelo } from "@/lib/certificados";
 import { SITE } from "@/lib/mercadopago";
 import { getUser } from "@/lib/supabase/server";
 import { nomesCursos } from "@/lib/cursos-dados";
@@ -27,13 +28,13 @@ export default async function CertificadosPage({ searchParams }: { searchParams:
   const mod = todos.find((x) => x.curso === curso) ?? null;
   // outros cursos que já têm modelo com imagem ou campos: dá para copiar o visual
   const outros = todos.filter((x) => x.curso !== curso && (x.imagem || x.campos?.length)).map((x) => ({ curso: x.curso, nome: NOMES[x.curso] ?? CURSOS_CERT[x.curso] ?? x.curso, imagem: x.imagem, largura: x.largura, altura: x.altura, campos: x.campos }));
-  const modelo: Modelo = mod ?? { curso, imagem: null, largura: 3508, altura: 2480, campos: CAMPOS_PADRAO, ativo: true };
+  const modelo: Modelo = mod ? { ...mod, campos: mod.campos?.length ? mod.campos : camposPadrao(curso) } : { curso, imagem: null, largura: 3508, altura: 2480, campos: camposPadrao(curso), ativo: curso !== "a320", descricao: curso === "a320" ? AVISO_A320 : null };
   const lista = (certs ?? []) as Cert[];
   const cargaAuto = await cargaDoCurso(supabase, curso);
 
   return (
     <>
-      <Titulo sub="Um modelo para cada curso: envie a imagem de fundo e arraste os textos. O aluno emite o certificado quando conclui o curso, e qualquer pessoa pode conferir pelo código.">Certificados</Titulo>
+      <Titulo sub="Um modelo para cada curso: envie a imagem de fundo e arraste os textos. O que o aluno precisa para receber fica no painel de cada curso, em Certificado. Qualquer pessoa pode conferir pelo código.">Certificados</Titulo>
       {error ? <p className="rounded-2xl bg-brand-soft p-5 text-brand-deep">Rode o SQL <strong>0049_certificados.sql</strong> no Supabase para ativar esta página.</p> : (
         <>
           <nav aria-label="Curso" className="flex flex-wrap gap-1 self-start rounded-[24px] bg-white p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
@@ -42,7 +43,7 @@ export default async function CertificadosPage({ searchParams }: { searchParams:
                 className={`inline-flex min-h-11 items-center rounded-full px-5 font-semibold ${curso === k ? "bg-navy text-white" : "text-navy"}`}>{r}</Link>
             ))}
           </nav>
-          <EditorCertificado key={curso} inicial={modelo} site={SITE} cargaAuto={cargaAuto} outros={outros} />
+          <EditorCertificado nome={NOMES[curso]} key={curso} inicial={modelo} site={SITE} cargaAuto={cargaAuto} outros={outros} />
 
           <section className="flex flex-col gap-3">
             <h2 className="font-display text-2xl font-extrabold">Certificados emitidos</h2>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import CertificadoCurso from "@/components/CertificadoCurso";
 import { cursoA320, resumoA320, type ItemA320 } from "@/lib/a320";
 import { carregarA320 } from "@/lib/a320-conteudo";
 import { linkEntrarA320, linkFotoA320, situacaoA320 } from "@/lib/a320-gate";
@@ -146,6 +147,7 @@ export default async function CursoA320() {
           </div>
           {aberto && <Link href="/a320/aula/simulado/abrir" prefetch={false} className="inline-flex min-h-11 items-center rounded-full border-2 border-white/50 px-6 font-semibold hover:bg-white hover:text-navy">{r.simulado ? "Refazer" : "Abrir simulado"}</Link>}
         </div>
+        {estado === "liberado" && <div className="pt-5"><CertificadoCurso curso="a320" /></div>}
         <p className="max-w-[85ch] px-2 pt-6 text-[14px] leading-relaxed text-ink-2">Material educativo independente da Cabin Crew, sem vínculo com companhias aéreas ou com a Airbus. Não substitui o treinamento obrigatório da empresa. Na operação, vale sempre o manual e o checklist vigentes da sua companhia.</p>
       </section>
     </main>

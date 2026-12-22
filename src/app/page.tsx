@@ -90,7 +90,7 @@ const FAQ: [string, string][] = [
   ["Preciso pagar para começar?", "Não. Os simulados da banca ANAC são grátis: crie a conta e comece a treinar hoje. O preparatório completo (Head Hunter) e os cursos de idioma são pagos, e você escolhe o plano quando quiser."],
   ["Serve para quem ainda está fazendo o curso de comissário?", "Sim. Comece pelos simulados da ANAC para a prova teórica. Quando a seleção das companhias estiver perto, o Head Hunter leva você por todas as etapas."],
   ["Funciona no celular?", "Sim, tudo funciona no celular sem instalar aplicativo, inclusive os simulados e a gravação do vídeo de apresentação."],
-  ["Tem certificado?", "Sim. Ao concluir o curso você emite o certificado com carga horária e código de autenticação, pronto para o LinkedIn."],
+  ["Tem certificado?", "Sim, nos cursos com o aviso “Com certificado”. A página do curso mostra o que falta para receber. Ele vem com código de autenticação, pronto para o LinkedIn."],
 ];
 
 /* ------------------------------------------------------------------ página */

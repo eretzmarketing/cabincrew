@@ -10,7 +10,7 @@ const rot = "text-[13px] font-semibold";
 
 type Outro = { curso: string; nome: string; imagem: string | null; largura: number; altura: number; campos: Campo[] };
 
-export default function EditorCertificado({ inicial, site, cargaAuto, outros = [] }: { inicial: Modelo; site: string; cargaAuto?: string | null; outros?: Outro[] }) {
+export default function EditorCertificado({ inicial, site, cargaAuto, outros = [], nome }: { nome?: string; inicial: Modelo; site: string; cargaAuto?: string | null; outros?: Outro[] }) {
   const [copiarDe, setCopiarDe] = useState(outros[0]?.curso ?? "");
   const [m, setM] = useState<Modelo>({ ...inicial, campos: inicial.campos?.length ? inicial.campos : CAMPOS_PADRAO });
   const [ativo, setAtivo] = useState(inicial.ativo !== false);
@@ -58,7 +58,7 @@ export default function EditorCertificado({ inicial, site, cargaAuto, outros = [
     setSel(id);
   }
   const faltando = (["nome", "curso", "data", "nota", "codigo"] as CampoId[]).filter((t) => !m.campos.some((c) => c.tipo === t));
-  const dados = { ...EXEMPLO, curso: NOMES_CURSO_CERT[m.curso] ?? m.curso, carga: carga || cargaAuto || "" };
+  const dados = { ...EXEMPLO, curso: NOMES_CURSO_CERT[m.curso] ?? nome ?? m.curso, carga: carga || cargaAuto || "" };
 
   function copiar() {
     const o = outros.find((x) => x.curso === copiarDe);

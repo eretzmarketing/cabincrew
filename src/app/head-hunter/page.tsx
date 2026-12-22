@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { avisarAluno } from "@/lib/whatsapp";
+import CertificadoCurso, { LinkCertificado } from "@/components/CertificadoCurso";
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Check } from "@/components/icons";
@@ -69,7 +70,7 @@ export default async function CrewSelectPage({ searchParams }: { searchParams: P
         <div className="bg-[#e5f6ec] text-[#0f6b3a]" role="status">
           <p className="mx-auto max-w-[1200px] px-6 py-3 text-[15px] font-semibold">
             👑 Você concluiu toda a jornada! Seu acesso continua até {new Date(revisaoAte).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })} para você revisar antes da seleção.{" "}
-            <Link href="/certificado/novo/head-hunter" className="underline underline-offset-4">🎓 Baixar meu certificado</Link>
+            <LinkCertificado curso="head-hunter" className="underline underline-offset-4" />
           </p>
         </div>
       )}
@@ -106,6 +107,7 @@ export default async function CrewSelectPage({ searchParams }: { searchParams: P
             <p role="alert" className="rounded-2xl bg-brand-soft px-5 py-4 text-brand-deep">Não foi possível começar o treino agora. Se o problema continuar, fale com a equipe Cabin Crew.</p>
           )}
           <JornadaPainel j={jornada} temCheckin={dados.companhias.length > 0} dataMeta={dataMeta} hoje={dados.hoje} />
+          <CertificadoCurso curso="head-hunter" />
           <h2 className="pt-6 font-display text-2xl font-extrabold">Atalhos</h2>
           {temAnac && lista.some((m) => m.recurso === "anac") && (
             <Link href="/simulados-anac" className="flex flex-wrap items-center justify-between gap-4 rounded-[22px] border-2 border-brand-line bg-white p-6 text-navy hover:border-brand">
@@ -241,7 +243,7 @@ function Concluido({ nome, em }: { nome: string; em: string | null }) {
         <p className="text-[17px] leading-relaxed text-ink-2">
           Você completou toda a jornada e o seu acesso ao curso terminou{em ? ` em ${new Date(em).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""}. Agora é com você: chegue confiante na seleção. Boa sorte! ✈️
         </p>
-        <Link href="/certificado/novo/head-hunter" className="inline-flex min-h-12 items-center rounded-xl bg-navy px-6 font-semibold text-white hover:bg-navy-deep">🎓 Baixar meu certificado</Link>
+        <LinkCertificado curso="head-hunter" className="inline-flex min-h-12 items-center rounded-xl bg-navy px-6 font-semibold text-white hover:bg-navy-deep" />
         <p className="text-[15px] text-muted">Quer revisar tudo antes da prova? Você pode comprar um novo acesso.</p>
         <Link href="/comprar/head-hunter" className="inline-flex min-h-12 items-center rounded-xl border-2 border-navy px-6 font-semibold text-navy hover:bg-navy hover:text-white">Comprar novo acesso</Link>
       </div>

@@ -705,7 +705,10 @@ export async function salvarQuizIdioma(produto: ProdutoIdioma, aula: string, not
     const mod = c.modulos.find((m) => m.aulas.some((x) => chaveAula(x) === aula));
     if (mod && mod.aulas.every((x) => ok.has(chaveAula(x)))) avisarAluno(supabase, c.eventoModulo, { numero: mod.numero, modulo: mod.titulo }, String(mod.numero));
     if (c.todas.every((x) => ok.has(chaveAula(x)))) {
-      avisarAluno(supabase, c.eventoConcluido);
+      // o aviso fala do certificado: se a regra pede uma nota maior, espera o aluno alcançar
+      const { data: cert } = await supabase.rpc("certificado_situacao", { p_curso: c.produto });
+      const sit = ((cert ?? []) as { ativo: boolean; pode: boolean | null }[])[0];
+      if (!sit?.ativo || sit.pode) avisarAluno(supabase, c.eventoConcluido);
       // acesso comprado: ao concluir o curso começam os dias extras para revisar
       await supabase.rpc("concluir_acesso", { p_produto: c.produto });
     }

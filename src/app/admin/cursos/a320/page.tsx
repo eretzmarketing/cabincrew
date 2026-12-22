@@ -4,6 +4,7 @@ import { alternarAulaA320, alternarModuloA320, excluirAulaA320 } from "@/app/cur
 import { InfoA320Form, ModuloA320Form, PrecoA320Form } from "@/components/AdminCursosForms";
 import EnviarPacoteA320 from "@/components/EnviarPacoteA320";
 import { Acao, Excluir, LinhaAula, ModuloCaixa, Secao, Selo, SituacaoCurso, mini, miniLink } from "@/components/admin-curso-pecas";
+import SecaoCertificado from "@/components/SecaoCertificado";
 import { Chave, Numero, Titulo, btnSecundario } from "@/components/admin-ui";
 import { carregarA320 } from "@/lib/a320-conteudo";
 import { pacoteAtual } from "@/lib/a320-pacote";
@@ -52,6 +53,8 @@ export default async function AdminA320({ searchParams }: { searchParams: Promis
         <Chave chave="foto_a320" ligado={cfg.foto_a320} titulo="Exigir foto de perfil"
           descricao="Ligado: só estuda quem tem cadastro e foto. Quem está sem foto é levado para colocar a foto e volta para o curso. Desligado: basta ter cadastro." />
       </Secao>
+
+      <SecaoCertificado slug="a320" />
 
       <section aria-labelledby="conteudo" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end justify-between gap-3">

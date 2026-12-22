@@ -8,6 +8,7 @@ import {
 } from "@/app/cursos-actions";
 import { Titulo, btnSecundario } from "@/components/admin-ui";
 import { Acao, Excluir, LinhaAula, ModuloCaixa, Secao, Selo, SituacaoCurso, mini, miniLink } from "@/components/admin-curso-pecas";
+import SecaoCertificado from "@/components/SecaoCertificado";
 import { ModuloForm } from "@/components/admin-forms";
 import { CursoInfoForm, ModuloIdiomaForm, VendaCursoForm } from "@/components/AdminCursosForms";
 import NovaAulaBotao from "@/components/NovaAulaBotao";
@@ -58,6 +59,8 @@ export default async function CursoAdmin({ params, searchParams }: { params: Pro
         <VendaCursoForm key={`${prod?.ativo}`} slug={slug} p={prod ? { preco: Number(prod.preco), desconto_pix: Number(prod.desconto_pix), dias: prod.dias_apos_conclusao ?? 30, ativo: !!prod.ativo, topicos: (prod.topicos ?? []) as string[] } : null} />
         <p className="pt-3 text-[13px] text-muted">Combos com este curso ficam em <Link href="/admin/produtos" className="font-semibold underline underline-offset-4">Planos e preços</Link>.</p>
       </Secao>
+
+      <SecaoCertificado slug={slug} />
 
       {comModulos ? <ConteudoModulos curso={slug} hh={slug === "head-hunter"} editar={sp.editar} /> : <ConteudoIdioma curso={slug as "english" | "spanish"} editar={sp.editar} />}
 

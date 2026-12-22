@@ -41,6 +41,11 @@ export const CAMPOS_PADRAO: Campo[] = [
   { id: "codigo", tipo: "codigo", texto: "Código {codigo} · verifique em {link}", x: 50, y: 93, tamanho: 0.9, cor: "#6b7287", fonte: "texto", negrito: false, alinhamento: "center", largura: 80, visivel: true },
 ];
 
+/** Textos iniciais do certificado de cada curso (enquanto o admin não editar). */
+export const AVISO_A320 = "Curso livre de familiarização. Não substitui o treinamento obrigatório da empresa aérea e não habilita a trabalhar a bordo.";
+export const camposPadrao = (curso: string): Campo[] => curso !== "a320" ? CAMPOS_PADRAO : [...CAMPOS_PADRAO,
+  { id: "aviso", tipo: "livre", texto: AVISO_A320, x: 50, y: 87, tamanho: 1.05, cor: "#3d4660", fonte: "texto", negrito: false, alinhamento: "center", largura: 80, visivel: true }];
+
 export const dataExtenso = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
 
 export function textoDoCampo(c: Campo, d: Dados, site: string) {

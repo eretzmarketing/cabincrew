@@ -131,3 +131,7 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Tabela `a320_alunos` (status, convidado = entra mesmo com o curso desativado, "Estou ciente"). O curso só abre depois do aviso em `/a320/introducao` (texto em `INTRODUCAO_A320`, editável em `/admin/cursos/a320/introducao`).
 - Preço do A320 (SQL 0100): em `/admin/cursos/a320` › Preço e acesso (`PrecoA320Form` → RPC `admin_a320_preco`, grava `produtos.a320` + chave `a320_preco` {pago, desde}).
   Pago: entra quem comprou (`acessos`), quem o admin adicionou/convidou e quem começou antes de `desde`; estado `comprar` em `a320-gate.ts`. Não entra em combos nem em Planos e preços do admin.
+- Certificado por curso (SQL 0101): seção Certificado em todos os painéis de curso (`SecaoCertificado`, `RegraCertificadoForm`). Liga/desliga = `certificado_modelos.ativo` (A320 sem linha = desligado);
+  regra em `certificado_regras` (modo jornada só no Head Hunter | progresso | prova | ambos). O banco confere tudo em `_certificado_situacao` (progresso, prova final, acesso); `certificado_emitir` usa a mesma função.
+  Prova final: A320 = simulado final; idiomas = quiz da última aula visível; outros = último simulado ligado a uma aula. Se mudar a lista de aulas dos idiomas no CÓDIGO, atualize `aulas_base` (salvar a regra no painel já regrava).
+  Tela do aluno: `CertificadoCurso` / `LinkCertificado` (`src/lib/certificado-situacao.ts`).

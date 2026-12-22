@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import CertificadoCurso, { LinkCertificado } from "@/components/CertificadoCurso";
 import CursoPlayer from "@/components/CursoPlayer";
 import InglesAula from "@/components/InglesAula";
 import { NOTA_MINIMA, chaveAula } from "@/lib/ingles-a-bordo";
@@ -23,7 +24,7 @@ export async function InicioIdioma({ c }: { c: CursoIdioma }) {
           <span aria-hidden="true" className="text-[64px] leading-none">{c.bandeira}</span>
           <h1 className="font-display text-[34px] leading-tight font-extrabold">{c.textos.parabens}, {(profile.nome ?? profile.apelido).split(" ")[0]}! Você concluiu o {c.nome}.</h1>
           <p className="text-[17px] leading-relaxed text-ink-2">Você completou todas as aulas e o seu acesso ao curso terminou{acesso?.expira_em ? ` em ${data(acesso.expira_em)}` : ""}. {c.textos.despedida} ✈️</p>
-          <Link href={`/certificado/novo/${c.produto}`} className="inline-flex min-h-12 items-center rounded-xl bg-navy px-6 font-semibold text-white hover:bg-navy-deep">🎓 Baixar meu certificado</Link>
+          <LinkCertificado curso={c.produto} className="inline-flex min-h-12 items-center rounded-xl bg-navy px-6 font-semibold text-white hover:bg-navy-deep" />
           <Link href={`/comprar/${c.produto}`} className="inline-flex min-h-12 items-center rounded-xl border-2 border-navy px-6 font-semibold text-navy hover:bg-navy hover:text-white">Comprar novo acesso</Link>
         </div>
       </main>
@@ -43,7 +44,7 @@ export async function InicioIdioma({ c }: { c: CursoIdioma }) {
       {revisaoAte && (
         <p className="bg-[#e5f6ec] px-6 py-3 text-center text-[15px] font-semibold text-[#0f6b3a]" role="status">
           {c.bandeira} Você concluiu o curso! Seu acesso continua até {data(revisaoAte)} para revisar.{" "}
-          <Link href={`/certificado/novo/${c.produto}`} className="underline underline-offset-4">🎓 Baixar meu certificado</Link>
+          <LinkCertificado curso={c.produto} className="underline underline-offset-4" />
         </p>
       )}
       <section className="relative overflow-hidden bg-navy text-white">
@@ -84,6 +85,8 @@ export async function InicioIdioma({ c }: { c: CursoIdioma }) {
             </div>
           ))}
         </section>
+
+        <CertificadoCurso curso={c.produto} />
 
         <section aria-labelledby="mods" className="flex flex-col gap-5">
           <h2 id="mods" className="font-display text-2xl font-extrabold">Os {c.modulos.length} módulos do voo</h2>

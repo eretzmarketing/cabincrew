@@ -14,7 +14,6 @@ import {
 import { getUser } from "@/lib/supabase/server";
 import { emitirCertificadoAdmin } from "@/app/certificados-actions";
 import { getConfig } from "@/lib/config";
-import { CURSOS_CERT } from "@/lib/certificados";
 import { STATUS_COMPRA, dataHoraBR, dinheiro, fimArrependimento, type Compra } from "@/lib/compras";
 import { cursoIdioma, infoCursos } from "@/lib/cursos-dados";
 import { FeedbackVisual } from "@/components/VideoIA";
@@ -280,11 +279,11 @@ export default async function AlunoPage({ params }: { params: Promise<{ id: stri
 
           <Card>
             <h2 className="font-display text-xl font-extrabold">Certificados</h2>
-            {CURSOS.map(({ slug: curso }) => {
+            {[...CURSOS, { slug: "a320", nome: "Familiarização A320" }].map(({ slug: curso, nome: nomeC }) => {
               const cert = ((certsAluno ?? []) as { codigo: string; curso: string; concluido_em: string; revogado: boolean }[]).find((x) => x.curso === curso && !x.revogado);
               return (
                 <div key={curso} className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 first-of-type:border-0 first-of-type:pt-0">
-                  <span className="text-[15px]"><strong className="font-display">{CURSOS.find((x) => x.slug === curso)?.nome ?? CURSOS_CERT[curso]}:</strong> {cert ? <>emitido · <Link href={`/certificado/${cert.codigo}`} target="_blank" className="font-mono font-semibold text-navy underline">{cert.codigo}</Link></> : "não emitido"}</span>
+                  <span className="text-[15px]"><strong className="font-display">{nomeC}:</strong> {cert ? <>emitido · <Link href={`/certificado/${cert.codigo}`} target="_blank" className="font-mono font-semibold text-navy underline">{cert.codigo}</Link></> : "não emitido"}</span>
                   {!cert && (
                     <form action={emitirCertificadoAdmin} className="flex flex-wrap items-center gap-2">
                       <input type="hidden" name="user_id" value={l.id} /><input type="hidden" name="curso" value={curso} />
@@ -296,7 +295,7 @@ export default async function AlunoPage({ params }: { params: Promise<{ id: stri
                 </div>
               );
             })}
-            <span className="text-[13px] text-muted">O aluno emite sozinho ao concluir. Use “Emitir” para quem concluiu fora do site (sem data, usa hoje).</span>
+            <span className="text-[13px] text-muted">O aluno emite sozinho quando cumpre a regra do curso (Cursos › Certificado). Use “Emitir” para quem concluiu fora do site (sem data, usa hoje).</span>
           </Card>
 
           <Card>

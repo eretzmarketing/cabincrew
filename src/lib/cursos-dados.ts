@@ -3,6 +3,8 @@
  * e o conteúdo dos cursos de idioma com os ajustes do admin. Uma leitura por página.
  */
 import { cache } from "react";
+import { cursoA320 } from "@/lib/a320";
+import { getConfig } from "@/lib/config";
 import { CURSOS, type SlugCurso } from "@/lib/cursos";
 import { CURSOS_IDIOMA, type ProdutoIdioma } from "@/lib/cursos-idioma";
 import { aplicarAjustes, type AjusteIdioma, type CursoIdiomaAjustado } from "@/lib/idioma-conteudo";
@@ -47,7 +49,8 @@ export async function infoCurso(slug: string) {
 
 /** Nome de cada curso, para listas e etiquetas. */
 export async function nomesCursos() {
-  return Object.fromEntries((await infoCursos()).map((c) => [c.slug, c.titulo])) as Record<string, string>;
+  const [cursos, cfg] = await Promise.all([infoCursos(), getConfig()]);
+  return Object.fromEntries([...cursos.map((c) => [c.slug, c.titulo]), ["a320", cursoA320(cfg).titulo]]) as Record<string, string>;
 }
 
 /** Ajustes do admin num curso de idioma (só quem tem o curso, ou o admin, consegue ler). */
