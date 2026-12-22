@@ -18,10 +18,23 @@ export const MODULOS_A320: { titulo: string; resumo: string; aulas: string[] }[]
   { titulo: "A321neo ACF", resumo: "O que muda no avião maior: porta 3, saídas sobre as asas, bote e uma revisão geral.", aulas: ["O que muda no A321neo ACF", "A porta 3", "A porta 3 na água", "O bote salva-vidas", "Revisão geral"] },
 ];
 
+/** Aviso inicial (/a320/introducao). O admin pode mudar no painel; a versão fica registrada junto com o "Estou ciente". */
+export const INTRODUCAO_A320: IntroducaoA320 = {
+  versao: "2026-12-22.3",
+  audio: "/audio/a320-introducao.mp3",
+  blocos: [
+    { titulo: "Este é um curso de familiarização", texto: "Você vai conhecer o A320 em linhas gerais: as portas, a cabine, os equipamentos e as situações de emergência." },
+    { titulo: "Ele não substitui o treinamento da sua empresa", texto: "O curso também não habilita ninguém a trabalhar a bordo. O treinamento obrigatório é sempre o da empresa aérea." },
+    { titulo: "Ele não segue uma empresa aérea específica", texto: "O conteúdo das aulas tem como base manuais oficiais do fabricante e de operação. O curso foi criado pela Cabin Crew e não representa os procedimentos de uma empresa específica." },
+    { titulo: "Na operação, vale o manual da sua empresa", texto: "Cada empresa tem a sua configuração e os seus procedimentos. Siga sempre o manual e o checklist dela, na versão atual." },
+  ],
+};
+
 export type ItemA320 = { item: string; acertos: number | null; total: number | null };
 export const ITEM_A320 = /^(aula-(10|[1-9])-[1-9][0-9]?|quiz-(10|[1-9])|simulado)$/;
 /** O que o admin mudou no painel (chave a320_ajustes): só o que for diferente do original. */
-export type AjustesA320 = { titulo?: string; descricao?: string; modulos?: Record<string, { titulo?: string; resumo?: string; oculto?: boolean }> };
+export type IntroducaoA320 = { blocos: { titulo: string; texto: string }[]; audio: string; versao: string };
+export type AjustesA320 = { introducao?: IntroducaoA320 | null; titulo?: string; descricao?: string; modulos?: Record<string, { titulo?: string; resumo?: string; oculto?: boolean }> };
 /** Aula: 1 a 5 vêm no pacote; 6 em diante foram criadas no admin (extra). */
 export type AulaA320 = { n: number; titulo: string; oculta: boolean; extra: boolean; editada: boolean };
 export type IndiceA320 = { modulo: number; aula: number; titulo: string | null; oculto: boolean };
@@ -42,7 +55,8 @@ export function cursoA320(cfg: { a320_capa: string; a320_ajustes: Record<string,
     ];
     return { n: i + 1, titulo: x?.titulo || m.titulo, resumo: x?.resumo || m.resumo, aulas, oculto: x?.oculto === true, editado: !!(x?.titulo || x?.resumo) };
   });
-  return { titulo: a.titulo || A320.titulo, descricao: a.descricao || A320.descricao, imagem: cfg.a320_capa || A320.imagem, modulos, visiveis: modulos.filter((m) => !m.oculto) };
+  const mudada = a.introducao?.blocos?.length ? a.introducao : null;
+  return { introducao: mudada ?? INTRODUCAO_A320, introducaoEditada: !!mudada, titulo: a.titulo || A320.titulo, descricao: a.descricao || A320.descricao, imagem: cfg.a320_capa || A320.imagem, modulos, visiveis: modulos.filter((m) => !m.oculto) };
 }
 
 /** Situação de cada módulo visível e por onde continuar. */

@@ -4,7 +4,8 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { VERSAO_AVISO_A320, situacaoA320 } from "@/lib/a320-gate";
+import { cursoA320 } from "@/lib/a320";
+import { situacaoA320 } from "@/lib/a320-gate";
 import { enviarSMS } from "@/lib/sms";
 import { getUser } from "@/lib/supabase/server";
 import { enviarEmail } from "@/lib/suporte";
@@ -22,11 +23,11 @@ const PAINEL = "/admin/cursos/a320/alunos";
 export async function estouCienteA320(form: FormData) {
   const next = String(form.get("next") ?? "");
   const destino = /^\/a320\/(aula\/(10|[1-9]|simulado)\/abrir|extra\/\d+\.\d+)$/.test(next) ? next : "/a320";
-  const { supabase, estado } = await situacaoA320();
+  const { supabase, estado, cfg } = await situacaoA320();
   if (estado === "introducao") {
     const h = await headers();
     const { error } = await supabase.rpc("a320_estou_ciente", {
-      p_versao: VERSAO_AVISO_A320, p_ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || null, p_navegador: h.get("user-agent"),
+      p_versao: cursoA320(cfg).introducao.versao, p_ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || null, p_navegador: h.get("user-agent"),
     });
     if (error) redirect("/a320/introducao?erro=1");
   }

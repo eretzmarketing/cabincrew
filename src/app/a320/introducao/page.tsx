@@ -4,20 +4,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { estouCienteA320 } from "@/app/a320-actions";
+import { cursoA320 } from "@/lib/a320";
 import { desvioA320, situacaoA320 } from "@/lib/a320-gate";
 
 export const metadata: Metadata = { title: "Antes de começar", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const AUDIO = "/audio/a320-introducao.mp3";
-const temAudio = existsSync(path.join(process.cwd(), "public", AUDIO));
-
 /** Aula de introdução: o que o curso é e o que ele não é. O curso só abre depois do "Estou ciente". */
 export default async function Introducao({ searchParams }: { searchParams: Promise<{ next?: string; erro?: string }> }) {
   const { next = "", erro } = await searchParams;
-  const { estado, cienteEm, admin } = await situacaoA320();
+  const { estado, cienteEm, admin, cfg } = await situacaoA320();
   if (estado === "oculto") notFound();
   if (estado !== "introducao" && estado !== "liberado") redirect(desvioA320(estado, "/a320/introducao"));
+  const { introducao } = cursoA320(cfg);
+  // o áudio da galeria (/midia/) foi escolhido no painel; o do site só aparece se o arquivo existir
+  const audio = introducao.audio && (introducao.audio.startsWith("/midia/") || existsSync(path.join(process.cwd(), "public", introducao.audio))) ? introducao.audio : null;
   const falta = estado === "introducao";
   return (
     <main className="bg-soft pb-20">
@@ -25,26 +26,16 @@ export default async function Introducao({ searchParams }: { searchParams: Promi
         <Link href="/a320" className="inline-flex min-h-11 items-center self-start font-semibold">← Voltar ao curso</Link>
         <header className="flex flex-col gap-3">
           <h1 className="font-display text-[32px] leading-tight font-extrabold text-balance md:text-[42px]">Antes de começar</h1>
-          <p className="text-[18px] leading-relaxed text-ink-2">{temAudio ? "Ouça ou leia este aviso." : "Leia este aviso."} Leva cerca de um minuto.</p>
+          <p className="text-[18px] leading-relaxed text-ink-2">{audio ? "Ouça ou leia este aviso." : "Leia este aviso."} Leva cerca de um minuto.</p>
         </header>
-        {temAudio && <audio controls preload="metadata" src={AUDIO} className="w-full" aria-label="Ouvir a introdução" />}
+        {audio && <audio controls preload="metadata" src={audio} className="w-full" aria-label="Ouvir a introdução" />}
         <div className="flex flex-col gap-6 rounded-[20px] border border-line bg-white p-6 text-[17px] leading-relaxed md:p-9">
-          <section className="flex flex-col gap-1.5">
-            <h2 className="font-display text-[20px] font-extrabold">Este é um curso de familiarização</h2>
-            <p>Você vai conhecer o A320 em linhas gerais: as portas, a cabine, os equipamentos e as situações de emergência.</p>
-          </section>
-          <section className="flex flex-col gap-1.5">
-            <h2 className="font-display text-[20px] font-extrabold">Ele não substitui o treinamento da sua empresa</h2>
-            <p>O curso também não habilita ninguém a trabalhar a bordo. O treinamento obrigatório é sempre o da empresa aérea.</p>
-          </section>
-          <section className="flex flex-col gap-1.5">
-            <h2 className="font-display text-[20px] font-extrabold">Ele não segue uma empresa aérea específica</h2>
-            <p>O conteúdo das aulas tem como base manuais oficiais do fabricante e de operação. O curso foi criado pela Cabin Crew e não representa os procedimentos de uma empresa específica.</p>
-          </section>
-          <section className="flex flex-col gap-1.5">
-            <h2 className="font-display text-[20px] font-extrabold">Na operação, vale o manual da sua empresa</h2>
-            <p>Cada empresa tem a sua configuração e os seus procedimentos. Siga sempre o manual e o checklist dela, na versão atual.</p>
-          </section>
+          {introducao.blocos.map((b) => (
+            <section key={b.titulo + b.texto} className="flex flex-col gap-1.5">
+              {b.titulo && <h2 className="font-display text-[20px] font-extrabold">{b.titulo}</h2>}
+              {b.texto && <p className="whitespace-pre-line">{b.texto}</p>}
+            </section>
+          ))}
         </div>
         {falta ? (
           <form action={estouCienteA320} className="flex flex-col items-start gap-3">

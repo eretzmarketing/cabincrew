@@ -54,6 +54,14 @@ export default async function AdminA320({ searchParams }: { searchParams: Promis
           <span className="text-[14px] text-muted">{curso.modulos.length} módulos · {curso.modulos.reduce((t, m) => t + m.aulas.length, 0)} aulas</span>
         </div>
         <p className="text-[14px] text-ink-2">Edite títulos, resumos e quizzes, oculte o que quiser e crie aulas com texto, vídeo, áudio ou PDF. Nas 5 aulas originais de cada módulo, a narração e o simulador vêm prontos no arquivo das aulas.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line bg-white px-4 py-4 md:px-5">
+          <span className="flex min-w-[200px] flex-1 flex-col"><strong className="font-display text-[17px]">Introdução</strong><span className="text-[13px] text-muted">Aviso com o botão “Estou ciente”. O aluno confirma antes da primeira aula.</span></span>
+          {curso.introducaoEditada && <Selo cor="laranja">Editada</Selo>}
+          <span className="flex flex-wrap gap-1.5">
+            <Link href="/a320/introducao" target="_blank" prefetch={false} className={miniLink}>▶ Ver introdução</Link>
+            <Link href="/admin/cursos/a320/introducao" className={miniLink}>✏️ Editar</Link>
+          </span>
+        </div>
         {curso.modulos.map((m) => (
           <ModuloCaixa key={m.n} id={`m-${m.n}`} numero={String(m.n)} titulo={m.titulo} aberto={sp.editar === String(m.n)} sub={`${m.aulas.length} aulas · quiz`}
             selos={<>

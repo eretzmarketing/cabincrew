@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/actions";
-import { A320, MODULOS_A320, type AjustesA320 } from "@/lib/a320";
+import { A320, INTRODUCAO_A320, MODULOS_A320, type AjustesA320 } from "@/lib/a320";
 import { quizOriginal, type QuizMudado } from "@/lib/a320-conteudo";
 import { CURSOS } from "@/lib/cursos";
 import { CURSOS_IDIOMA, type ProdutoIdioma } from "@/lib/cursos-idioma";
@@ -85,6 +85,24 @@ export async function salvarInfoA320(_: FormState, form: FormData): Promise<Form
   if (!ok) return { erro: "Não foi possível salvar. Tente de novo." };
   atualizarA320();
   return { ok: true, msg: "Informações salvas." };
+}
+
+/** Aviso inicial do curso. Com o texto mudado, a narração original (que fala outro texto) deixa de aparecer. */
+export async function salvarIntroducaoA320(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await admin();
+  const a = await lerAjustesA320(supabase);
+  if (!a) return { erro: "Não foi possível salvar. Tente de novo." };
+  const original = form.get("original") === "1";
+  const blocos = [0, 1, 2, 3, 4, 5].map((i) => ({ titulo: txt(form, `t${i}`, 160), texto: txt(form, `x${i}`, 1500) })).filter((b) => b.titulo || b.texto);
+  const audio = txt(form, "audio", 300);
+  if (!original && !blocos.length) return { erro: "Escreva pelo menos um bloco do aviso." };
+  if (audio && !imagemValida(audio)) return { erro: "Escolha o áudio pela galeria." };
+  const igual = !audio && JSON.stringify(blocos) === JSON.stringify(INTRODUCAO_A320.blocos);
+  const introducao = original || igual ? null : { blocos, audio: audio || (JSON.stringify(blocos) === JSON.stringify(INTRODUCAO_A320.blocos) ? INTRODUCAO_A320.audio : ""), versao: new Date().toISOString().slice(0, 16) };
+  if (!(await gravarA320(supabase, "a320_ajustes", { ...a, introducao }))) return { erro: "Não foi possível salvar. Tente de novo." };
+  atualizarA320();
+  if (original) redirect(`/admin/cursos/a320/introducao?original=${Date.now()}`);
+  return { ok: true, msg: "Introdução salva. Já vale para os alunos." };
 }
 
 const moduloA320 = (form: FormData) => {

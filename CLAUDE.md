@@ -128,4 +128,4 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
 - A320 editável (SQL 0098, tabela `a320_conteudo`: aula 0 = quiz mudado, 1 a 5 = título/ocultar das originais, 6+ = aulas criadas no admin, em `/a320/extra/<m>.<n>`).
   As mudanças entram na hora da entrega (`ajustarModulo`/`ajustarSimulado` em `a320-barra.ts`); narração e simulador só mudam com pacote novo.
 - Alunos do A320 (SQL 0099): `/admin/cursos/a320/alunos` (bloquear, resetar, remover, adicionar; convites por WhatsApp, SMS ou e-mail em `/a320/convite/<token>`), ações em `src/app/a320-actions.ts`.
-  Tabela `a320_alunos` (status, convidado = entra mesmo com o curso desativado, "Estou ciente"). O curso só abre depois do aviso em `/a320/introducao` (`VERSAO_AVISO_A320`).
+  Tabela `a320_alunos` (status, convidado = entra mesmo com o curso desativado, "Estou ciente"). O curso só abre depois do aviso em `/a320/introducao` (texto em `INTRODUCAO_A320`, editável em `/admin/cursos/a320/introducao`).

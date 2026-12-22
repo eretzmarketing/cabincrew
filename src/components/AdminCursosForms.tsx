@@ -4,7 +4,7 @@ import { startTransition, useActionState, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/actions";
 import { CampoMidia } from "@/components/SeletorMidia";
-import { criarCurso, salvarAulaA320, salvarAulaIdioma, salvarInfoA320, salvarInfoCurso, salvarModuloA320, salvarModuloIdioma, salvarQuizA320, salvarVendaCurso } from "@/app/cursos-actions";
+import { criarCurso, salvarAulaA320, salvarAulaIdioma, salvarInfoA320, salvarInfoCurso, salvarIntroducaoA320, salvarModuloA320, salvarModuloIdioma, salvarQuizA320, salvarVendaCurso } from "@/app/cursos-actions";
 
 const input = "min-h-12 w-full rounded-xl border border-[#c9cedb] bg-white px-3.5 text-[15px] font-normal text-navy placeholder:text-muted";
 const area = "w-full rounded-xl border border-[#c9cedb] bg-white p-3.5 text-[15px] leading-relaxed font-normal text-navy placeholder:text-muted";
@@ -128,6 +128,27 @@ export function InfoA320Form({ titulo, descricao, imagem, capaTrocada }: { titul
       <div className="flex flex-wrap items-center gap-3">
         <Salvar enviando={enviando}>Salvar informações</Salvar>
         {capaTrocada && <button type="submit" name="padrao" value="1" className="min-h-11 cursor-pointer rounded-full px-4 text-[15px] font-semibold text-navy underline underline-offset-4 hover:bg-soft">Voltar à capa original</button>}
+      </div>
+    </form>
+  );
+}
+
+/** Aviso inicial do curso, em até 6 blocos. */
+export function IntroducaoA320Form({ blocos, audio }: { blocos: { titulo: string; texto: string }[]; audio: string }) {
+  const { state, onSubmit, enviando } = useEnvio(salvarIntroducaoA320);
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-5">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <Bloco key={i} titulo={`Bloco ${i + 1}`} sub={blocos[i] ? undefined : "Opcional. Em branco, não aparece."}>
+          <label className={label}>Título<input name={`t${i}`} maxLength={160} defaultValue={blocos[i]?.titulo ?? ""} className={input} /></label>
+          <label className={label}>Texto<textarea name={`x${i}`} rows={3} maxLength={1500} defaultValue={blocos[i]?.texto ?? ""} className={area} /></label>
+        </Bloco>
+      ))}
+      <CampoMidia name="audio" tipo="audio" aceitaLink={false} inicial={audio} rotulo="Narração" dica="(opcional, MP3 da galeria)" />
+      <Aviso state={state} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Salvar enviando={enviando}>Salvar introdução</Salvar>
+        <button type="submit" name="original" value="1" className="min-h-11 cursor-pointer rounded-full px-4 text-[15px] font-semibold text-navy underline underline-offset-4 hover:bg-soft">Voltar ao texto original</button>
       </div>
     </form>
   );
