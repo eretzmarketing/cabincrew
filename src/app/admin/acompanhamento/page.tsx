@@ -107,6 +107,7 @@ export default async function Acompanhamento({ searchParams }: { searchParams: P
             </Link>
           );
         })}
+        <Link href="/admin/cursos/a320/alunos" className="inline-flex min-h-11 items-center rounded-xl border-2 border-line bg-white px-4 font-display text-[14px] font-bold text-navy hover:border-navy">Familiarização A320</Link>
       </nav>
 
       {error ? (

@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import Conteudo from "@/components/Conteudo";
 import ConcluirA320 from "@/components/ConcluirA320";
 import { carregarA320, type AulaExtra } from "@/lib/a320-conteudo";
-import { linkEntrarA320, linkFotoA320, situacaoA320 } from "@/lib/a320-gate";
+import { desvioA320, situacaoA320 } from "@/lib/a320-gate";
 import { arquivoDeMidia, videoEmbed } from "@/lib/crew";
 
 export const metadata: Metadata = { title: "Aula", robots: { index: false } };
@@ -17,7 +17,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!p) notFound();
   const { supabase, user, estado, admin, cfg } = await situacaoA320();
   if (estado === "oculto") notFound();
-  if (estado !== "liberado") redirect(estado === "visitante" ? linkEntrarA320("cadastro", `/a320/extra/${id}`) : estado === "bloqueado" ? "/bloqueado" : linkFotoA320(`/a320/extra/${id}`));
+  if (estado !== "liberado") redirect(desvioA320(estado, `/a320/extra/${id}`));
   const { curso } = await carregarA320(supabase, cfg);
   const m = curso.modulos[Number(p[1]) - 1];
   const aula = m.aulas.find((a) => a.extra && a.n === Number(p[2]));

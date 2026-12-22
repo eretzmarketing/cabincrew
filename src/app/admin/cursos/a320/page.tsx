@@ -28,7 +28,10 @@ export default async function AdminA320({ searchParams }: { searchParams: Promis
       <Link href="/admin/cursos" className="text-sm font-semibold text-muted hover:text-navy">← Todos os cursos</Link>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <Titulo sub={cfg.a320_publicado ? "Mudanças valem na hora para os alunos." : "Curso desativado. Você pode editar tudo e ativar quando estiver pronto."}>{curso.titulo}</Titulo>
-        <Link href="/a320" target="_blank" className={btnSecundario}>Ver como aluno ↗</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/cursos/a320/alunos" className={btnSecundario}>👥 Alunos</Link>
+          <Link href="/a320" target="_blank" className={btnSecundario}>Ver como aluno ↗</Link>
+        </div>
       </div>
       {error && <p role="alert" className="rounded-2xl bg-[#fff3e0] px-5 py-4 font-semibold text-[#8a4b00]">Falta rodar o SQL 0097_a320.sql no Supabase. Sem ele, o progresso dos alunos não é salvo.</p>}
 
@@ -101,7 +104,10 @@ export default async function AdminA320({ searchParams }: { searchParams: Promis
 
       {r && (
         <section aria-labelledby="numeros" className="flex flex-col gap-3">
-          <h2 id="numeros" className="font-display text-2xl font-extrabold">Andamento dos alunos</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="numeros" className="font-display text-2xl font-extrabold">Andamento dos alunos</h2>
+            <Link href="/admin/cursos/a320/alunos" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Ver e gerenciar os alunos</Link>
+          </div>
           <div className="flex flex-wrap gap-3">
             <Numero rotulo="Alunos que começaram" valor={r.alunos} />
             <Numero rotulo="Aulas ouvidas" valor={r.aulas} />

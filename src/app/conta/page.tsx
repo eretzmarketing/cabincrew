@@ -103,6 +103,8 @@ export default async function ContaPage({ searchParams }: { searchParams: Promis
   ]);
   const cfg = await getConfig();
   const a320 = cursoA320(cfg);
+  // com o curso desativado, aparece só para quem o admin adicionou
+  const temA320 = cfg.a320_publicado || !!(await supabase.from("a320_alunos").select("convidado").eq("user_id", user.id).eq("status", "ativo").maybeSingle()).data?.convidado;
   const meus = r.cursos.filter((c) => c.situacao !== "sem");
   const outros = r.cursos.filter((c) => c.situacao === "sem");
   const pedidos = (pedidosLoja ?? []) as { id: number; status: string; total: number | null; criado_em: string }[];
@@ -170,7 +172,7 @@ export default async function ContaPage({ searchParams }: { searchParams: Promis
               <span className="text-[14px] text-ink-2">Treine para a prova teórica quantas vezes quiser, com gabarito comentado.</span>
               <Link href="/simulados-anac" className="mt-auto inline-flex min-h-11 items-center justify-center rounded-full bg-brand-strong px-4 font-display font-bold text-white hover:bg-brand-deep">Fazer simulado</Link>
             </li>
-            {cfg.a320_publicado && (
+            {temA320 && (
               <li className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-5">
                 <span className="self-start rounded-full bg-[#e5f6ec] px-2.5 py-1 text-[12px] font-bold text-[#0f6b3a]">Grátis na sua conta</span>
                 <strong className="font-display text-[17px] leading-snug">{a320.titulo}</strong>

@@ -96,7 +96,7 @@ export function SituacaoCurso({ slug, ativo, gratis, aviso }: { slug: string; at
         <strong className="font-display text-xl font-extrabold">{ativo ? "Curso ativo" : "Curso desativado"}</strong>
         <span className="text-[15px] leading-relaxed text-ink-2">
           {gratis
-            ? ativo ? "Os alunos veem o curso no site e podem estudar. Ao desativar, só administradores abrem. O progresso dos alunos fica guardado." : "Só administradores abrem este curso. Ative para os alunos verem."
+            ? ativo ? "Os alunos veem o curso no site e podem estudar. Ao desativar, só entram administradores e quem você adicionou. O progresso dos alunos fica guardado." : "Só entram administradores e quem você adicionou. Ative para todos os alunos verem."
             : ativo ? "Aparece no site. Ao desativar, some do site e sai de venda, mas quem já tem acesso continua estudando." : "Não aparece no site e não está à venda. Quem já tem acesso continua estudando."}
         </span>
         {aviso && <span className="text-[14px] font-semibold text-[#8a4b00]">{aviso}</span>}

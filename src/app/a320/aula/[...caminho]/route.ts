@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cursoA320 } from "@/lib/a320";
 import { ajustarModulo, ajustarSimulado, barraA320 } from "@/lib/a320-barra";
 import { carregarA320, quizMudado } from "@/lib/a320-conteudo";
-import { linkEntrarA320, linkFotoA320, situacaoA320 } from "@/lib/a320-gate";
+import { desvioA320, situacaoA320 } from "@/lib/a320-gate";
 import { arquivoA320 } from "@/lib/a320-pacote";
 
 export const runtime = "nodejs";
@@ -31,7 +31,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ cami
   if (estado !== "liberado") {
     if (!pagina || estado === "oculto") return new Response("Não encontrado", { status: 404 });
     const aqui = `/a320/aula/${qual}/abrir`;
-    return vai(estado === "visitante" ? linkEntrarA320("cadastro", aqui) : estado === "bloqueado" ? "/bloqueado" : linkFotoA320(aqui));
+    return vai(desvioA320(estado, aqui));
   }
 
   if (pagina) {

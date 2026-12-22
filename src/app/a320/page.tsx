@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const botao = "inline-flex min-h-12 items-center justify-center rounded-full bg-brand-strong px-7 font-display font-bold text-white hover:bg-brand-deep";
 
 export default async function CursoA320() {
-  const { supabase, user, estado, admin, cfg } = await situacaoA320();
+  const { supabase, user, estado, admin, cfg, cienteEm } = await situacaoA320();
   if (estado === "oculto") notFound();
   if (estado === "bloqueado") redirect("/bloqueado");
   const { curso } = await carregarA320(supabase, cfg);
@@ -35,7 +35,7 @@ export default async function CursoA320() {
     <main className="bg-soft pb-20">
       {admin && !cfg.a320_publicado && (
         <p role="status" className="bg-[#fff3e0] px-6 py-3 text-center text-[15px] font-semibold text-[#8a4b00]">
-          Curso escondido: só administradores veem esta página. <Link href="/admin/a320" className="underline">Abrir o painel do curso</Link>
+          Curso desativado: só administradores e quem você adicionou veem esta página. <Link href="/admin/a320" className="underline">Abrir o painel do curso</Link>
         </p>
       )}
       <section className="bg-navy text-white">
@@ -53,6 +53,10 @@ export default async function CursoA320() {
                 <p className="max-w-[46ch] font-semibold">Falta só a sua foto de perfil para liberar as aulas.</p>
                 <Link href={linkFotoA320()} className={botao}>Colocar foto</Link>
               </div>
+            ) : estado === "suspenso" ? (
+              <p className="max-w-[46ch] font-semibold">Seu acesso a este curso está bloqueado. Se acha que é um engano, <Link href="/conta/suporte" className="underline">fale com o suporte</Link>.</p>
+            ) : estado === "introducao" && pacote ? (
+              <Link href="/a320/introducao" className={botao}>Começar pela introdução</Link>
             ) : aberto ? (
               <div className="flex w-full max-w-[440px] flex-col items-start gap-4 pt-1">
                 {r.feitos > 0 && (
@@ -75,6 +79,12 @@ export default async function CursoA320() {
 
       <section className="mx-auto max-w-[1100px] px-4 pt-10 md:px-6">
         <h2 className="px-2 pb-4 font-display text-[26px] font-extrabold">Módulos</h2>
+        {(aberto || estado === "introducao") && (
+          <Link href="/a320/introducao" className="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 rounded-[20px] border border-line bg-white px-5 py-5 hover:bg-soft md:px-7">
+            <span className="flex min-w-0 flex-col gap-1"><strong className="font-display text-[19px] leading-tight">Introdução</strong><span className="text-[15px] text-ink-2">O que este curso é, e o que ele não é.</span></span>
+            <span className={`text-[14px] font-semibold ${cienteEm ? "text-[#0f6b3a]" : "text-ink-2"}`}>{cienteEm ? "Confirmada" : "Abrir →"}</span>
+          </Link>
+        )}
         <ol className="overflow-hidden rounded-[20px] border border-line bg-white">
           {r.modulos.map((m) => {
             const ouvidas = m.ouvidas.filter(Boolean).length;
