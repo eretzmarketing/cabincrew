@@ -4,7 +4,7 @@ import { startTransition, useActionState, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/actions";
 import { CampoMidia } from "@/components/SeletorMidia";
-import { criarCurso, salvarAulaA320, salvarAulaIdioma, salvarInfoA320, salvarInfoCurso, salvarIntroducaoA320, salvarModuloA320, salvarModuloIdioma, salvarQuizA320, salvarVendaCurso } from "@/app/cursos-actions";
+import { criarCurso, salvarAulaA320, salvarAulaIdioma, salvarInfoA320, salvarInfoCurso, salvarIntroducaoA320, salvarPrecoA320, salvarModuloA320, salvarModuloIdioma, salvarQuizA320, salvarVendaCurso } from "@/app/cursos-actions";
 
 const input = "min-h-12 w-full rounded-xl border border-[#c9cedb] bg-white px-3.5 text-[15px] font-normal text-navy placeholder:text-muted";
 const area = "w-full rounded-xl border border-[#c9cedb] bg-white p-3.5 text-[15px] leading-relaxed font-normal text-navy placeholder:text-muted";
@@ -343,7 +343,7 @@ function CamposVenda({ p, mostrarAtivo = true }: { p: Venda | null; mostrarAtivo
       <div className="grid gap-4 sm:grid-cols-3">
         <label className={label}>Preço (R$)<input name="preco" inputMode="decimal" required value={preco} onChange={(e) => setPreco(e.target.value)} placeholder="197,00" className={input} /></label>
         <label className={label}>Desconto no Pix (%)<input name="desconto_pix" inputMode="decimal" value={desc} onChange={(e) => setDesc(e.target.value)} className={input} /></label>
-        <label className={label}>Dias de acesso depois de concluir<input name="dias" type="number" min={0} max={3650} defaultValue={p?.dias ?? 30} className={input} /></label>
+        <label className={label}>Dias de acesso depois de concluir<input name="dias" type="number" min={0} max={365} defaultValue={p?.dias ?? 30} className={input} /></label>
       </div>
       <p className="rounded-xl bg-soft px-4 py-3 text-[15px]">No checkout: <strong>{reais(n)}</strong> no cartão (até 12x) · <strong className="text-[#0f6b3a]">{reais(Math.round(n * (100 - d)) / 100)}</strong> no Pix</p>
       <label className={label}>O que o aluno recebe <span className={dica}>Um item por linha. Aparece na página Planos e na página do curso.</span>
@@ -367,6 +367,33 @@ export function VendaCursoForm({ slug, p }: { slug: string; p: Venda | null }) {
       <CamposVenda p={p} />
       <Aviso state={state} />
       <div><Salvar>Salvar preço</Salvar></div>
+    </form>
+  );
+}
+
+/** A320: grátis ou pago. */
+export function PrecoA320Form({ pago, p }: { pago: boolean; p: Venda | null }) {
+  const { state, onSubmit, enviando } = useEnvio(salvarPrecoA320);
+  const [tipo, setTipo] = useState(pago ? "pago" : "gratis");
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <fieldset className="grid gap-3 sm:grid-cols-2">
+        <legend className="sr-only">Grátis ou pago</legend>
+        {([["gratis", "Grátis", "Qualquer aluno cadastrado pode estudar."], ["pago", "Pago", "Só estuda quem comprar ou for adicionado por você."]] as const).map(([v, t, d]) => (
+          <label key={v} className={`flex min-h-16 cursor-pointer items-start gap-3 rounded-2xl border-2 px-4 py-3 ${tipo === v ? "border-navy bg-[#f4f6fb]" : "border-line hover:border-[#9aa3b8]"}`}>
+            <input type="radio" name="tipo" value={v} checked={tipo === v} onChange={() => setTipo(v)} className="mt-1 h-5 w-5 shrink-0 accent-brand-strong" />
+            <span className="flex flex-col"><strong className="font-display text-[17px]">{t}</strong><span className="text-[14px] text-ink-2">{d}</span></span>
+          </label>
+        ))}
+      </fieldset>
+      {tipo === "pago" && (
+        <>
+          <CamposVenda p={p} mostrarAtivo={false} />
+          <p className="rounded-xl bg-[#e7efff] px-4 py-3 text-[14px] text-[#1d3f8f]">Quem já tinha começado o curso grátis continua sem pagar. Quem você adiciona ou convida também entra sem pagar.</p>
+        </>
+      )}
+      <Aviso state={state} />
+      <div><Salvar enviando={enviando}>Salvar preço</Salvar></div>
     </form>
   );
 }

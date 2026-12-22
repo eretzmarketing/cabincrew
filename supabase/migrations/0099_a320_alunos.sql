@@ -69,6 +69,7 @@ end $$;
 revoke all on function _a320_usar(uuid, text) from public, anon, authenticated;
 
 -- Situação do aluno logado. Se havia convite para o e-mail ou o telefone dele, já aceita.
+drop function if exists a320_situacao();
 create or replace function a320_situacao()
 returns table (status text, convidado boolean, ciente_em timestamptz)
 language plpgsql security definer set search_path = public, auth as $$
@@ -122,6 +123,7 @@ revoke all on function a320_convite_usar(text) from public, anon;
 grant execute on function a320_convite_usar(text) to authenticated;
 
 -- ---------------------------------------------------------------- painel do admin
+drop function if exists admin_a320_alunos();
 create or replace function admin_a320_alunos()
 returns table (id uuid, nome text, apelido text, email text, whatsapp text, avatar_em timestamptz, banido boolean, status text, convidado boolean,
   ciente_em timestamptz, inicio timestamptz, ultima timestamptz, itens text[], acertos int, total int)

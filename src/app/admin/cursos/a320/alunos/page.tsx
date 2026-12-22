@@ -15,7 +15,7 @@ import { whatsappConfigurado } from "@/lib/whatsapp";
 export const metadata: Metadata = { title: "Alunos do A320" };
 export const dynamic = "force-dynamic";
 
-type Linha = { id: string; nome: string | null; apelido: string | null; email: string | null; whatsapp: string | null; avatar_em: string | null; banido: boolean; status: string; convidado: boolean; ciente_em: string | null; inicio: string | null; ultima: string | null; itens: string[]; acertos: number | null; total: number | null };
+type Linha = { id: string; nome: string | null; apelido: string | null; email: string | null; whatsapp: string | null; avatar_em: string | null; banido: boolean; status: string; convidado: boolean; comprou?: boolean; ciente_em: string | null; inicio: string | null; ultima: string | null; itens: string[]; acertos: number | null; total: number | null };
 
 export default async function AlunosDoA320() {
   const [{ supabase }, cfg] = await Promise.all([getUser(), getConfig()]);
@@ -32,7 +32,7 @@ export default async function AlunosDoA320() {
     const pct = Math.round(((a + q + (s ? 1 : 0)) / (aulas.size + quizzes.size + 1)) * 100);
     return {
       id: l.id, nome: l.nome || l.apelido || l.email || "Sem nome", email: l.email, whatsapp: l.whatsapp, foto: avatarUrl(l.id, l.avatar_em) ?? null,
-      semFoto: cfg.foto_a320 && !l.avatar_em, bloqueado: l.status === "bloqueado", banido: l.banido, convidado: l.convidado, ciente: l.ciente_em, ultima: l.ultima,
+      semFoto: cfg.foto_a320 && !l.avatar_em, bloqueado: l.status === "bloqueado", banido: l.banido, convidado: l.convidado, comprou: !!l.comprou, ciente: l.ciente_em, ultima: l.ultima,
       aulas: a, quizzes: q, simulado: s ? `${l.acertos}/${l.total}` : null, pct,
     };
   });
@@ -49,7 +49,7 @@ export default async function AlunosDoA320() {
           <Secao titulo="Adicionar pessoas" sub="Alunos do site ou quem ainda não tem cadastro">
             <AdicionarA320 canais={canais} />
           </Secao>
-          <AlunosA320 alunos={alunos} totalAulas={aulas.size} totalQuizzes={quizzes.size} />
+          <AlunosA320 pago={cfg.a320_preco.pago === true} alunos={alunos} totalAulas={aulas.size} totalQuizzes={quizzes.size} />
           <ConvitesA320 convites={(conv ?? []) as ConviteA320[]} site={(process.env.NEXT_PUBLIC_SITE_URL || "https://cabincrew.com.br").replace(/\/$/, "")} />
         </>
       )}

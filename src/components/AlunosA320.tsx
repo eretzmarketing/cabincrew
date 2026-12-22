@@ -7,7 +7,7 @@ import AvatarAluno from "@/components/AvatarAluno";
 
 export type AlunoA320 = {
   id: string; nome: string; email: string | null; whatsapp: string | null; foto: string | null; semFoto: boolean; bloqueado: boolean; banido: boolean;
-  convidado: boolean; ciente: string | null; ultima: string | null; aulas: number; quizzes: number; simulado: string | null; pct: number;
+  convidado: boolean; comprou: boolean; ciente: string | null; ultima: string | null; aulas: number; quizzes: number; simulado: string | null; pct: number;
 };
 
 const FILTROS = [
@@ -27,7 +27,7 @@ const PERGUNTA: Record<AcaoA320, { titulo: string; texto: string; botao: string 
 };
 
 /** Quem está no curso: busca, filtros e ações para um ou vários alunos. */
-export default function AlunosA320({ alunos, totalAulas, totalQuizzes }: { alunos: AlunoA320[]; totalAulas: number; totalQuizzes: number }) {
+export default function AlunosA320({ alunos, totalAulas, totalQuizzes, pago }: { pago: boolean; alunos: AlunoA320[]; totalAulas: number; totalQuizzes: number }) {
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState("todos");
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
@@ -105,6 +105,7 @@ export default function AlunosA320({ alunos, totalAulas, totalQuizzes }: { aluno
                 <span className="flex flex-[0_1_170px] flex-wrap gap-1.5 text-[12px] font-semibold">
                   {a.bloqueado && <Selo cor="bg-brand-soft text-brand-deep">Bloqueado</Selo>}
                   {a.banido && <Selo cor="bg-brand-soft text-brand-deep">Banido do site</Selo>}
+                  {a.comprou && <Selo cor="bg-[#e5f6ec] text-[#0f6b3a]">Comprou</Selo>}
                   {a.convidado && <Selo cor="bg-[#e7efff] text-[#1d4ed8]">Adicionado por você</Selo>}
                   {a.semFoto && <Selo cor="bg-[#fff3e0] text-[#8a4b00]">Sem foto</Selo>}
                   {a.ciente ? <Selo cor="bg-[#e5f6ec] text-[#0f6b3a]">Ciente em {dia(a.ciente)}</Selo> : <Selo cor="bg-[#eceef3] text-ink-2">Aviso não confirmado</Selo>}
@@ -125,7 +126,7 @@ export default function AlunosA320({ alunos, totalAulas, totalQuizzes }: { aluno
         <div role="dialog" aria-modal="true" aria-labelledby="pedido" className="fixed inset-0 z-[70] flex items-center justify-center bg-[rgba(35,42,61,.6)] p-4" onClick={(e) => e.target === e.currentTarget && !enviando && setPedido(null)} onKeyDown={(e) => e.key === "Escape" && !enviando && setPedido(null)}>
           <div className="flex w-full max-w-[460px] flex-col gap-4 rounded-[22px] bg-white p-6">
             <h3 id="pedido" className="font-display text-xl font-extrabold">{PERGUNTA[pedido.acao].titulo}: {pedido.ids.length === 1 ? alunos.find((a) => a.id === pedido.ids[0])?.nome : `${pedido.ids.length} alunos`}</h3>
-            <p className="text-[15px] leading-relaxed text-ink-2">{pedido.ids.length === 1 ? "O aluno " : "Cada aluno "}{PERGUNTA[pedido.acao].texto}</p>
+            <p className="text-[15px] leading-relaxed text-ink-2">{pedido.ids.length === 1 ? "O aluno " : "Cada aluno "}{pago && pedido.acao === "remover" ? "sai desta lista, perde o progresso e perde o acesso, mesmo se tiver comprado. O dinheiro não é devolvido por aqui. Não dá para desfazer." : PERGUNTA[pedido.acao].texto}</p>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" autoFocus disabled={enviando} onClick={() => setPedido(null)} className="min-h-11 cursor-pointer rounded-full px-5 font-semibold hover:bg-soft">Cancelar</button>
               <button type="button" disabled={enviando} onClick={confirmar} className="min-h-11 cursor-pointer rounded-full bg-brand-strong px-6 font-bold text-white hover:bg-brand-deep disabled:opacity-60">{enviando ? "Aguarde…" : PERGUNTA[pedido.acao].botao}</button>

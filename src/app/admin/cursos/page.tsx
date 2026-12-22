@@ -54,7 +54,7 @@ export default async function CursosPage({ searchParams }: { searchParams: Promi
           return <Cartao key={c.slug} slug={c.slug} ativo={c.publicado} titulo={c.titulo} descricao={c.descricao} imagem={c.imagem} n={n}
             preco={v ? (v.ativo ? Number(v.preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Fora de venda") : undefined} />;
         })}
-        <Cartao slug="a320" ativo={cfg.a320_publicado} titulo={a320.titulo} descricao={a320.descricao} imagem={a320.imagem} preco="Grátis"
+        <Cartao slug="a320" ativo={cfg.a320_publicado} titulo={a320.titulo} descricao={a320.descricao} imagem={a320.imagem} preco={cfg.a320_preco.pago === true && venda.get("a320") ? Number(venda.get("a320")!.preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Grátis"}
           n={{ modulos: a320.modulos.length, aulas: aulas320.length, ocultos: a320.modulos.filter((m) => m.oculto).length + aulas320.filter((a) => a.oculta).length }} />
       </ul>
       <p className="rounded-2xl border border-line bg-white px-5 py-4 text-[15px] text-ink-2">

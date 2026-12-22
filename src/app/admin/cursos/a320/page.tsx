@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { alternarAulaA320, alternarModuloA320, excluirAulaA320 } from "@/app/cursos-actions";
-import { InfoA320Form, ModuloA320Form } from "@/components/AdminCursosForms";
+import { InfoA320Form, ModuloA320Form, PrecoA320Form } from "@/components/AdminCursosForms";
 import EnviarPacoteA320 from "@/components/EnviarPacoteA320";
 import { Acao, Excluir, LinhaAula, ModuloCaixa, Secao, Selo, SituacaoCurso, mini, miniLink } from "@/components/admin-curso-pecas";
 import { Chave, Numero, Titulo, btnSecundario } from "@/components/admin-ui";
@@ -20,6 +20,8 @@ export default async function AdminA320({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const [cfg, pacote, { supabase }] = await Promise.all([getConfig(), pacoteAtual(), getUser()]);
   const { data, error } = await supabase.rpc("admin_a320_resumo");
+  const { data: prod } = await supabase.from("produtos").select("preco, desconto_pix, dias_apos_conclusao, ativo, topicos").eq("slug", "a320").maybeSingle();
+  const pago = cfg.a320_preco.pago === true;
   const r = data as Resumo | null;
   const quando = pacote && new Date(pacote.instalado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
   const { curso, semSql } = await carregarA320(supabase, cfg);
@@ -37,13 +39,16 @@ export default async function AdminA320({ searchParams }: { searchParams: Promis
 
       {(semSql || sp.erro === "sql") && <p role="alert" className="rounded-2xl bg-[#fff3e0] px-5 py-4 font-semibold text-[#8a4b00]">Falta rodar o SQL 0098_a320_editor.sql no Supabase. Sem ele, não dá para editar as aulas e os quizzes.</p>}
 
-      <SituacaoCurso slug="a320" gratis ativo={cfg.a320_publicado} aviso={pacote ? undefined : "Envie o arquivo das aulas antes de ativar."} />
+      <SituacaoCurso slug="a320" gratis={!pago} ativo={cfg.a320_publicado} aviso={pacote ? undefined : "Envie o arquivo das aulas antes de ativar."} />
 
       <Secao titulo="Informações do curso" sub="Título, descrição e imagem de destaque" aberta>
         <InfoA320Form titulo={curso.titulo} descricao={curso.descricao} imagem={curso.imagem} capaTrocada={!!cfg.a320_capa} />
       </Secao>
 
-      <Secao titulo="Preço e acesso" sub={`Grátis${cfg.foto_a320 ? " · exige foto de perfil" : " · basta ter cadastro"}`}>
+      <Secao titulo="Preço e acesso" sub={`${pago && prod ? `${Number(prod.preco).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} · ${prod.ativo ? "à venda" : "a venda começa ao ativar o curso"}` : "Grátis"}${cfg.foto_a320 ? " · exige foto de perfil" : " · basta ter cadastro"}`}>
+        <PrecoA320Form pago={pago} p={prod ? { preco: Number(prod.preco), desconto_pix: Number(prod.desconto_pix), dias: prod.dias_apos_conclusao ?? 30, ativo: !!prod.ativo, topicos: (prod.topicos ?? []) as string[] } : null} />
+        {pago && cfg.crew_select_aberto && <p role="alert" className="mt-4 rounded-xl bg-[#fff3e0] px-4 py-3 text-[14px] font-semibold text-[#8a4b00]">A chave “Cursos liberados para todos, sem pagamento” está ligada. Enquanto isso, ninguém precisa pagar por este curso. <Link href="/admin/pagamentos" className="underline">Abrir Pagamentos</Link></p>}
+        <hr className="my-5 border-line" />
         <Chave chave="foto_a320" ligado={cfg.foto_a320} titulo="Exigir foto de perfil"
           descricao="Ligado: só estuda quem tem cadastro e foto. Quem está sem foto é levado para colocar a foto e volta para o curso. Desligado: basta ter cadastro." />
       </Secao>

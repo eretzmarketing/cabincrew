@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { excluirProduto } from "@/app/pagamentos-actions";
 import { Card, Titulo } from "@/components/admin-ui";
 import { NovoPlanoForm, ProdutoForm, type Plano } from "@/components/PagamentosForms";
@@ -16,7 +17,7 @@ export default async function ProdutosPage({ searchParams }: { searchParams: Pro
   const BASE = todosCursos.map((c) => c.slug);
   const lista = todosCursos.map((c) => [c.slug, c.titulo] as [string, string]);
   const { data, error } = await supabase.from("produtos").select("*").order("ordem").order("created_at");
-  const planos = ((data ?? []) as (Plano & { excluido?: boolean })[]).filter((p) => !p.excluido);
+  const planos = ((data ?? []) as (Plano & { excluido?: boolean })[]).filter((p) => !p.excluido && p.slug !== "a320"); // o A320 tem o preço no painel do curso
   const semColunas = !error && planos.length > 0 && !("excluido" in (data![0] as object));
 
   return (
@@ -36,6 +37,7 @@ export default async function ProdutosPage({ searchParams }: { searchParams: Pro
               <NovoPlanoForm cursos={lista} />
             </div>
           </details>
+          <p className="rounded-2xl border border-line bg-white px-5 py-4 text-[15px] text-ink-2">O preço da <strong>Familiarização A320</strong> fica no <Link href="/admin/cursos/a320" className="font-semibold text-navy underline underline-offset-4">painel do curso</Link>, em Preço e acesso.</p>
           {planos.map((p) => {
             const base = BASE.includes(p.slug);
             return (

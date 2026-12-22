@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/actions";
-import { A320, INTRODUCAO_A320, MODULOS_A320, type AjustesA320 } from "@/lib/a320";
+import { A320, INTRODUCAO_A320, cursoA320, MODULOS_A320, type AjustesA320 } from "@/lib/a320";
 import { quizOriginal, type QuizMudado } from "@/lib/a320-conteudo";
+import { getConfig } from "@/lib/config";
 import { CURSOS } from "@/lib/cursos";
 import { CURSOS_IDIOMA, type ProdutoIdioma } from "@/lib/cursos-idioma";
 import { cursoIdioma, infoCurso } from "@/lib/cursos-dados";
@@ -83,8 +84,27 @@ export async function salvarInfoA320(_: FormState, form: FormData): Promise<Form
   const ok = await gravarA320(supabase, "a320_ajustes", { ...a, titulo: titulo === A320.titulo ? "" : titulo, descricao: descricao === A320.descricao ? "" : descricao })
     && await gravarA320(supabase, "a320_capa", imagem === A320.imagem ? "" : imagem);
   if (!ok) return { erro: "Não foi possível salvar. Tente de novo." };
+  // o nome e a descrição do plano (Planos e checkout) acompanham o curso
+  await supabase.from("produtos").update({ nome: titulo, descricao, updated_at: new Date().toISOString() }).eq("slug", "a320");
   atualizarA320();
   return { ok: true, msg: "Informações salvas." };
+}
+
+/** Grátis ou pago. O banco grava tudo junto (plano + regra de acesso). */
+export async function salvarPrecoA320(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await admin();
+  const pago = form.get("tipo") === "pago";
+  const v = pago ? lerVenda(form) : null;
+  if (v && "erro" in v) return { erro: v.erro };
+  const cfg = await getConfig();
+  const c = cursoA320(cfg);
+  const { error } = await supabase.rpc("admin_a320_preco", v?.dados
+    ? { p_pago: true, p_nome: c.titulo, p_descricao: c.descricao, p_preco: v.dados.preco, p_desconto: v.dados.desconto_pix, p_dias: v.dados.dias_apos_conclusao, p_topicos: v.dados.topicos }
+    : { p_pago: false });
+  if (error) return { erro: /admin_a320_preco|schema cache/i.test(error.message) ? "Falta rodar o SQL 0100_a320_preco.sql no Supabase." : "Não foi possível salvar o preço." };
+  atualizarA320();
+  if (!pago) return { ok: true, msg: "Salvo ✓ O curso está grátis." };
+  return { ok: true, msg: cfg.a320_publicado ? "Salvo ✓ O curso está à venda na página Planos." : "Salvo ✓ A venda começa quando você ativar o curso." };
 }
 
 /** Aviso inicial do curso. Com o texto mudado, a narração original (que fala outro texto) deixa de aparecer. */
@@ -233,6 +253,9 @@ export async function alternarCurso(form: FormData) {
   const ativo = form.get("ativo") === "1";
   if (slug === "a320") {
     await supabase.from("configuracoes").upsert({ chave: "a320_publicado", valor: ativo, updated_at: new Date().toISOString() }, { onConflict: "chave" });
+    // pago: a venda acompanha a situação do curso
+    const { data } = await supabase.from("configuracoes").select("valor").eq("chave", "a320_preco").maybeSingle();
+    if ((data?.valor as { pago?: boolean } | null)?.pago) await supabase.from("produtos").update({ ativo, updated_at: new Date().toISOString() }).eq("slug", "a320");
     return atualizarA320();
   }
   const info = await infoCurso(slug);
@@ -506,7 +529,7 @@ function lerVenda(form: FormData) {
   const topicos = String(form.get("topicos") ?? "").split("\n").map((t) => t.trim()).filter(Boolean).slice(0, 12).map((t) => t.slice(0, 140));
   if (!Number.isFinite(preco) || preco < 1 || preco > 100000) return { erro: "Informe o preço (ex.: 197,00)." } as const;
   if (!Number.isFinite(desconto) || desconto < 0 || desconto > 50) return { erro: "O desconto no Pix vai de 0 a 50%." } as const;
-  if (!Number.isInteger(dias) || dias < 0 || dias > 3650) return { erro: "Os dias de acesso depois de concluir vão de 0 a 3650." } as const;
+  if (!Number.isInteger(dias) || dias < 0 || dias > 365) return { erro: "Os dias de acesso depois de concluir vão de 0 a 365." } as const;
   return { dados: { preco: Math.round(preco * 100) / 100, desconto_pix: desconto, dias_apos_conclusao: dias, topicos, ativo: form.get("ativo") === "on" } } as const;
 }
 

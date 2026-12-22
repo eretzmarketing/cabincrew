@@ -7,6 +7,7 @@ import { carregarA320 } from "@/lib/a320-conteudo";
 import { linkEntrarA320, linkFotoA320, situacaoA320 } from "@/lib/a320-gate";
 import { pacoteAtual } from "@/lib/a320-pacote";
 import { getConfig } from "@/lib/config";
+import { precoPor } from "@/lib/mercadopago";
 
 export const dynamic = "force-dynamic";
 
@@ -14,18 +15,21 @@ export async function generateMetadata(): Promise<Metadata> {
   const cfg = await getConfig();
   const c = cursoA320(cfg);
   return cfg.a320_publicado
-    ? { title: `${c.titulo}: curso grátis`, description: c.descricao, openGraph: { images: [c.imagem] } }
+    ? { title: cfg.a320_preco.pago === true ? c.titulo : `${c.titulo}: curso grátis`, description: c.descricao, openGraph: { images: [c.imagem] } }
     : { title: "Curso", robots: { index: false } };
 }
 
 const botao = "inline-flex min-h-12 items-center justify-center rounded-full bg-brand-strong px-7 font-display font-bold text-white hover:bg-brand-deep";
 
 export default async function CursoA320() {
-  const { supabase, user, estado, admin, cfg, cienteEm } = await situacaoA320();
+  const { supabase, user, estado, admin, cfg, cienteEm, pago } = await situacaoA320();
   if (estado === "oculto") notFound();
   if (estado === "bloqueado") redirect("/bloqueado");
   const { curso } = await carregarA320(supabase, cfg);
   const pacote = await pacoteAtual();
+  const { data: prod } = pago ? await supabase.from("produtos").select("preco, desconto_pix, ativo, topicos").eq("slug", "a320").maybeSingle() : { data: null };
+  const reais = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const vende = pago && !!prod?.ativo && (estado === "visitante" || estado === "comprar");
   const { data } = user ? await supabase.from("a320_progresso").select("item, acertos, total").eq("user_id", user.id) : { data: null };
   const r = resumoA320((data ?? []) as ItemA320[], curso.visiveis);
   const aberto = estado === "liberado" && !!pacote;
@@ -42,12 +46,20 @@ export default async function CursoA320() {
         <div className="mx-auto grid max-w-[1100px] items-center gap-8 px-6 py-10 md:grid-cols-[1.1fr_1fr] md:py-14">
           <div className="flex flex-col items-start gap-4">
             <h1 className="font-display text-[34px] leading-tight font-extrabold text-balance md:text-[46px]">{curso.titulo}</h1>
-            <p className="max-w-[52ch] whitespace-pre-line text-[17px] leading-relaxed text-[#d7dbe6]">{curso.descricao} É grátis.</p>
+            <p className="max-w-[52ch] whitespace-pre-line text-[17px] leading-relaxed text-[#d7dbe6]">{curso.descricao}{pago ? "" : " É grátis."}</p>
+            {vende && (
+              <p className="flex flex-col gap-0.5">
+                <strong className="font-display text-[30px] leading-none font-extrabold">{reais(Number(prod.preco))}</strong>
+                <span className="text-[15px] text-[#d7dbe6]">em até 12x no cartão{Number(prod.desconto_pix) > 0 ? ` ou ${reais(precoPor(Number(prod.preco), Number(prod.desconto_pix), "pix"))} no Pix` : ""}</span>
+              </p>
+            )}
             {estado === "visitante" ? (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
-                <Link href={linkEntrarA320("cadastro")} className={botao}>Criar conta grátis</Link>
+                <Link href={linkEntrarA320("cadastro", vende ? "/comprar/a320" : "/a320")} className={botao}>{pago ? "Criar conta e comprar" : "Criar conta grátis"}</Link>
                 <Link href={linkEntrarA320("entrar")} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Já tenho conta</Link>
               </div>
+            ) : estado === "comprar" ? (
+              vende ? <Link href="/comprar/a320" className={botao}>Comprar o curso</Link> : <p className="font-semibold">As vendas deste curso ainda não estão abertas.</p>
             ) : estado === "foto" ? (
               <div className="flex flex-col items-start gap-3 pt-1">
                 <p className="max-w-[46ch] font-semibold">Falta só a sua foto de perfil para liberar as aulas.</p>
@@ -77,6 +89,12 @@ export default async function CursoA320() {
         </div>
       </section>
 
+      {vende && ((prod.topicos ?? []) as string[]).length > 0 && (
+        <section className="mx-auto max-w-[1100px] px-6 pt-10 md:px-8">
+          <h2 className="pb-3 font-display text-[26px] font-extrabold">O que você recebe</h2>
+          <ul className="grid list-disc gap-x-10 gap-y-2 pl-5 text-[16px] text-ink-2 sm:grid-cols-2">{(prod.topicos as string[]).map((t) => <li key={t}>{t}</li>)}</ul>
+        </section>
+      )}
       <section className="mx-auto max-w-[1100px] px-4 pt-10 md:px-6">
         <h2 className="px-2 pb-4 font-display text-[26px] font-extrabold">Módulos</h2>
         {(aberto || estado === "introducao") && (

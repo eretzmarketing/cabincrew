@@ -129,3 +129,5 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   As mudanças entram na hora da entrega (`ajustarModulo`/`ajustarSimulado` em `a320-barra.ts`); narração e simulador só mudam com pacote novo.
 - Alunos do A320 (SQL 0099): `/admin/cursos/a320/alunos` (bloquear, resetar, remover, adicionar; convites por WhatsApp, SMS ou e-mail em `/a320/convite/<token>`), ações em `src/app/a320-actions.ts`.
   Tabela `a320_alunos` (status, convidado = entra mesmo com o curso desativado, "Estou ciente"). O curso só abre depois do aviso em `/a320/introducao` (texto em `INTRODUCAO_A320`, editável em `/admin/cursos/a320/introducao`).
+- Preço do A320 (SQL 0100): em `/admin/cursos/a320` › Preço e acesso (`PrecoA320Form` → RPC `admin_a320_preco`, grava `produtos.a320` + chave `a320_preco` {pago, desde}).
+  Pago: entra quem comprou (`acessos`), quem o admin adicionou/convidou e quem começou antes de `desde`; estado `comprar` em `a320-gate.ts`. Não entra em combos nem em Planos e preços do admin.

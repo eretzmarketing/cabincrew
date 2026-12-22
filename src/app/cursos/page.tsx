@@ -52,7 +52,7 @@ export default async function Cursos() {
               <span className="flex flex-1 flex-col gap-2 p-5">
                 <strong className="font-display text-xl leading-tight font-extrabold group-hover:text-brand-strong">{a320.titulo}</strong>
                 <span className="line-clamp-3 text-[15px] leading-relaxed text-ink-2">{a320.descricao}</span>
-                <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-[15px]"><strong className="text-[#0f6b3a]">Grátis</strong><span className="font-semibold">Conhecer →</span></span>
+                <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-[15px]">{cfg.a320_preco.pago === true ? <strong>{preco.has("a320") ? preco.get("a320")!.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Em breve"}</strong> : <strong className="text-[#0f6b3a]">Grátis</strong>}<span className="font-semibold">Conhecer →</span></span>
               </span>
             </Link>
           </li>
