@@ -10,7 +10,9 @@ Dono: Daniel. Fale com ele em **português do Brasil**, passo a passo e simples.
 
 ## Como entregar mudanças
 1. Banco: crie `supabase/migrations/00NN_nome.sql` (próximo número depois do último), que possa rodar mais de uma vez
-   (`if not exists`, `create or replace`, `on conflict`). Mande o arquivo para o Daniel rodar no **SQL Editor do Supabase**.
+   (`if not exists`, `create or replace`, `on conflict`). Combinado com o Daniel em 22/12/2026: se a conexão com o Supabase estiver disponível, quem roda é o Claude. Teste antes numa cópia,
+   explique em uma frase o que muda, espere o "sim" dele a CADA SQL (com destaque se apagar dados), rode e confira o resultado.
+   Sem a conexão, mande o arquivo para ele rodar no **SQL Editor do Supabase**.
    Cargas de conteúdo ficam em `supabase/importacao/`.
 2. Código: commit e push na `main` (GitHub `eretzmarketing/cabincrew`).
 3. Deploy: o Daniel cola no console da Hostinger:
