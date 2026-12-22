@@ -25,8 +25,16 @@ Branch `zernio-cc-assets` do repositório, pasta `zernio-cc-assets/anacN/`. URL:
 
 ## 4. Agendar no Zernio
 - Conta Instagram `cabincrewoficial`: accountId `6b04834cd85bd7f3bcf0c3f5`.
-- `POST https://zernio.com/api/v1/posts` com `{content, mediaItems:[{url, type:"image"}], platforms:[{platform:"instagram", accountId}],
-  scheduledFor:"AAAA-MM-DDT19:00:00", timezone:"America/Sao_Paulo", externalId:"cc-anacN-NN"}` e cabeçalho `Idempotency-Key` = externalId.
+- **API v2** (a v1 parou de ganhar novidades em 07/12/2026 e só recebe correções até 07/03/2027; guia: https://docs.zernio.com/resources/migrations/migrating-from-v1).
+  `POST https://api.zernio.com/v2/posts` com cabeçalhos `Authorization: Bearer <chave>` e `Idempotency-Key: cc-anacN-NN`
+  (chave nova por post; não reaproveitar chaves usadas na v1) e corpo
+  `{content, mediaItems:[{url, type:"image"}], platforms:[{platform:"instagram", accountId:"<id em texto>"}],
+  scheduledFor:"AAAA-MM-DDT19:00:00-03:00", timezone:"America/Sao_Paulo", externalId:"cc-anacN-NN"}`.
+  Regras da v2: data ISO com "T" e fuso com dois-pontos (-03:00); campo desconhecido dá `400 unknown_field`
+  (não mandar `crosspostingEnabled` nem `page`); ids vêm em `id` (não `_id`); listas usam `cursor`/`limit`;
+  publicar na hora responde `202` com `Location: /v2/jobs/{jobId}`. Antes de agendar um lote, testar 1 post
+  (ou `POST /v2/posts/validations`) e conferir os nomes dos campos na referência da v2.
+- Posts já agendados pela v1 (lote 2, 16/12/2026 a 14/01/2027) continuam valendo; não precisa refazer.
 - A rede do ambiente do Claude bloqueia zernio.com: as chamadas saem do navegador do app (página do zernio.com aberta).
 - A chave da API NÃO fica no código nem no chat. O Daniel entra no Zernio no navegador do app ou fornece a chave na hora
   e a troca depois.
