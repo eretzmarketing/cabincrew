@@ -2,6 +2,7 @@ import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { NextResponse, type NextRequest } from "next/server";
+import { cursoA320 } from "@/lib/a320";
 import { barraA320 } from "@/lib/a320-barra";
 import { linkEntrarA320, linkFotoA320, situacaoA320 } from "@/lib/a320-gate";
 import { arquivoA320 } from "@/lib/a320-pacote";
@@ -23,7 +24,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ cami
   const pasta = qual === "simulado" ? "simulado" : `modulo-${qual}`;
   const pagina = resto.length === 1 && resto[0] === "abrir";
 
-  const { estado } = await situacaoA320();
+  const { estado, admin, cfg } = await situacaoA320();
+  const curso = cursoA320(cfg);
+  if (!admin && curso.modulos.some((m) => m.oculto && String(m.n) === qual)) return pagina ? vai("/a320") : new Response("Não encontrado", { status: 404 });
   if (estado !== "liberado") {
     if (!pagina || estado === "oculto") return new Response("Não encontrado", { status: 404 });
     const aqui = `/a320/aula/${qual}/abrir`;
@@ -33,7 +36,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ cami
   if (pagina) {
     const a = await arquivoA320(`${pasta}/index.html`);
     if (!a) return vai("/a320");
-    const html = barraA320(await readFile(a.caminho, "utf8"), qual === "simulado" ? null : Number(qual));
+    const html = barraA320(await readFile(a.caminho, "utf8"), qual === "simulado" ? null : Number(qual), curso.visiveis);
     return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN" } });
   }
 

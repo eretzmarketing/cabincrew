@@ -1,12 +1,15 @@
-import { MODULOS_A320 } from "@/lib/a320";
+import type { ModuloA320 } from "@/lib/a320";
+
+const seguro = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /**
  * Trecho colocado nas páginas das aulas quando o site as entrega: barra "Voltar ao curso",
  * botão do próximo módulo e o registro do progresso (aula ouvida, quiz e simulado).
  * As páginas em si não conhecem o site; tudo é lido da tela.
  */
-export function barraA320(html: string, modulo: number | null) {
-  const prox = modulo === null ? null : modulo < 10 ? { href: `/a320/aula/${modulo + 1}/abrir`, texto: `Próximo: ${MODULOS_A320[modulo].titulo}` } : { href: "/a320/aula/simulado/abrir", texto: "Fazer o simulado final" };
+export function barraA320(html: string, modulo: number | null, visiveis: ModuloA320[]) {
+  const seguinte = modulo === null ? undefined : visiveis.find((m) => m.n > modulo);
+  const prox = modulo === null ? null : seguinte ? { href: `/a320/aula/${seguinte.n}/abrir`, texto: `Próximo: ${seguro(seguinte.titulo)}` } : { href: "/a320/aula/simulado/abrir", texto: "Fazer o simulado final" };
   const barra = `<style>
 .ccb{background:#1a2030;color:#fff;font:600 15px/1.2 Archivo,system-ui,sans-serif}.ccb div{max-width:1180px;margin:auto;padding:6px max(0px,env(safe-area-inset-left));display:flex;justify-content:space-between;gap:8px}
 .ccb{padding:0 max(5vw,16px)}.ccb a,.ccf a{color:inherit;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}.ccb a:hover{text-decoration:underline}
@@ -21,6 +24,7 @@ fetch('/a320/progresso',{method:'POST',headers:{'Content-Type':'application/json
 if(M){const au=document.getElementById('au');
 const aula=()=>[...document.querySelectorAll('#aulas button')].findIndex(b=>b.getAttribute('aria-pressed')==='true')+1;
 if(au)au.addEventListener('timeupdate',()=>{const n=aula();if(n>0&&n<6&&au.duration>5&&au.currentTime/au.duration>.92)grava('aula-'+M+'-'+n,null,null,'Aula '+n+' concluída')});
+const pedida=+new URLSearchParams(location.search).get('aula');if(pedida>1&&pedida<6)document.querySelectorAll('#aulas button')[pedida-1]?.click();
 const res=document.getElementById('res');
 if(res)new MutationObserver(()=>{const s=res.querySelector('strong');const m=s&&s.textContent.match(/^(\\d+)\\/10$/);if(m)grava('quiz-'+M,+m[1],10,'Quiz salvo: '+m[1]+' de 10')}).observe(res,{childList:true,subtree:true});
 }else{const q=document.getElementById('q');

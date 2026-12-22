@@ -24,13 +24,15 @@ export type Config = {
   foto_a320: boolean;
   /** Familiarização A320: imagem de capa enviada no painel (vazio = desenho padrão) */
   a320_capa: string;
+  /** Familiarização A320: textos e módulos mudados no painel (ver a320.ts) */
+  a320_ajustes: Record<string, unknown>;
   /** Simulados ANAC: pede a foto a partir deste simulado (0 = nunca) */
   foto_simulado_a_partir: number;
 };
 
 const PADRAO: Config = {
   forum_ativo: false, crew_select_aberto: true, manutencao: false, anac_para_todos: false, plus_cobrar: false,
-  foto_comentar: true, foto_reportar: true, foto_plus: true, embaralhar_alternativas: true, explicacoes_alunos: true, foto_ranking: true, a320_publicado: false, foto_a320: true, a320_capa: "", foto_simulado_a_partir: 0,
+  foto_comentar: true, foto_reportar: true, foto_plus: true, embaralhar_alternativas: true, explicacoes_alunos: true, foto_ranking: true, a320_publicado: false, foto_a320: true, a320_capa: "", a320_ajustes: {}, foto_simulado_a_partir: 0,
 };
 
 /** Chaves liga/desliga do site, lidas uma vez por requisição (funciona também para visitantes). */
@@ -41,6 +43,10 @@ export const getConfig = cache(async (): Promise<Config> => {
     if (!(chave in cfg)) return;
     if (typeof PADRAO[chave as keyof Config] === "string") {
       (cfg as Record<string, unknown>)[chave] = typeof valor === "string" ? valor : "";
+      return;
+    }
+    if (typeof PADRAO[chave as keyof Config] === "object") {
+      (cfg as Record<string, unknown>)[chave] = valor && typeof valor === "object" && !Array.isArray(valor) ? valor : {};
       return;
     }
     (cfg as Record<string, unknown>)[chave] = typeof PADRAO[chave as keyof Config] === "number"

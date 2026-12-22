@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { A320, resumoA320, type ItemA320 } from "@/lib/a320";
+import { cursoA320, resumoA320, type ItemA320 } from "@/lib/a320";
 import { linkEntrarA320, linkFotoA320, situacaoA320 } from "@/lib/a320-gate";
 import { pacoteAtual } from "@/lib/a320-pacote";
 import { getConfig } from "@/lib/config";
@@ -10,9 +10,10 @@ import { getConfig } from "@/lib/config";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { a320_publicado, a320_capa } = await getConfig();
-  return a320_publicado
-    ? { title: `${A320.titulo}: curso grátis`, description: A320.descricao, openGraph: { images: [a320_capa || A320.imagem] } }
+  const cfg = await getConfig();
+  const c = cursoA320(cfg);
+  return cfg.a320_publicado
+    ? { title: `${c.titulo}: curso grátis`, description: c.descricao, openGraph: { images: [c.imagem] } }
     : { title: "Curso", robots: { index: false } };
 }
 
@@ -22,9 +23,10 @@ export default async function CursoA320() {
   const { supabase, user, estado, admin, cfg } = await situacaoA320();
   if (estado === "oculto") notFound();
   if (estado === "bloqueado") redirect("/bloqueado");
+  const curso = cursoA320(cfg);
   const pacote = await pacoteAtual();
   const { data } = user ? await supabase.from("a320_progresso").select("item, acertos, total").eq("user_id", user.id) : { data: null };
-  const r = resumoA320((data ?? []) as ItemA320[]);
+  const r = resumoA320((data ?? []) as ItemA320[], curso.visiveis);
   const aberto = estado === "liberado" && !!pacote;
   const continuar = r.proximo ? `/a320/aula/${r.proximo}/abrir` : "/a320/aula/simulado/abrir";
 
@@ -38,8 +40,8 @@ export default async function CursoA320() {
       <section className="bg-navy text-white">
         <div className="mx-auto grid max-w-[1100px] items-center gap-8 px-6 py-10 md:grid-cols-[1.1fr_1fr] md:py-14">
           <div className="flex flex-col items-start gap-4">
-            <h1 className="font-display text-[34px] leading-tight font-extrabold text-balance md:text-[46px]">{A320.titulo}</h1>
-            <p className="max-w-[52ch] text-[17px] leading-relaxed text-[#d7dbe6]">Conheça o avião antes de entrar nele. Ouça as aulas, mexa nas portas e nos equipamentos no simulador e confira o que aprendeu. É grátis.</p>
+            <h1 className="font-display text-[34px] leading-tight font-extrabold text-balance md:text-[46px]">{curso.titulo}</h1>
+            <p className="max-w-[52ch] whitespace-pre-line text-[17px] leading-relaxed text-[#d7dbe6]">{curso.descricao} É grátis.</p>
             {estado === "visitante" ? (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
                 <Link href={linkEntrarA320("cadastro")} className={botao}>Criar conta grátis</Link>
@@ -65,7 +67,7 @@ export default async function CursoA320() {
             )}
           </div>
           <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-[20px]">
-            <Image src={cfg.a320_capa || A320.imagem} alt={cfg.a320_capa ? "" : "Ilustração do avião visto de lado, com as portas e as saídas destacadas"} fill priority sizes="(min-width: 768px) 500px, 100vw" className="object-cover" />
+            <Image src={curso.imagem} alt={cfg.a320_capa ? "" : "Ilustração do avião visto de lado, com as portas e as saídas destacadas"} fill priority sizes="(min-width: 768px) 500px, 100vw" className="object-cover" />
           </span>
         </div>
       </section>

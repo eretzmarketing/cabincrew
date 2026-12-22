@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/actions";
-import { A320 } from "@/lib/a320";
+import { A320, MODULOS_A320, type AjustesA320 } from "@/lib/a320";
 import { CURSOS } from "@/lib/cursos";
 import { CURSOS_IDIOMA, type ProdutoIdioma } from "@/lib/cursos-idioma";
 import { cursoIdioma, infoCurso } from "@/lib/cursos-dados";
@@ -50,18 +50,70 @@ export async function salvarInfoCurso(_: FormState, form: FormData): Promise<For
   return { ok: true, msg: "Informações salvas. Já aparecem no site." };
 }
 
-/** Capa do curso grátis Familiarização A320 (vazio = volta ao desenho padrão). */
-export async function salvarCapaA320(_: FormState, form: FormData): Promise<FormState> {
-  const { supabase } = await admin();
-  const enviada = form.get("padrao") === "1" ? "" : txt(form, "imagem", 300);
-  if (enviada && !imagemValida(enviada)) return { erro: "Escolha a imagem pelo botão “Trocar imagem”." };
-  const valor = enviada === A320.imagem ? "" : enviada;
+/* ------------------------------------------------------------------ Familiarização A320 (curso grátis) */
+
+const DESCRICAO_A320 = { a320_capa: "Familiarização A320: imagem de capa (vazio = desenho padrão)", a320_ajustes: "Familiarização A320: textos e módulos mudados no painel" };
+type Banco = Awaited<ReturnType<typeof admin>>["supabase"];
+
+async function gravarA320(supabase: Banco, chave: keyof typeof DESCRICAO_A320, valor: unknown) {
   const { error } = await supabase.from("configuracoes")
-    .upsert({ chave: "a320_capa", valor, descricao: "Familiarização A320: imagem de capa (vazio = desenho padrão)", updated_at: new Date().toISOString() }, { onConflict: "chave" });
-  if (error) return { erro: "Não foi possível salvar a capa." };
-  atualizar("a320");
+    .upsert({ chave, valor, descricao: DESCRICAO_A320[chave], updated_at: new Date().toISOString() }, { onConflict: "chave" });
+  return !error;
+}
+/** Lê direto do banco antes de mudar; null = falha na leitura (não grava por cima do que já existe). */
+async function lerAjustesA320(supabase: Banco): Promise<AjustesA320 | null> {
+  const { data, error } = await supabase.from("configuracoes").select("valor").eq("chave", "a320_ajustes").maybeSingle();
+  return error ? null : ((data?.valor ?? {}) as AjustesA320);
+}
+function atualizarA320() {
+  revalidatePath("/", "layout");
   revalidatePath("/admin/a320");
-  return { ok: true, msg: valor ? "Capa salva." : "Capa original de volta." };
+}
+
+/** Título, descrição e capa. Campo igual ao original não é guardado. */
+export async function salvarInfoA320(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await admin();
+  const titulo = txt(form, "titulo", 120);
+  const descricao = txt(form, "descricao", 1000);
+  const imagem = form.get("padrao") === "1" ? "" : txt(form, "imagem", 300);
+  if (titulo.length < 2) return { erro: "Informe o título do curso." };
+  if (imagem && !imagemValida(imagem)) return { erro: "Escolha a imagem pelo botão “Trocar imagem”." };
+  const a = await lerAjustesA320(supabase);
+  if (!a) return { erro: "Não foi possível salvar. Tente de novo." };
+  const ok = await gravarA320(supabase, "a320_ajustes", { ...a, titulo: titulo === A320.titulo ? "" : titulo, descricao: descricao === A320.descricao ? "" : descricao })
+    && await gravarA320(supabase, "a320_capa", imagem === A320.imagem ? "" : imagem);
+  if (!ok) return { erro: "Não foi possível salvar. Tente de novo." };
+  atualizarA320();
+  return { ok: true, msg: "Informações salvas." };
+}
+
+const moduloA320 = (form: FormData) => {
+  const n = int(form, "modulo");
+  return n >= 1 && n <= MODULOS_A320.length ? n : null;
+};
+
+export async function salvarModuloA320(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await admin();
+  const n = moduloA320(form);
+  const titulo = txt(form, "titulo", 120);
+  const resumo = txt(form, "resumo", 400);
+  if (!n) return { erro: "Módulo inválido." };
+  if (titulo.length < 2) return { erro: "Informe o título do módulo." };
+  const a = await lerAjustesA320(supabase);
+  const o = MODULOS_A320[n - 1];
+  const novo = a && { ...a, modulos: { ...a.modulos, [n]: { ...a.modulos?.[n], titulo: titulo === o.titulo ? "" : titulo, resumo: resumo === o.resumo ? "" : resumo } } };
+  if (!novo || !(await gravarA320(supabase, "a320_ajustes", novo))) return { erro: "Não foi possível salvar o módulo." };
+  atualizarA320();
+  return { ok: true, msg: "Módulo salvo." };
+}
+
+export async function alternarModuloA320(form: FormData) {
+  const { supabase } = await admin();
+  const n = moduloA320(form);
+  const a = n && await lerAjustesA320(supabase);
+  if (!n || !a) return;
+  await gravarA320(supabase, "a320_ajustes", { ...a, modulos: { ...a.modulos, [n]: { ...a.modulos?.[n], oculto: form.get("oculto") === "1" } } });
+  atualizarA320();
 }
 
 /* ------------------------------------------------------------------ Head Hunter: ordem e visibilidade */

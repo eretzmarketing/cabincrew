@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/actions";
-import { criarCurso, salvarAulaIdioma, salvarCapaA320, salvarInfoCurso, salvarModuloIdioma, salvarVendaCurso } from "@/app/cursos-actions";
+import { criarCurso, salvarAulaIdioma, salvarInfoA320, salvarModuloA320, salvarInfoCurso, salvarModuloIdioma, salvarVendaCurso } from "@/app/cursos-actions";
 
 const input = "min-h-12 w-full rounded-xl border border-[#c9cedb] bg-white px-3.5 text-[15px] font-normal text-navy placeholder:text-muted";
 const area = "w-full rounded-xl border border-[#c9cedb] bg-white p-3.5 text-[15px] leading-relaxed font-normal text-navy placeholder:text-muted";
@@ -107,18 +107,37 @@ export function CursoInfoForm({ slug, titulo, descricao, imagem, publicado }: { 
   );
 }
 
-/** Capa do curso Familiarização A320. */
-export function CapaA320Form({ imagem, trocada }: { imagem: string; trocada: boolean }) {
-  const [state, action] = useActionState(salvarCapaA320, undefined);
+/* ---------- Familiarização A320 ---------- */
+export function InfoA320Form({ titulo, descricao, imagem, capaTrocada }: { titulo: string; descricao: string; imagem: string; capaTrocada: boolean }) {
+  const [state, action] = useActionState(salvarInfoA320, undefined);
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <CampoImagem key={imagem} name="imagem" inicial={imagem} rotulo="Capa do curso" proporcao="aspect-[16/10]" />
-      <p className={dica}>Use uma imagem deitada, com o principal no centro. Ela aparece no topo do curso, em Cursos e quando alguém compartilha o link.</p>
+    <form action={action} className="flex flex-col gap-5">
+      <label className={label}>Título do curso
+        <input name="titulo" required maxLength={120} defaultValue={titulo} className={input} />
+      </label>
+      <label className={label}>Descrição
+        <span className={dica}>Aparece no topo do curso, em Cursos e em Minha conta.</span>
+        <textarea name="descricao" rows={4} maxLength={1000} defaultValue={descricao} className={area} />
+      </label>
+      <CampoImagem key={imagem} name="imagem" inicial={imagem} proporcao="aspect-[16/10]" />
       <Aviso state={state} />
       <div className="flex flex-wrap items-center gap-3">
-        <Salvar>Salvar capa</Salvar>
-        {trocada && <button type="submit" name="padrao" value="1" className="min-h-11 cursor-pointer rounded-full px-4 text-[15px] font-semibold text-navy underline underline-offset-4 hover:bg-soft">Voltar à capa original</button>}
+        <Salvar>Salvar informações</Salvar>
+        {capaTrocada && <button type="submit" name="padrao" value="1" className="min-h-11 cursor-pointer rounded-full px-4 text-[15px] font-semibold text-navy underline underline-offset-4 hover:bg-soft">Voltar à capa original</button>}
       </div>
+    </form>
+  );
+}
+
+export function ModuloA320Form({ n, titulo, resumo }: { n: number; titulo: string; resumo: string }) {
+  const [state, action] = useActionState(salvarModuloA320, undefined);
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="modulo" value={n} />
+      <label className={label}>Título<input name="titulo" required maxLength={120} defaultValue={titulo} className={input} /></label>
+      <label className={label}>Resumo<textarea name="resumo" rows={2} maxLength={400} defaultValue={resumo} className={area} /></label>
+      <Aviso state={state} />
+      <div><Salvar>Salvar módulo</Salvar></div>
     </form>
   );
 }

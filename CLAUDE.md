@@ -119,7 +119,7 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
 - Notificações do aluno (SQL 0078): tabela `notificacoes` (sininho no topo, `/conta/notificacoes`, lidas via RPC `marcar_notificacoes_lidas`).
   Admin cria com insert (RLS is_admin). Resposta de questão reportada (`resolverReporte`) avisa no painel + WhatsApp/SMS (aviso `reporte_respondido`) + e-mail.
 - Curso grátis Familiarização A320 (SQL 0097): `/a320` (10 módulos + simulado final; estrutura em `src/lib/a320.ts`, regras de acesso em `src/lib/a320-gate.ts`).
-  Só cadastrado com foto (chave `foto_a320`); chave `a320_publicado` (padrão desligado = só admin vê); capa trocável no painel (chave `a320_capa`, vazio = `/img/a320.jpg`). Painel `/admin/a320`.
+  Só cadastrado com foto (chave `foto_a320`); chave `a320_publicado` (padrão desligado = só admin vê); capa trocável no painel (chave `a320_capa`, vazio = `/img/a320.jpg`); título, descrição e título/resumo/ocultar de cada módulo em `a320_ajustes` (só o que difere do original; use sempre `cursoA320(cfg)`). Painel `/admin/a320`.
   O CONTEÚDO (páginas, narrações, vídeos) NÃO fica no GitHub, que é público: vai no pacote `curso-a320.dat`, enviado em `/admin/a320` em partes de 4 MB e guardado
   em `~/cursos-interativos` (`src/lib/a320-pacote.ts`). Entregue por `/a320/aula/<módulo|simulado>/abrir` com a mesma trava de acesso; a barra "Voltar ao curso" e o
   registro de progresso são colocados na hora da entrega (`src/lib/a320-barra.ts`), gravando em `a320_progresso` via RPC `a320_registrar`.
