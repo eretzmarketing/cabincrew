@@ -185,7 +185,7 @@ export async function excluirAula(form: FormData) {
 export async function alterarConfig(form: FormData) {
   const { supabase } = await admin();
   const chave = String(form.get("chave"));
-  if (!["forum_ativo", "crew_select_aberto", "manutencao", "anac_para_todos", "plus_cobrar", "foto_comentar", "foto_reportar", "foto_plus", "foto_ranking", "embaralhar_alternativas", "explicacoes_alunos"].includes(chave)) return;
+  if (!["forum_ativo", "crew_select_aberto", "manutencao", "anac_para_todos", "plus_cobrar", "foto_comentar", "foto_reportar", "foto_plus", "foto_ranking", "embaralhar_alternativas", "explicacoes_alunos", "a320_publicado", "foto_a320"].includes(chave)) return;
   // upsert: chaves novas (ex.: embaralhar_alternativas) passam a existir no 1º clique
   await supabase
     .from("configuracoes")

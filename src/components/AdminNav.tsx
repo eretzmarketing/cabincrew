@@ -20,6 +20,7 @@ export const GRUPOS: Grupo[] = [
       { href: "/admin/cursos/head-hunter", label: "Head Hunter" },
       { href: "/admin/cursos/english", label: "Flight Attendant English" },
       { href: "/admin/cursos/spanish", label: "Flight Attendant Spanish" },
+      { href: "/admin/a320", label: "Familiarização A320" },
     ],
   },
   {

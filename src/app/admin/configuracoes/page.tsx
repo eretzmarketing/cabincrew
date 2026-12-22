@@ -55,6 +55,8 @@ export default async function ConfiguracoesPage() {
           descricao="Ligado: só reporta erro em questão quem tem foto de perfil. Ajuda a evitar contas falsas enviando reportes." />
         <Chave chave="foto_ranking" ligado={cfg.foto_ranking} titulo="Exigir foto para aparecer no ranking"
           descricao="Ligado: quem está sem foto não aparece no ranking para os outros (ele continua vendo a própria posição)." />
+        <Chave chave="foto_a320" ligado={cfg.foto_a320} titulo="Exigir foto no curso Familiarização A320"
+          descricao="Ligado: só estuda quem tem cadastro e foto de perfil. Quem está sem foto é levado para colocar a foto e volta para o curso." />
         <form action={alterarFotoSimulados} className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex max-w-[560px] flex-col gap-1">
             <label htmlFor="foto-simulados" className="font-display text-[17px] font-bold">Exigir foto nos Simulados ANAC a partir do simulado nº</label>

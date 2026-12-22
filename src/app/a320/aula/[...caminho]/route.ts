@@ -1,0 +1,54 @@
+import { createReadStream } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { Readable } from "node:stream";
+import { NextResponse, type NextRequest } from "next/server";
+import { barraA320 } from "@/lib/a320-barra";
+import { linkEntrarA320, linkFotoA320, situacaoA320 } from "@/lib/a320-gate";
+import { arquivoA320 } from "@/lib/a320-pacote";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const MIME: Record<string, string> = { mp3: "audio/mpeg", mp4: "video/mp4", jpg: "image/jpeg", woff2: "font/woff2" };
+const vai = (url: string) => new NextResponse(null, { status: 307, headers: { Location: url, "Cache-Control": "private, no-store" } });
+
+/**
+ * Páginas, narrações e vídeos do curso A320. Endereços: /a320/aula/<1-10|simulado>/abrir e, ao lado dela, audio/… e video/….
+ * Só para quem tem cadastro e foto de perfil (ver a320-gate.ts), inclusive os arquivos.
+ */
+export async function GET(req: NextRequest, { params }: { params: Promise<{ caminho: string[] }> }) {
+  const { caminho } = await params;
+  const [qual, ...resto] = caminho;
+  if (!/^(10|[1-9]|simulado)$/.test(qual)) return new Response("Não encontrado", { status: 404 });
+  const pasta = qual === "simulado" ? "simulado" : `modulo-${qual}`;
+  const pagina = resto.length === 1 && resto[0] === "abrir";
+
+  const { estado } = await situacaoA320();
+  if (estado !== "liberado") {
+    if (!pagina || estado === "oculto") return new Response("Não encontrado", { status: 404 });
+    const aqui = `/a320/aula/${qual}/abrir`;
+    return vai(estado === "visitante" ? linkEntrarA320("cadastro", aqui) : estado === "bloqueado" ? "/bloqueado" : linkFotoA320(aqui));
+  }
+
+  if (pagina) {
+    const a = await arquivoA320(`${pasta}/index.html`);
+    if (!a) return vai("/a320");
+    const html = barraA320(await readFile(a.caminho, "utf8"), qual === "simulado" ? null : Number(qual));
+    return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN" } });
+  }
+
+  const nome = `${pasta}/${resto.join("/")}`;
+  const mime = MIME[nome.match(/\.([a-z0-9]+)$/)?.[1] ?? ""];
+  const a = mime ? await arquivoA320(nome) : null;
+  if (!a) return new Response("Não encontrado", { status: 404 });
+  const base = { "Content-Type": mime, "Cache-Control": "private, max-age=86400", "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex" };
+  const corpo = (o?: { start: number; end: number }) => Readable.toWeb(createReadStream(a.caminho, o)) as ReadableStream;
+  const range = req.headers.get("range")?.match(/^bytes=(\d*)-(\d*)$/);
+  if (range && (range[1] || range[2])) {
+    const inicio = Math.max(0, range[1] ? Number(range[1]) : a.tamanho - Number(range[2]));
+    const fim = Math.min(range[1] && range[2] ? Number(range[2]) : a.tamanho - 1, a.tamanho - 1);
+    if (inicio > fim) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${a.tamanho}` } });
+    return new Response(corpo({ start: inicio, end: fim }), { status: 206, headers: { ...base, "Content-Range": `bytes ${inicio}-${fim}/${a.tamanho}`, "Content-Length": String(fim - inicio + 1) } });
+  }
+  return new Response(corpo(), { headers: { ...base, "Content-Length": String(a.tamanho) } });
+}

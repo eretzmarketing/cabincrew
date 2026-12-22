@@ -18,13 +18,17 @@ export type Config = {
   /** desligado: o aluno só vê as explicações marcadas como revisadas */
   explicacoes_alunos: boolean;
   foto_ranking: boolean;
+  /** Curso Familiarização A320: visível para os alunos (desligado = só o admin vê) */
+  a320_publicado: boolean;
+  /** Familiarização A320 só para quem tem foto de perfil */
+  foto_a320: boolean;
   /** Simulados ANAC: pede a foto a partir deste simulado (0 = nunca) */
   foto_simulado_a_partir: number;
 };
 
 const PADRAO: Config = {
   forum_ativo: false, crew_select_aberto: true, manutencao: false, anac_para_todos: false, plus_cobrar: false,
-  foto_comentar: true, foto_reportar: true, foto_plus: true, embaralhar_alternativas: true, explicacoes_alunos: true, foto_ranking: true, foto_simulado_a_partir: 0,
+  foto_comentar: true, foto_reportar: true, foto_plus: true, embaralhar_alternativas: true, explicacoes_alunos: true, foto_ranking: true, a320_publicado: false, foto_a320: true, foto_simulado_a_partir: 0,
 };
 
 /** Chaves liga/desliga do site, lidas uma vez por requisição (funciona também para visitantes). */

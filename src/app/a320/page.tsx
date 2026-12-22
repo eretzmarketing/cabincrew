@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { A320, resumoA320, type ItemA320 } from "@/lib/a320";
+import { linkEntrarA320, linkFotoA320, situacaoA320 } from "@/lib/a320-gate";
+import { pacoteAtual } from "@/lib/a320-pacote";
+import { getConfig } from "@/lib/config";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { a320_publicado } = await getConfig();
+  return a320_publicado
+    ? { title: `${A320.titulo}: curso grátis`, description: A320.descricao, openGraph: { images: [A320.imagem] } }
+    : { title: "Curso", robots: { index: false } };
+}
+
+const botao = "inline-flex min-h-12 items-center justify-center rounded-full bg-brand-strong px-7 font-display font-bold text-white hover:bg-brand-deep";
+
+export default async function CursoA320() {
+  const { supabase, user, estado, admin, cfg } = await situacaoA320();
+  if (estado === "oculto") notFound();
+  if (estado === "bloqueado") redirect("/bloqueado");
+  const pacote = await pacoteAtual();
+  const { data } = user ? await supabase.from("a320_progresso").select("item, acertos, total").eq("user_id", user.id) : { data: null };
+  const r = resumoA320((data ?? []) as ItemA320[]);
+  const aberto = estado === "liberado" && !!pacote;
+  const continuar = r.proximo ? `/a320/aula/${r.proximo}/abrir` : "/a320/aula/simulado/abrir";
+
+  return (
+    <main className="bg-soft pb-20">
+      {admin && !cfg.a320_publicado && (
+        <p role="status" className="bg-[#fff3e0] px-6 py-3 text-center text-[15px] font-semibold text-[#8a4b00]">
+          Curso escondido: só administradores veem esta página. <Link href="/admin/a320" className="underline">Abrir o painel do curso</Link>
+        </p>
+      )}
+      <section className="bg-navy text-white">
+        <div className="mx-auto grid max-w-[1100px] items-center gap-8 px-6 py-10 md:grid-cols-[1.1fr_1fr] md:py-14">
+          <div className="flex flex-col items-start gap-4">
+            <h1 className="font-display text-[34px] leading-tight font-extrabold text-balance md:text-[46px]">{A320.titulo}</h1>
+            <p className="max-w-[52ch] text-[17px] leading-relaxed text-[#d7dbe6]">Conheça o avião antes de entrar nele. Ouça as aulas, mexa nas portas e nos equipamentos no simulador e confira o que aprendeu. É grátis.</p>
+            {estado === "visitante" ? (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
+                <Link href={linkEntrarA320("cadastro")} className={botao}>Criar conta grátis</Link>
+                <Link href={linkEntrarA320("entrar")} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Já tenho conta</Link>
+              </div>
+            ) : estado === "foto" ? (
+              <div className="flex flex-col items-start gap-3 pt-1">
+                <p className="max-w-[46ch] font-semibold">Falta só a sua foto de perfil para liberar as aulas.</p>
+                <Link href={linkFotoA320()} className={botao}>Colocar foto</Link>
+              </div>
+            ) : aberto ? (
+              <div className="flex w-full max-w-[440px] flex-col items-start gap-4 pt-1">
+                {r.feitos > 0 && (
+                  <div className="flex w-full flex-col gap-1.5">
+                    <span className="text-[15px]">{r.pct}% do curso concluído</span>
+                    <span className="h-2 rounded-full bg-white/20" aria-hidden="true"><span className="block h-2 rounded-full bg-[#ff5a7a]" style={{ width: `${r.pct}%` }} /></span>
+                  </div>
+                )}
+                <Link href={continuar} prefetch={false} className={botao}>{r.feitos === 0 ? "Começar o curso" : r.proximo ? `Continuar no módulo ${r.proximo}` : r.simulado ? "Refazer o simulado final" : "Fazer o simulado final"}</Link>
+              </div>
+            ) : (
+              <p className="font-semibold">{admin ? <Link href="/admin/a320" className="underline">Envie o conteúdo do curso no painel</Link> : "As aulas estão sendo atualizadas. Volte em alguns minutos."}</p>
+            )}
+          </div>
+          <Image src={A320.imagem} alt="Ilustração do avião visto de lado, com as portas e as saídas destacadas" width={1200} height={750} priority className="h-auto w-full rounded-[20px]" />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1100px] px-4 pt-10 md:px-6">
+        <h2 className="px-2 pb-4 font-display text-[26px] font-extrabold">Módulos</h2>
+        <ol className="overflow-hidden rounded-[20px] border border-line bg-white">
+          {r.modulos.map((m) => {
+            const ouvidas = m.ouvidas.filter(Boolean).length;
+            const texto = (
+              <>
+                <span className="w-9 shrink-0 font-display text-[26px] leading-none font-extrabold text-brand-strong tabular-nums" aria-hidden="true">{m.n}</span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <strong className="font-display text-[19px] leading-tight">{m.titulo}</strong>
+                  <span className="text-[15px] leading-relaxed text-ink-2">{m.resumo}</span>
+                </span>
+                {aberto && (
+                  <span className={`basis-full pl-[52px] text-[14px] font-semibold sm:basis-auto sm:pl-0 sm:text-right ${m.completo ? "text-[#0f6b3a]" : "text-ink-2"}`}>
+                    {m.completo ? `Concluído, quiz ${m.quiz!.acertos}/10` : ouvidas || m.quiz ? `${ouvidas} de 5 aulas${m.quiz ? `, quiz ${m.quiz.acertos}/10` : ""}` : "Abrir →"}
+                  </span>
+                )}
+              </>
+            );
+            const linha = "flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-5 sm:flex-nowrap sm:gap-x-5 md:px-7";
+            return (
+              <li key={m.n} className="border-b border-line last:border-b-0">
+                {aberto ? <Link href={`/a320/aula/${m.n}/abrir`} prefetch={false} className={`${linha} hover:bg-soft`}>{texto}</Link> : (
+                  <details className="group">
+                    <summary className={`${linha} cursor-pointer list-none hover:bg-soft [&::-webkit-details-marker]:hidden`}>{texto}<span className="hidden text-[14px] font-semibold text-ink-2 sm:inline"><span className="group-open:hidden">Ver aulas</span><span className="hidden group-open:inline">Fechar</span></span></summary>
+                    <ul className="flex flex-col gap-1.5 px-5 pb-5 pl-[72px] text-[15px] text-ink-2 md:pl-[84px]">{m.aulas.map((a) => <li key={a}>{a}</li>)}</ul>
+                  </details>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-navy px-6 py-6 text-white md:px-8">
+          <div className="flex max-w-[56ch] flex-col gap-1">
+            <h2 className="font-display text-[22px] font-extrabold">Simulado final</h2>
+            <p className="text-[15px] text-[#d7dbe6]">{r.simulado ? `Seu melhor resultado: ${r.simulado.acertos} de ${r.simulado.total}.` : "Perguntas de todos os módulos, com correção na hora e o que revisar no fim."}</p>
+          </div>
+          {aberto && <Link href="/a320/aula/simulado/abrir" prefetch={false} className="inline-flex min-h-11 items-center rounded-full border-2 border-white/50 px-6 font-semibold hover:bg-white hover:text-navy">{r.simulado ? "Refazer" : "Abrir simulado"}</Link>}
+        </div>
+        <p className="max-w-[85ch] px-2 pt-6 text-[14px] leading-relaxed text-ink-2">Material educativo independente da Cabin Crew, sem vínculo com companhias aéreas ou com a Airbus. Não substitui o treinamento obrigatório da empresa. Na operação, vale sempre o manual e o checklist vigentes da sua companhia.</p>
+      </section>
+    </main>
+  );
+}

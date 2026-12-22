@@ -12,6 +12,8 @@ import ExcluirContaForm from "@/components/ExcluirContaForm";
 import { NovaSenhaForm, PerfilForm } from "@/components/forms";
 import { CURSOS_CERT } from "@/lib/certificados";
 import { FORMAS, STATUS_COMPRA } from "@/lib/compras";
+import { A320 } from "@/lib/a320";
+import { getConfig } from "@/lib/config";
 import { nomesCursos } from "@/lib/cursos-dados";
 import { resumoAluno, type CursoAluno } from "@/lib/painel-aluno";
 import { avatarUrl, getUser } from "@/lib/supabase/server";
@@ -99,6 +101,7 @@ export default async function ContaPage({ searchParams }: { searchParams: Promis
     supabase.from("loja_pedidos").select("id, status, total, criado_em").eq("user_id", user.id).neq("status", "aguardando").order("criado_em", { ascending: false }),
     supabase.from("tickets").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "aberto").eq("aguardando", "aluno"),
   ]);
+  const { a320_publicado } = await getConfig();
   const meus = r.cursos.filter((c) => c.situacao !== "sem");
   const outros = r.cursos.filter((c) => c.situacao === "sem");
   const pedidos = (pedidosLoja ?? []) as { id: number; status: string; total: number | null; criado_em: string }[];
@@ -110,7 +113,7 @@ export default async function ContaPage({ searchParams }: { searchParams: Promis
     <section id="foto" className="flex scroll-mt-6 flex-col gap-4 rounded-[20px] border border-line bg-white p-6">
       <div className="flex flex-col gap-1">
         <h2 className="font-display text-xl font-bold">Foto de perfil</h2>
-        <p className="text-[15px] text-ink-2">Obrigatória para usar o Head Hunter, comentar as questões e aparecer no ranking.</p>
+        <p className="text-[15px] text-ink-2">Obrigatória para usar o Head Hunter e outros cursos, comentar as questões e aparecer no ranking.</p>
       </div>
       <AvatarForm atual={avatarUrl(user.id, profile.avatar_em)} iniciais={iniciais} obrigatoria={precisaFoto} />
       {profile.avatar_em && voltar && (
@@ -166,6 +169,14 @@ export default async function ContaPage({ searchParams }: { searchParams: Promis
               <span className="text-[14px] text-ink-2">Treine para a prova teórica quantas vezes quiser, com gabarito comentado.</span>
               <Link href="/simulados-anac" className="mt-auto inline-flex min-h-11 items-center justify-center rounded-full bg-brand-strong px-4 font-display font-bold text-white hover:bg-brand-deep">Fazer simulado</Link>
             </li>
+            {a320_publicado && (
+              <li className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-5">
+                <span className="self-start rounded-full bg-[#e5f6ec] px-2.5 py-1 text-[12px] font-bold text-[#0f6b3a]">Grátis na sua conta</span>
+                <strong className="font-display text-[17px] leading-snug">{A320.titulo}</strong>
+                <span className="text-[14px] text-ink-2">{A320.descricao}</span>
+                <Link href="/a320" className="mt-auto inline-flex min-h-11 items-center justify-center rounded-full bg-brand-strong px-4 font-display font-bold text-white hover:bg-brand-deep">Abrir curso</Link>
+              </li>
+            )}
           </ul>
           {outros.length > 0 && (
             <>
