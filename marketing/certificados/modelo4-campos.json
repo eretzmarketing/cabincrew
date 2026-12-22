@@ -1,0 +1,72 @@
+[
+ {
+  "id": "nome",
+  "tipo": "nome",
+  "texto": "{nome}",
+  "x": 47,
+  "y": 42,
+  "tamanho": 5.6,
+  "cor": "#232a3d",
+  "fonte": "manuscrita",
+  "negrito": false,
+  "alinhamento": "center",
+  "largura": 70,
+  "visivel": true
+ },
+ {
+  "id": "curso",
+  "tipo": "curso",
+  "texto": "concluiu o curso {curso}",
+  "x": 47,
+  "y": 55,
+  "tamanho": 1.9,
+  "cor": "#232a3d",
+  "fonte": "texto",
+  "negrito": false,
+  "alinhamento": "center",
+  "largura": 70,
+  "visivel": true
+ },
+ {
+  "id": "data",
+  "tipo": "data",
+  "texto": "Concluído em {data}",
+  "x": 47,
+  "y": 63,
+  "tamanho": 1.5,
+  "cor": "#232a3d",
+  "fonte": "texto",
+  "negrito": false,
+  "alinhamento": "center",
+  "largura": 50,
+  "visivel": true
+ },
+ {
+  "id": "nota",
+  "tipo": "nota",
+  "texto": "Aproveitamento: {nota}%",
+  "x": 47,
+  "y": 68,
+  "tamanho": 1.2,
+  "cor": "#6b7287",
+  "fonte": "texto",
+  "negrito": false,
+  "alinhamento": "center",
+  "largura": 40,
+  "visivel": true
+ },
+ {
+  "id": "codigo",
+  "tipo": "codigo",
+  "texto": "Código {codigo} · verifique em {link}",
+  "x": 47,
+  "y": 94,
+  "tamanho": 0.85,
+  "cor": "#8a90a0",
+  "fonte": "texto",
+  "negrito": false,
+  "alinhamento": "center",
+  "largura": 60,
+  "visivel": true
+ }
+]
