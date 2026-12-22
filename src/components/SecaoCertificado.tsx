@@ -8,15 +8,15 @@ import { getUser } from "@/lib/supabase/server";
 
 /** Certificado no painel do curso: ligar, regra para receber e link para a arte. Igual em todos os cursos. */
 export default async function SecaoCertificado({ slug }: { slug: string }) {
-  const s = await situacaoCertificado(slug);
-  if (!s || s === "sem-sql") return (
-    <Secao titulo="Certificado" sub="Falta rodar o SQL 0101"><p className="text-[15px]">Rode o SQL <strong>0101_certificado_regras.sql</strong> no Supabase para escolher quando o aluno recebe o certificado.</p></Secao>
-  );
   const { supabase } = await getUser();
-  const [{ count }, { data: mod }] = await Promise.all([
+  const [s, { count }, { data: mod }] = await Promise.all([
+    situacaoCertificado(slug),
     supabase.from("certificados").select("codigo", { count: "exact", head: true }).eq("curso", slug).eq("revogado", false),
     supabase.from("certificado_modelos").select("imagem").eq("curso", slug).maybeSingle(),
   ]);
+  if (!s || s === "sem-sql") return (
+    <Secao titulo="Certificado" sub="Falta rodar o SQL 0101"><p className="text-[15px]">Rode o SQL <strong>0101_certificado_regras.sql</strong> no Supabase para escolher quando o aluno recebe o certificado.</p></Secao>
+  );
   const regra = s.modo === "jornada" ? "ao concluir a jornada" : s.modo === "progresso" ? `com ${s.min_progresso}% do curso` : s.modo === "prova" ? `com ${s.min_nota}% na prova final` : `com ${s.min_progresso}% do curso e ${s.min_nota}% na prova final`;
   return (
     <Secao titulo="Certificado" sub={s.ativo ? `Ligado · ${regra}` : "Desligado"}>

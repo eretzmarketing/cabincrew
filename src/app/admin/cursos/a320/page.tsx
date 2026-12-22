@@ -20,12 +20,14 @@ type Resumo = { alunos: number; aulas: number; quizzes: number; simulados: numbe
 export default async function AdminA320({ searchParams }: { searchParams: Promise<{ erro?: string; editar?: string }> }) {
   const sp = await searchParams;
   const [cfg, pacote, { supabase }] = await Promise.all([getConfig(), pacoteAtual(), getUser()]);
-  const { data, error } = await supabase.rpc("admin_a320_resumo");
-  const { data: prod } = await supabase.from("produtos").select("preco, desconto_pix, dias_apos_conclusao, ativo, topicos").eq("slug", "a320").maybeSingle();
+  const [{ data, error }, { data: prod }, { curso, semSql }] = await Promise.all([
+    supabase.rpc("admin_a320_resumo"),
+    supabase.from("produtos").select("preco, desconto_pix, dias_apos_conclusao, ativo, topicos").eq("slug", "a320").maybeSingle(),
+    carregarA320(supabase, cfg),
+  ]);
   const pago = cfg.a320_preco.pago === true;
   const r = data as Resumo | null;
   const quando = pacote && new Date(pacote.instalado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
-  const { curso, semSql } = await carregarA320(supabase, cfg);
   return (
     <>
       <Link href="/admin/cursos" className="text-sm font-semibold text-muted hover:text-navy">← Todos os cursos</Link>
