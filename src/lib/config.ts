@@ -22,13 +22,15 @@ export type Config = {
   a320_publicado: boolean;
   /** Familiarização A320 só para quem tem foto de perfil */
   foto_a320: boolean;
+  /** Familiarização A320: imagem de capa enviada no painel (vazio = desenho padrão) */
+  a320_capa: string;
   /** Simulados ANAC: pede a foto a partir deste simulado (0 = nunca) */
   foto_simulado_a_partir: number;
 };
 
 const PADRAO: Config = {
   forum_ativo: false, crew_select_aberto: true, manutencao: false, anac_para_todos: false, plus_cobrar: false,
-  foto_comentar: true, foto_reportar: true, foto_plus: true, embaralhar_alternativas: true, explicacoes_alunos: true, foto_ranking: true, a320_publicado: false, foto_a320: true, foto_simulado_a_partir: 0,
+  foto_comentar: true, foto_reportar: true, foto_plus: true, embaralhar_alternativas: true, explicacoes_alunos: true, foto_ranking: true, a320_publicado: false, foto_a320: true, a320_capa: "", foto_simulado_a_partir: 0,
 };
 
 /** Chaves liga/desliga do site, lidas uma vez por requisição (funciona também para visitantes). */
@@ -37,6 +39,10 @@ export const getConfig = cache(async (): Promise<Config> => {
   const cfg = { ...PADRAO };
   const aplicar = (chave: string, valor: unknown) => {
     if (!(chave in cfg)) return;
+    if (typeof PADRAO[chave as keyof Config] === "string") {
+      (cfg as Record<string, unknown>)[chave] = typeof valor === "string" ? valor : "";
+      return;
+    }
     (cfg as Record<string, unknown>)[chave] = typeof PADRAO[chave as keyof Config] === "number"
       ? Math.max(0, Math.round(Number(valor)) || 0)
       : valor === true || valor === "true";

@@ -10,9 +10,9 @@ import { getConfig } from "@/lib/config";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { a320_publicado } = await getConfig();
+  const { a320_publicado, a320_capa } = await getConfig();
   return a320_publicado
-    ? { title: `${A320.titulo}: curso grátis`, description: A320.descricao, openGraph: { images: [A320.imagem] } }
+    ? { title: `${A320.titulo}: curso grátis`, description: A320.descricao, openGraph: { images: [a320_capa || A320.imagem] } }
     : { title: "Curso", robots: { index: false } };
 }
 
@@ -64,7 +64,9 @@ export default async function CursoA320() {
               <p className="font-semibold">{admin ? <Link href="/admin/a320" className="underline">Envie o conteúdo do curso no painel</Link> : "As aulas estão sendo atualizadas. Volte em alguns minutos."}</p>
             )}
           </div>
-          <Image src={A320.imagem} alt="Ilustração do avião visto de lado, com as portas e as saídas destacadas" width={1200} height={750} priority className="h-auto w-full rounded-[20px]" />
+          <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-[20px]">
+            <Image src={cfg.a320_capa || A320.imagem} alt={cfg.a320_capa ? "" : "Ilustração do avião visto de lado, com as portas e as saídas destacadas"} fill priority sizes="(min-width: 768px) 500px, 100vw" className="object-cover" />
+          </span>
         </div>
       </section>
 

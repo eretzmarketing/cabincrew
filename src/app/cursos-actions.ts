@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/actions";
+import { A320 } from "@/lib/a320";
 import { CURSOS } from "@/lib/cursos";
 import { CURSOS_IDIOMA, type ProdutoIdioma } from "@/lib/cursos-idioma";
 import { cursoIdioma, infoCurso } from "@/lib/cursos-dados";
@@ -47,6 +48,20 @@ export async function salvarInfoCurso(_: FormState, form: FormData): Promise<For
   if (error) return { erro: semSql(error.message) ? ERRO_SQL : "Não foi possível salvar." };
   atualizar(slug);
   return { ok: true, msg: "Informações salvas. Já aparecem no site." };
+}
+
+/** Capa do curso grátis Familiarização A320 (vazio = volta ao desenho padrão). */
+export async function salvarCapaA320(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await admin();
+  const enviada = form.get("padrao") === "1" ? "" : txt(form, "imagem", 300);
+  if (enviada && !imagemValida(enviada)) return { erro: "Escolha a imagem pelo botão “Trocar imagem”." };
+  const valor = enviada === A320.imagem ? "" : enviada;
+  const { error } = await supabase.from("configuracoes")
+    .upsert({ chave: "a320_capa", valor, descricao: "Familiarização A320: imagem de capa (vazio = desenho padrão)", updated_at: new Date().toISOString() }, { onConflict: "chave" });
+  if (error) return { erro: "Não foi possível salvar a capa." };
+  atualizar("a320");
+  revalidatePath("/admin/a320");
+  return { ok: true, msg: valor ? "Capa salva." : "Capa original de volta." };
 }
 
 /* ------------------------------------------------------------------ Head Hunter: ordem e visibilidade */

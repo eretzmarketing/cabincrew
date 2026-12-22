@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 /** Catálogo: todos os cursos publicados. */
 export default async function Cursos() {
-  const [cursos, { supabase }, { a320_publicado }] = await Promise.all([infoCursos(), getUser(), getConfig()]);
+  const [cursos, { supabase }, { a320_publicado, a320_capa }] = await Promise.all([infoCursos(), getUser(), getConfig()]);
   const { data: prods } = await supabase.from("produtos").select("slug, preco, ativo");
   const preco = new Map(((prods ?? []) as { slug: string; preco: number; ativo: boolean }[]).filter((p) => p.ativo).map((p) => [p.slug, Number(p.preco)]));
   const lista = cursos.filter((c) => c.publicado);
@@ -46,7 +46,7 @@ export default async function Cursos() {
           <li>
             <Link href="/a320" className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-white text-navy hover:border-navy hover:shadow-[0_18px_40px_-28px_rgba(35,42,61,.6)]">
               <span className="relative block aspect-[16/10] overflow-hidden bg-soft">
-                <Image src={A320.imagem} alt="" fill sizes="(min-width: 1024px) 340px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-300 group-hover:scale-[1.03]" />
+                <Image src={a320_capa || A320.imagem} alt="" fill sizes="(min-width: 1024px) 340px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-300 group-hover:scale-[1.03]" />
               </span>
               <span className="flex flex-1 flex-col gap-2 p-5">
                 <strong className="font-display text-xl leading-tight font-extrabold group-hover:text-brand-strong">{A320.titulo}</strong>

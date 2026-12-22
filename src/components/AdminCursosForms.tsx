@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/actions";
-import { criarCurso, salvarAulaIdioma, salvarInfoCurso, salvarModuloIdioma, salvarVendaCurso } from "@/app/cursos-actions";
+import { criarCurso, salvarAulaIdioma, salvarCapaA320, salvarInfoCurso, salvarModuloIdioma, salvarVendaCurso } from "@/app/cursos-actions";
 
 const input = "min-h-12 w-full rounded-xl border border-[#c9cedb] bg-white px-3.5 text-[15px] font-normal text-navy placeholder:text-muted";
 const area = "w-full rounded-xl border border-[#c9cedb] bg-white p-3.5 text-[15px] leading-relaxed font-normal text-navy placeholder:text-muted";
@@ -103,6 +103,22 @@ export function CursoInfoForm({ slug, titulo, descricao, imagem, publicado }: { 
       )}
       <Aviso state={state} />
       <div><Salvar>Salvar informações</Salvar></div>
+    </form>
+  );
+}
+
+/** Capa do curso Familiarização A320. */
+export function CapaA320Form({ imagem, trocada }: { imagem: string; trocada: boolean }) {
+  const [state, action] = useActionState(salvarCapaA320, undefined);
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <CampoImagem key={imagem} name="imagem" inicial={imagem} rotulo="Capa do curso" proporcao="aspect-[16/10]" />
+      <p className={dica}>Use uma imagem deitada, com o principal no centro. Ela aparece no topo do curso, em Cursos e quando alguém compartilha o link.</p>
+      <Aviso state={state} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Salvar>Salvar capa</Salvar>
+        {trocada && <button type="submit" name="padrao" value="1" className="min-h-11 cursor-pointer rounded-full px-4 text-[15px] font-semibold text-navy underline underline-offset-4 hover:bg-soft">Voltar à capa original</button>}
+      </div>
     </form>
   );
 }

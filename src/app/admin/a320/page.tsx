@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CapaA320Form } from "@/components/AdminCursosForms";
 import EnviarPacoteA320 from "@/components/EnviarPacoteA320";
 import { Card, Chave, Numero, Titulo, btnSecundario } from "@/components/admin-ui";
+import { A320 } from "@/lib/a320";
 import { pacoteAtual } from "@/lib/a320-pacote";
 import { getConfig } from "@/lib/config";
 import { tamanhoLegivel } from "@/lib/midia-comum";
@@ -30,6 +32,9 @@ export default async function AdminA320() {
           {pacote ? `Instalado em ${quando} (${tamanhoLegivel(pacote.tamanho)}, versão ${pacote.versao}).` : "Ainda não há conteúdo no servidor. Envie o pacote para o curso funcionar."}
         </p>
         <EnviarPacoteA320 trocar={!!pacote} />
+      </Card>
+      <Card>
+        <CapaA320Form imagem={cfg.a320_capa || A320.imagem} trocada={!!cfg.a320_capa} />
       </Card>
       <Card className="gap-6">
         <Chave chave="a320_publicado" ligado={cfg.a320_publicado} titulo="Curso visível para os alunos"
