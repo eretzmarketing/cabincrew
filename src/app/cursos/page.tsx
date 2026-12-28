@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cursoA320 } from "@/lib/a320";
 import { getConfig } from "@/lib/config";
+import { cursoEmbraer } from "@/lib/embraer";
 import { infoCursos } from "@/lib/cursos-dados";
 import { getUser } from "@/lib/supabase/server";
 
@@ -12,7 +13,10 @@ export const dynamic = "force-dynamic";
 /** Catálogo: todos os cursos publicados. */
 export default async function Cursos() {
   const [cursos, { supabase }, cfg] = await Promise.all([infoCursos(), getUser(), getConfig()]);
-  const a320 = cursoA320(cfg);
+  const familiarizacao = [
+    { slug: "a320", ativo: cfg.a320_publicado, curso: cursoA320(cfg), pago: cfg.a320_preco.pago === true },
+    { slug: "embraer", ativo: cfg.embraer_publicado, curso: cursoEmbraer(cfg), pago: cfg.embraer_preco.pago === true },
+  ].filter((f) => f.ativo);
   const { data: prods } = await supabase.from("produtos").select("slug, preco, ativo");
   const preco = new Map(((prods ?? []) as { slug: string; preco: number; ativo: boolean }[]).filter((p) => p.ativo).map((p) => [p.slug, Number(p.preco)]));
   const { data: semCert, error: semSql } = await supabase.rpc("certificado_cursos_desligados");
@@ -46,21 +50,21 @@ export default async function Cursos() {
             </Link>
           </li>
         ))}
-        {cfg.a320_publicado && (
-          <li>
-            <Link href="/a320" className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-white text-navy hover:border-navy hover:shadow-[0_18px_40px_-28px_rgba(35,42,61,.6)]">
+        {familiarizacao.map((f) => (
+          <li key={f.slug}>
+            <Link href={`/${f.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-white text-navy hover:border-navy hover:shadow-[0_18px_40px_-28px_rgba(35,42,61,.6)]">
               <span className="relative block aspect-[16/10] overflow-hidden bg-soft">
-                <Image src={a320.imagem} alt="" fill sizes="(min-width: 1024px) 340px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-300 group-hover:scale-[1.03]" />
+                <Image src={f.curso.imagem} alt="" fill sizes="(min-width: 1024px) 340px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-300 group-hover:scale-[1.03]" />
               </span>
               <span className="flex flex-1 flex-col gap-2 p-5">
-                <strong className="font-display text-xl leading-tight font-extrabold group-hover:text-brand-strong">{a320.titulo}</strong>
-                <span className="line-clamp-3 text-[15px] leading-relaxed text-ink-2">{a320.descricao}</span>
-                {comCert("a320") && <span className="text-[14px] font-semibold text-[#0f6b3a]">Com certificado</span>}
-                <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-[15px]">{cfg.a320_preco.pago === true ? <strong>{preco.has("a320") ? preco.get("a320")!.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Em breve"}</strong> : <strong className="text-[#0f6b3a]">Grátis</strong>}<span className="font-semibold">Conhecer →</span></span>
+                <strong className="font-display text-xl leading-tight font-extrabold group-hover:text-brand-strong">{f.curso.titulo}</strong>
+                <span className="line-clamp-3 text-[15px] leading-relaxed text-ink-2">{f.curso.descricao}</span>
+                {comCert(f.slug) && <span className="text-[14px] font-semibold text-[#0f6b3a]">Com certificado</span>}
+                <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-[15px]">{f.pago ? <strong>{preco.has(f.slug) ? preco.get(f.slug)!.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Em breve"}</strong> : <strong className="text-[#0f6b3a]">Grátis</strong>}<span className="font-semibold">Conhecer →</span></span>
               </span>
             </Link>
           </li>
-        )}
+        ))}
       </ul>
     </main>
   );

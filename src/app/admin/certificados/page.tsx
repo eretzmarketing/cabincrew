@@ -3,7 +3,7 @@ import Link from "next/link";
 import { revogarCertificado } from "@/app/certificados-actions";
 import { Titulo } from "@/components/admin-ui";
 import EditorCertificado from "@/components/EditorCertificado";
-import { AVISO_A320 } from "@/lib/certificados";
+import { AVISO_A320, CURSOS_FAMILIARIZACAO } from "@/lib/certificados";
 import { cargaDoCurso } from "@/lib/carga-curso";
 import { camposPadrao, CURSOS_CERT, dataExtenso, type Modelo } from "@/lib/certificados";
 import { SITE } from "@/lib/mercadopago";
@@ -28,7 +28,7 @@ export default async function CertificadosPage({ searchParams }: { searchParams:
   const mod = todos.find((x) => x.curso === curso) ?? null;
   // outros cursos que já têm modelo com imagem ou campos: dá para copiar o visual
   const outros = todos.filter((x) => x.curso !== curso && (x.imagem || x.campos?.length)).map((x) => ({ curso: x.curso, nome: NOMES[x.curso] ?? CURSOS_CERT[x.curso] ?? x.curso, imagem: x.imagem, largura: x.largura, altura: x.altura, campos: x.campos }));
-  const modelo: Modelo = mod ? { ...mod, campos: mod.campos?.length ? mod.campos : camposPadrao(curso) } : { curso, imagem: null, largura: 3508, altura: 2480, campos: camposPadrao(curso), ativo: curso !== "a320", descricao: curso === "a320" ? AVISO_A320 : null };
+  const modelo: Modelo = mod ? { ...mod, campos: mod.campos?.length ? mod.campos : camposPadrao(curso) } : { curso, imagem: null, largura: 3508, altura: 2480, campos: camposPadrao(curso), ativo: !CURSOS_FAMILIARIZACAO.includes(curso), descricao: CURSOS_FAMILIARIZACAO.includes(curso) ? AVISO_A320 : null };
   const lista = (certs ?? []) as Cert[];
   const cargaAuto = await cargaDoCurso(supabase, curso);
 

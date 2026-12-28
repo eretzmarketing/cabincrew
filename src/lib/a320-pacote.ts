@@ -51,7 +51,7 @@ export async function instalarPacote(envio: string): Promise<{ ok?: PacoteA320; 
   const { size } = await stat(envio);
   const f = await open(envio, "r");
   let inicio = 0;
-  let indice: { versao: string; arquivos: { nome: string; tamanho: number; sha256: string }[] };
+  let indice: { curso?: string; versao: string; arquivos: { nome: string; tamanho: number; sha256: string }[] };
   try {
     const topo = Buffer.alloc(64);
     await f.read(topo, 0, 64, 0);
@@ -68,6 +68,8 @@ export async function instalarPacote(envio: string): Promise<{ ok?: PacoteA320; 
   } finally {
     await f.close();
   }
+  // o pacote do A320 não traz o nome do curso; os outros trazem
+  if (indice.curso && indice.curso !== "a320") return invalido;
   const lista = Array.isArray(indice.arquivos) ? indice.arquivos : [];
   if (lista.length > 300 || lista.some((a) => typeof a?.nome !== "string" || !NOME.test(a.nome) || !Number.isSafeInteger(a.tamanho) || a.tamanho < 1)) return invalido;
   const nomes = new Set(lista.map((a) => a.nome));

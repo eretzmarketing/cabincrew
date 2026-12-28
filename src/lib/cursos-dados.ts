@@ -4,6 +4,7 @@
  */
 import { cache } from "react";
 import { cursoA320 } from "@/lib/a320";
+import { cursoEmbraer } from "@/lib/embraer";
 import { getConfig } from "@/lib/config";
 import { CURSOS, type SlugCurso } from "@/lib/cursos";
 import { CURSOS_IDIOMA, type ProdutoIdioma } from "@/lib/cursos-idioma";
@@ -50,7 +51,7 @@ export async function infoCurso(slug: string) {
 /** Nome de cada curso, para listas e etiquetas. */
 export async function nomesCursos() {
   const [cursos, cfg] = await Promise.all([infoCursos(), getConfig()]);
-  return Object.fromEntries([...cursos.map((c) => [c.slug, c.titulo]), ["a320", cursoA320(cfg).titulo]]) as Record<string, string>;
+  return Object.fromEntries([...cursos.map((c) => [c.slug, c.titulo]), ["a320", cursoA320(cfg).titulo], ["embraer", cursoEmbraer(cfg).titulo]]) as Record<string, string>;
 }
 
 /** Ajustes do admin num curso de idioma (só quem tem o curso, ou o admin, consegue ler). */

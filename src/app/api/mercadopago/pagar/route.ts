@@ -4,6 +4,7 @@ import { precosFinais } from "@/lib/cupons";
 import { validarCupom } from "@/lib/cupons-servidor";
 import { avisarCompra, configMP, criarPagamento, referencia, registrarPagamento, URL_WEBHOOK, type AvisoCompra } from "@/lib/mercadopago";
 import { situacaoA320 } from "@/lib/a320-gate";
+import { situacaoEmbraer } from "@/lib/embraer-gate";
 import { cursosDoAluno } from "@/lib/crew-gate";
 import { VERSAO_LEGAL } from "@/lib/legal";
 import { getUser } from "@/lib/supabase/server";
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
   });
   const { data: prod } = await supabase.from("produtos").select("*").eq("slug", slug).maybeSingle();
   if (!prod?.ativo || prod.excluido) return NextResponse.json({ erro: "Produto indisponível." }, { status: 404 });
-  if (slug === "a320" && !profile.is_admin && (await situacaoA320()).estado !== "comprar") return NextResponse.json({ erro: "Abra a página do curso para ver a situação do seu acesso." }, { status: 409 });
+  if ((slug === "a320" || slug === "embraer") && !profile.is_admin && (await (slug === "a320" ? situacaoA320() : situacaoEmbraer())).estado !== "comprar") return NextResponse.json({ erro: "Abra a página do curso para ver a situação do seu acesso." }, { status: 409 });
   const ativos = await cursosDoAluno(supabase, user.id);
   if (((prod.inclui as string[] | null) ?? [slug]).every((c) => ativos.has(c))) return NextResponse.json({ erro: `Você já tem acesso a ${prod.nome}.` }, { status: 409 });
 

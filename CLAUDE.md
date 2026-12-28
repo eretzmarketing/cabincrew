@@ -139,3 +139,9 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Tela do aluno: `CertificadoCurso` / `LinkCertificado` (`src/lib/certificado-situacao.ts`).
 - QR code no certificado (sem SQL): campo tipo `qr` (`CAMPO_QR` em `src/lib/certificados.ts`, desenho em `src/components/QrCertificado.tsx` com o pacote `qrcode`).
   Abre `/autenticar?codigo=<código>` (`linkAutenticacao`). No editor: botão "+ QR code de verificação"; tamanho = lado em % da largura.
+- Familiarização Embraer (SQL 0102, `/embraer`): espelho do A320, com os mesmos recursos (progresso, editor, alunos, convites, introdução, preço, certificado).
+  Arquivos iguais trocando `a320` por `embraer` (`src/lib/embraer*.ts`, `src/app/embraer/*`, `src/app/embraer-actions.ts`, `/admin/cursos/embraer`, tabelas e RPCs `embraer_*`, chaves `embraer_publicado`,
+  `foto_embraer`, `embraer_capa`, `embraer_ajustes`, `embraer_preco`). Ações do painel em `src/app/embraer-painel-actions.ts`; os formulários são os do A320 (`AdminCursosForms.tsx`) recebendo `acao`.
+  Corrigiu algo no A320? Avalie corrigir também no Embraer. Conteúdo no pacote `curso-embraer.dat` (fora do GitHub); o índice do pacote traz `curso: "embraer"` e cada painel recusa o pacote do outro.
+  No simulado do pacote, as 10 primeiras perguntas de cada módulo são as do quiz (o editor de quiz depende disso) e as 10 seguintes são só do simulado.
+  Regras do conteúdo: textos e desenhos próprios, sem marca, foto ou frase padrão de empresa aérea, e sem detalhes de segurança da porta da cabine de comando.

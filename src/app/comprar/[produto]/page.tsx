@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import Checkout from "@/components/Checkout";
 import { situacaoA320 } from "@/lib/a320-gate";
+import { situacaoEmbraer } from "@/lib/embraer-gate";
 import { cursosDoAluno } from "@/lib/crew-gate";
 import { normalizarCupom } from "@/lib/cupons";
 import { validarCupom } from "@/lib/cupons-servidor";
@@ -25,8 +26,8 @@ export default async function ComprarPage({ params, searchParams }: { params: Pr
   const { data } = await supabase.from("produtos").select("*").eq("slug", slug).maybeSingle();
   const prod = data as Prod | null;
   if (!prod || (prod as Prod & { excluido?: boolean }).excluido) notFound();
-  // A320: quem já pode entrar (comprou, foi adicionado) ou não pode comprar (bloqueado, curso desativado) volta para o curso
-  if (slug === "a320" && !profile.is_admin && (await situacaoA320()).estado !== "comprar") redirect("/a320");
+  // A320 e Embraer: quem já pode entrar (comprou, foi adicionado) ou não pode comprar (bloqueado, curso desativado) volta para o curso
+  if ((slug === "a320" || slug === "embraer") && !profile.is_admin && (await (slug === "a320" ? situacaoA320() : situacaoEmbraer())).estado !== "comprar") redirect(`/${slug}`);
   const ativos = await cursosDoAluno(supabase, user.id);
   const inclui = prod.inclui ?? [prod.slug];
   if (inclui.every((c) => ativos.has(c))) redirect(prod.endereco ?? "/head-hunter");

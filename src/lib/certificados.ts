@@ -43,7 +43,9 @@ export const CAMPOS_PADRAO: Campo[] = [
 
 /** Textos iniciais do certificado de cada curso (enquanto o admin não editar). */
 export const AVISO_A320 = "Curso livre de familiarização. Não substitui o treinamento obrigatório da empresa aérea e não habilita a trabalhar a bordo.";
-export const camposPadrao = (curso: string): Campo[] => curso !== "a320" ? CAMPOS_PADRAO : [...CAMPOS_PADRAO,
+/** Cursos de familiarização de aeronave: certificado com o aviso acima e desligado até o admin ligar. */
+export const CURSOS_FAMILIARIZACAO = ["a320", "embraer"];
+export const camposPadrao = (curso: string): Campo[] => !CURSOS_FAMILIARIZACAO.includes(curso) ? CAMPOS_PADRAO : [...CAMPOS_PADRAO,
   { id: "aviso", tipo: "livre", texto: AVISO_A320, x: 50, y: 87, tamanho: 1.05, cor: "#3d4660", fonte: "texto", negrito: false, alinhamento: "center", largura: 80, visivel: true }];
 
 export const dataExtenso = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });

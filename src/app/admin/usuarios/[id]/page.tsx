@@ -279,7 +279,7 @@ export default async function AlunoPage({ params }: { params: Promise<{ id: stri
 
           <Card>
             <h2 className="font-display text-xl font-extrabold">Certificados</h2>
-            {[...CURSOS, { slug: "a320", nome: "Familiarização A320" }].map(({ slug: curso, nome: nomeC }) => {
+            {[...CURSOS, { slug: "a320", nome: "Familiarização A320" }, { slug: "embraer", nome: "Familiarização Embraer" }].map(({ slug: curso, nome: nomeC }) => {
               const cert = ((certsAluno ?? []) as { codigo: string; curso: string; concluido_em: string; revogado: boolean }[]).find((x) => x.curso === curso && !x.revogado);
               return (
                 <div key={curso} className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 first-of-type:border-0 first-of-type:pt-0">

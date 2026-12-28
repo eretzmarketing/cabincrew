@@ -20,7 +20,7 @@ export default async function NovoCertificado({ params }: { params: Promise<{ cu
     : mod?.ativo === false ? { data: null, error: { message: "O certificado deste curso ainda não está disponível." } }
     : await supabase.rpc("certificado_emitir", { p_curso: curso });
   if (data) redirect(`/certificado/${data}`);
-  const endereco = curso === "a320" ? "/a320" : (await infoCurso(curso))?.endereco ?? enderecoCurso(curso);
+  const endereco = curso === "a320" || curso === "embraer" ? `/${curso}` : (await infoCurso(curso))?.endereco ?? enderecoCurso(curso);
   return (
     <main className="bg-soft">
       <div className="mx-auto flex max-w-[640px] flex-col items-center gap-5 px-6 py-20 text-center">

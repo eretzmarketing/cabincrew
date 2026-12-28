@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { AVISO_A320, camposPadrao, type Campo } from "@/lib/certificados";
+import { AVISO_A320, CURSOS_FAMILIARIZACAO, camposPadrao, type Campo } from "@/lib/certificados";
 import { getUser } from "@/lib/supabase/server";
 import { nomesCursos } from "@/lib/cursos-dados";
 import { situacaoCertificado } from "@/lib/certificado-situacao";
@@ -60,7 +60,7 @@ export async function alternarCertificado(form: FormData) {
   if (error) return;
   const agora = new Date().toISOString();
   if (mod) await supabase.from("certificado_modelos").update({ ativo, updated_at: agora }).eq("curso", curso);
-  else await supabase.from("certificado_modelos").insert({ curso, ativo, campos: camposPadrao(curso), carga_horaria: await cargaDoCurso(supabase, curso), descricao: curso === "a320" ? AVISO_A320 : null, updated_at: agora });
+  else await supabase.from("certificado_modelos").insert({ curso, ativo, campos: camposPadrao(curso), carga_horaria: await cargaDoCurso(supabase, curso), descricao: CURSOS_FAMILIARIZACAO.includes(curso) ? AVISO_A320 : null, updated_at: agora });
   atualizarCurso(curso);
 }
 

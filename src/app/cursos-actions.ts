@@ -251,12 +251,12 @@ export async function alternarCurso(form: FormData) {
   const { supabase } = await admin();
   const slug = txt(form, "slug", 60);
   const ativo = form.get("ativo") === "1";
-  if (slug === "a320") {
-    await supabase.from("configuracoes").upsert({ chave: "a320_publicado", valor: ativo, updated_at: new Date().toISOString() }, { onConflict: "chave" });
+  if (slug === "a320" || slug === "embraer") {
+    await supabase.from("configuracoes").upsert({ chave: `${slug}_publicado`, valor: ativo, updated_at: new Date().toISOString() }, { onConflict: "chave" });
     // pago: a venda acompanha a situação do curso
-    const { data } = await supabase.from("configuracoes").select("valor").eq("chave", "a320_preco").maybeSingle();
-    if ((data?.valor as { pago?: boolean } | null)?.pago) await supabase.from("produtos").update({ ativo, updated_at: new Date().toISOString() }).eq("slug", "a320");
-    return atualizarA320();
+    const { data } = await supabase.from("configuracoes").select("valor").eq("chave", `${slug}_preco`).maybeSingle();
+    if ((data?.valor as { pago?: boolean } | null)?.pago) await supabase.from("produtos").update({ ativo, updated_at: new Date().toISOString() }).eq("slug", slug);
+    return atualizar(slug);
   }
   const info = await infoCurso(slug);
   if (!info) return;
@@ -520,7 +520,7 @@ export async function listarMidias(tipo: string): Promise<MidiaEscolha[]> {
 /* ------------------------------------------------------------------ cursos criados no admin */
 
 const paraSlug = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 34);
-const RESERVADOS = ["head-hunter", "english", "spanish", "a320", "combo", "combo-completo", "novo", "loja", "planos", "admin"];
+const RESERVADOS = ["head-hunter", "english", "spanish", "a320", "embraer", "combo", "combo-completo", "novo", "loja", "planos", "admin"];
 
 function lerVenda(form: FormData) {
   const preco = Number(String(form.get("preco") ?? "").replace(/\./g, "").replace(",", "."));

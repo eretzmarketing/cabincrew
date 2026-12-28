@@ -111,9 +111,11 @@ export function CursoInfoForm({ slug, titulo, descricao, imagem }: { slug: strin
   );
 }
 
-/* ---------- Familiarização A320 ---------- */
-export function InfoA320Form({ titulo, descricao, imagem, capaTrocada }: { titulo: string; descricao: string; imagem: string; capaTrocada: boolean }) {
-  const { state, onSubmit, enviando } = useEnvio(salvarInfoA320);
+/* ---------- Familiarização A320 (e Embraer, que passa as próprias ações em `acao`) ---------- */
+type AcaoForm = (s: FormState, f: FormData) => Promise<FormState>;
+
+export function InfoA320Form({ titulo, descricao, imagem, capaTrocada, acao = salvarInfoA320 }: { acao?: AcaoForm; titulo: string; descricao: string; imagem: string; capaTrocada: boolean }) {
+  const { state, onSubmit, enviando } = useEnvio(acao);
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
       <label className={label}>Título do curso
@@ -134,8 +136,8 @@ export function InfoA320Form({ titulo, descricao, imagem, capaTrocada }: { titul
 }
 
 /** Aviso inicial do curso, em até 6 blocos. */
-export function IntroducaoA320Form({ blocos, audio }: { blocos: { titulo: string; texto: string }[]; audio: string }) {
-  const { state, onSubmit, enviando } = useEnvio(salvarIntroducaoA320);
+export function IntroducaoA320Form({ blocos, audio, acao = salvarIntroducaoA320 }: { acao?: AcaoForm; blocos: { titulo: string; texto: string }[]; audio: string }) {
+  const { state, onSubmit, enviando } = useEnvio(acao);
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
       {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -154,8 +156,8 @@ export function IntroducaoA320Form({ blocos, audio }: { blocos: { titulo: string
   );
 }
 
-export function ModuloA320Form({ n, titulo, resumo }: { n: number; titulo: string; resumo: string }) {
-  const { state, onSubmit, enviando } = useEnvio(salvarModuloA320);
+export function ModuloA320Form({ n, titulo, resumo, acao = salvarModuloA320 }: { acao?: AcaoForm; n: number; titulo: string; resumo: string }) {
+  const { state, onSubmit, enviando } = useEnvio(acao);
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <input type="hidden" name="modulo" value={n} />
@@ -168,8 +170,8 @@ export function ModuloA320Form({ n, titulo, resumo }: { n: number; titulo: strin
 }
 
 /** Aula do A320: nas originais muda só o título; nas criadas no admin, tudo. */
-export function AulaA320Form({ modulo, aula, extra, a }: { modulo: number; aula: number | null; extra: boolean; a: { titulo: string; resumo: string; video: string; audio: string; pdf: string; texto: string } }) {
-  const { state, onSubmit, enviando } = useEnvio(salvarAulaA320);
+export function AulaA320Form({ modulo, aula, extra, a, acao = salvarAulaA320 }: { acao?: AcaoForm; modulo: number; aula: number | null; extra: boolean; a: { titulo: string; resumo: string; video: string; audio: string; pdf: string; texto: string } }) {
+  const { state, onSubmit, enviando } = useEnvio(acao);
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
       <input type="hidden" name="modulo" value={modulo} />
@@ -194,8 +196,8 @@ export function AulaA320Form({ modulo, aula, extra, a }: { modulo: number; aula:
 }
 
 /** As 10 perguntas do quiz de um módulo do A320 (valem também no simulado final). */
-export function QuizA320Form({ modulo, perguntas }: { modulo: number; perguntas: { q: string; o: string[]; a: number; e: string }[] }) {
-  const { state, onSubmit, enviando } = useEnvio(salvarQuizA320);
+export function QuizA320Form({ modulo, perguntas, acao = salvarQuizA320 }: { acao?: AcaoForm; modulo: number; perguntas: { q: string; o: string[]; a: number; e: string }[] }) {
+  const { state, onSubmit, enviando } = useEnvio(acao);
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
       <input type="hidden" name="modulo" value={modulo} />
@@ -372,8 +374,8 @@ export function VendaCursoForm({ slug, p }: { slug: string; p: Venda | null }) {
 }
 
 /** A320: grátis ou pago. */
-export function PrecoA320Form({ pago, p }: { pago: boolean; p: Venda | null }) {
-  const { state, onSubmit, enviando } = useEnvio(salvarPrecoA320);
+export function PrecoA320Form({ pago, p, acao = salvarPrecoA320 }: { acao?: AcaoForm; pago: boolean; p: Venda | null }) {
+  const { state, onSubmit, enviando } = useEnvio(acao);
   const [tipo, setTipo] = useState(pago ? "pago" : "gratis");
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
