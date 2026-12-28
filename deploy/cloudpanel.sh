@@ -71,8 +71,10 @@ pm2 save
 LINHA="@reboot . $NVM_DIR/nvm.sh && pm2 resurrect"
 # Loja: confere as entregas no SuperFrete às 9h, 14h e 19h (horário de Brasília)
 LINHA_RASTREIO="23 9,14,19 * * * . $NVM_DIR/nvm.sh && PORTA=$PORTA node $PASTA/scripts/rastreio-loja.mjs >> $HOME/rastreio-loja.log 2>&1; tail -n 500 $HOME/rastreio-loja.log > $HOME/rastreio-loja.tmp && mv $HOME/rastreio-loja.tmp $HOME/rastreio-loja.log"
-{ crontab -l 2>/dev/null | grep -v "pm2 resurrect" | grep -v "rastreio-loja" || true
-  echo "CRON_TZ=America/Sao_Paulo"; echo "$LINHA"; echo "$LINHA_RASTREIO"
+# Lembretes para quem parou de estudar: de hora em hora, das 9h às 19h (liga/desliga em Admin › Lembretes)
+LINHA_LEMBRETES="37 9-19 * * * . $NVM_DIR/nvm.sh && PORTA=$PORTA node $PASTA/scripts/lembretes.mjs >> $HOME/lembretes.log 2>&1; tail -n 500 $HOME/lembretes.log > $HOME/lembretes.tmp && mv $HOME/lembretes.tmp $HOME/lembretes.log"
+{ crontab -l 2>/dev/null | grep -v "pm2 resurrect" | grep -v "rastreio-loja" | grep -v "lembretes.mjs" || true
+  echo "CRON_TZ=America/Sao_Paulo"; echo "$LINHA"; echo "$LINHA_RASTREIO"; echo "$LINHA_LEMBRETES"
 } | awk '!(/^CRON_TZ=/ && seen++)' | crontab - || echo "Aviso: não foi possível agendar as tarefas automáticas (crontab)."
 
 echo

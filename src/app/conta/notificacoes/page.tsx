@@ -4,15 +4,17 @@ import { configPush } from "@/lib/push";
 import Link from "next/link";
 import { MarcarLidas } from "@/components/MarcarLidas";
 import { exigirLogin } from "@/lib/supabase/server";
+import ChaveLembretes from "@/components/ChaveLembretes";
 
 export const metadata: Metadata = { title: "Notificações", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 type Notificacao = { id: number; tipo: string; titulo: string; texto: string | null; link: string | null; lida_em: string | null; created_at: string };
-const ICONE: Record<string, string> = { reporte: "🛠️", suporte: "💬", compra: "🎉", aviso: "🔔" };
+const ICONE: Record<string, string> = { reporte: "🛠️", suporte: "💬", compra: "🎉", aviso: "🔔", lembrete: "⏰" };
 
 export default async function Notificacoes() {
   const { supabase, user } = await exigirLogin("/conta/notificacoes");
+  const { data: pref } = await supabase.from("profiles").select("lembretes_off").eq("id", user.id).maybeSingle();
   const { data, error } = await supabase.from("notificacoes").select("id, tipo, titulo, texto, link, lida_em, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100);
   const lista = (data ?? []) as Notificacao[];
   const novas = lista.filter((n) => !n.lida_em).length;
@@ -25,6 +27,7 @@ export default async function Notificacoes() {
           <p className="text-ink-2">{novas ? `Você tem ${novas} ${novas === 1 ? "notificação nova" : "notificações novas"}.` : "Respostas da equipe e avisos importantes aparecem aqui."}</p>
         </div>
         <AtivarNotificacoes chave={configPush()?.publicKey ?? null} />
+        <ChaveLembretes ligado={!(pref as { lembretes_off?: boolean } | null)?.lembretes_off} />
         {novas > 0 && <MarcarLidas />}
         {(error || !lista.length) && (
           <p className="rounded-[20px] border border-line bg-white p-6 text-ink-2">Nenhuma notificação por enquanto. 🔔</p>

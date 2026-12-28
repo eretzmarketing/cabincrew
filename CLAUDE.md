@@ -145,3 +145,6 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Corrigiu algo no A320? Avalie corrigir também no Embraer. Conteúdo no pacote `curso-embraer.dat` (fora do GitHub); o índice do pacote traz `curso: "embraer"` e cada painel recusa o pacote do outro.
   No simulado do pacote, as 10 primeiras perguntas de cada módulo são as do quiz (o editor de quiz depende disso) e as 10 seguintes são só do simulado.
   Regras do conteúdo: textos e desenhos próprios, sem marca, foto ou frase padrão de empresa aérea, e sem detalhes de segurança da porta da cabine de comando.
+- Lembretes automáticos (SQL 0103, `/admin/lembretes`): regras na chave `lembretes` (padrão DESLIGADO), quem recebe em `_lembretes_lista` (cursos pagos parados e Simulados ANAC),
+  envio em `src/lib/lembretes.ts` (`rodarLembretes`: WhatsApp/SMS pelo aviso `lembrete_curso|lembrete_anac`, push com `enviarParaAparelhos`, sininho), chamado de hora em hora (9h–19h)
+  por `scripts/lembretes.mjs` → `/api/lembretes` (chave do site). Registro em `whatsapp_envios` (1 por pessoa por dia). Aluno desliga em /conta/notificacoes (`profiles.lembretes_off`, RPC `meus_lembretes`).

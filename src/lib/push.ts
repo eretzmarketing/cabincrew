@@ -39,12 +39,25 @@ export async function enviarPush(supabase: SupabaseClient, userIds: string[] | "
   const { data, error } = await q;
   if (error || !data?.length) return { enviados: 0, falhas: 0, aparelhos: 0 };
 
-  const corpo = JSON.stringify({ titulo: aviso.titulo.slice(0, 120), texto: aviso.texto.slice(0, 400), url: aviso.url || "/conta/notificacoes" });
+  const r = await enviarParaAparelhos(data, aviso, cfg);
+  const { mortas, vivas } = r;
+  const { enviados, falhas } = r;
+  if (mortas.length) await supabase.from("push_inscricoes").delete().in("id", mortas);
+  if (vivas.length) await supabase.from("push_inscricoes").update({ ultimo_envio: new Date().toISOString() }).in("id", vivas);
+  return { enviados, falhas, aparelhos: data.length };
+}
+
+export type Aparelho = { id: number; endpoint: string; p256dh: string; auth: string };
+
+/** Envia para uma lista de aparelhos já conhecida (usado pelos lembretes automáticos, que não leem a tabela). */
+export async function enviarParaAparelhos(aparelhos: Aparelho[], aviso: AvisoPush, cfg: ConfigPush | null = configPush()) {
   let enviados = 0, falhas = 0;
   const mortas: number[] = [], vivas: number[] = [];
+  if (!cfg || !aparelhos.length) return { enviados, falhas, mortas, vivas };
+  const corpo = JSON.stringify({ titulo: aviso.titulo.slice(0, 120), texto: aviso.texto.slice(0, 400), url: aviso.url || "/conta/notificacoes" });
   // em blocos, para não abrir centenas de conexões ao mesmo tempo
-  for (let i = 0; i < data.length; i += 50) {
-    await Promise.all(data.slice(i, i + 50).map(async (s) => {
+  for (let i = 0; i < aparelhos.length; i += 50) {
+    await Promise.all(aparelhos.slice(i, i + 50).map(async (s) => {
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, corpo,
           { vapidDetails: { subject: cfg.contato, publicKey: cfg.publicKey, privateKey: cfg.privateKey }, TTL: 60 * 60 * 24 });
@@ -56,7 +69,5 @@ export async function enviarPush(supabase: SupabaseClient, userIds: string[] | "
       }
     }));
   }
-  if (mortas.length) await supabase.from("push_inscricoes").delete().in("id", mortas);
-  if (vivas.length) await supabase.from("push_inscricoes").update({ ultimo_envio: new Date().toISOString() }).in("id", vivas);
-  return { enviados, falhas, aparelhos: data.length };
+  return { enviados, falhas, mortas, vivas };
 }
