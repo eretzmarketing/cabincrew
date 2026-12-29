@@ -128,12 +128,12 @@ export default function AdminNav() {
         const titulo = g.secao && <span className="hidden px-4 pt-5 pb-1 font-display text-[11px] font-bold tracking-[.12em] text-muted uppercase md:block">{g.secao}</span>;
         if (g.itens.length === 1) {
           const i = g.itens[0];
-          return <Fragment key={g.id}>{titulo}<Link href={i.href} aria-current={i === atual ? "page" : undefined} className={cls(i === atual)}>{g.label}</Link></Fragment>;
+          return <Fragment key={g.id}>{titulo}<Link prefetch={false} href={i.href} aria-current={i === atual ? "page" : undefined} className={cls(i === atual)}>{g.label}</Link></Fragment>;
         }
         return (
           <Fragment key={g.id}>{titulo}
           <div className="flex shrink-0 flex-col gap-1">
-            <Link href={g.itens[0].href} aria-expanded={aberto}
+            <Link prefetch={false} href={g.itens[0].href} aria-expanded={aberto}
               className={`${cls(false)} justify-between gap-2 ${aberto ? "bg-[#e3e6ee]" : ""}`}>
               {g.label}
               <span aria-hidden="true" className={`hidden text-xs transition-transform md:inline ${aberto ? "rotate-90" : ""}`}>▸</span>
@@ -142,7 +142,7 @@ export default function AdminNav() {
               <ul className="hidden flex-col gap-0.5 border-l-2 border-[#dfe2ea] pl-2 md:ml-4 md:flex">
                 {g.itens.map((i) => (
                   <li key={i.href}>
-                    <Link href={i.href} aria-current={i === atual ? "page" : undefined} className={`${cls(i === atual, true)} w-full`}>{i.label}</Link>
+                    <Link prefetch={false} href={i.href} aria-current={i === atual ? "page" : undefined} className={`${cls(i === atual, true)} w-full`}>{i.label}</Link>
                   </li>
                 ))}
               </ul>
@@ -167,7 +167,7 @@ export function AdminAbas() {
         {grupo.itens.map((i) => {
           const ativo = i === atual;
           return (
-            <Link key={i.href} href={i.href} aria-current={ativo ? "page" : undefined}
+            <Link prefetch={false} key={i.href} href={i.href} aria-current={ativo ? "page" : undefined}
               className={`inline-flex min-h-10 items-center rounded-full border-2 px-3.5 text-[14px] font-semibold ${
                 ativo ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy"
               }`}>

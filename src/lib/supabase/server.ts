@@ -43,9 +43,11 @@ export type Perfil = {
 /** Usuário logado (ou null) e o perfil dele — uma consulta por requisição. */
 export const getUser = cache(async function getUser() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims confere a assinatura do login no próprio servidor (chaves ES256 do projeto), sem ir ao Supabase a cada página.
+  // O banco fica nos EUA: cada ida e volta custa ~250 ms, e getUser() fazia uma por página (e outra no proxy).
+  const { data: claims } = await supabase.auth.getClaims();
+  const c = claims?.claims;
+  const user = c?.sub ? { id: c.sub, email: typeof c.email === "string" ? c.email : undefined } : null;
   if (!user) return { supabase, user: null, profile: null };
   const campos = "apelido, is_admin, pontos, nome, whatsapp, escola";
   let { data: profile } = await supabase.from("profiles").select(`${campos}, bloqueado, avatar_em`).eq("id", user.id).single<Perfil>();

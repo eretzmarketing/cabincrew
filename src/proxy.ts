@@ -29,7 +29,8 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getUser();
+  // Renova o login quando o token vence; fora isso, confere a assinatura aqui mesmo, sem ida ao banco (que fica nos EUA).
+  await supabase.auth.getClaims();
   return response;
 }
 

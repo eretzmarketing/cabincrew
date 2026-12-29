@@ -148,3 +148,5 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
 - Lembretes automáticos (SQL 0103, `/admin/lembretes`): regras na chave `lembretes` (padrão DESLIGADO), quem recebe em `_lembretes_lista` (cursos pagos parados e Simulados ANAC),
   envio em `src/lib/lembretes.ts` (`rodarLembretes`: WhatsApp/SMS pelo aviso `lembrete_curso|lembrete_anac`, push com `enviarParaAparelhos`, sininho), chamado de hora em hora (9h–19h)
   por `scripts/lembretes.mjs` → `/api/lembretes` (chave do site). Registro em `whatsapp_envios` (1 por pessoa por dia). Aluno desliga em /conta/notificacoes (`profiles.lembretes_off`, RPC `meus_lembretes`).
+- Desempenho: o Supabase fica em us-west-2 (EUA) e o servidor em São Paulo; cada chamada ao banco custa ~250 ms. Login conferido com `auth.getClaims()` (assinatura ES256 conferida no servidor,
+  sem ida ao Supabase) no `proxy.ts` e no `getUser()`; não volte a usar `auth.getUser()` em páginas. Links do menu do admin com `prefetch={false}`. Junte consultas em `Promise.all`.
