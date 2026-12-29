@@ -18,7 +18,7 @@ const TAMANHOS = [20, 50, 100, 500];
 type Pessoa = { id: string; nome: string | null; email: string | null; whatsapp: string | null; escola: string | null; cadastro: string; bloqueado: boolean; compras: number; origem?: string | null };
 type Busca = { q?: string; origem?: string; escola?: string; curso?: string; pag?: string; sit?: string; de?: string; ate?: string; p?: string; n?: string; excluido?: string };
 
-const CURSOS: Record<string, string> = { "head-hunter": "Com Head Hunter", english: "Com Flight Attendant English", spanish: "Com Flight Attendant Spanish", ambos: "Com HH e English", todos: "Com os três cursos", nenhum: "Sem curso", comprou: "Já comprou algo", plus: "Com Questões Plus" };
+const CURSOS: Record<string, string> = { "head-hunter": "Com Head Hunter", english: "Com Flight Attendant English", spanish: "Com Flight Attendant Spanish", ambos: "Com HH e English", todos: "Com os três cursos", nenhum: "Sem curso", comprou: "Já comprou algo", plus: "Com Questões Plus", familiarizacao: "✈️ Fazendo familiarização", a320: "✈️ Familiarização A320", embraer: "✈️ Familiarização Embraer" };
 const PAGAMENTO: Record<string, string> = { pago: "Pagos", cortesia: "Cortesia (sem pagamento)", reembolsado: "Reembolsados", sem: "Sem curso" };
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const campo = "min-h-11 rounded-xl border border-[#c9cedb] bg-white px-3 text-[15px]";
@@ -29,7 +29,7 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
   const POR_PAGINA = TAMANHOS.includes(Number(sp.n)) ? Number(sp.n) : 50;
   const paginaPedida = Math.max(1, Number(sp.p) || 1);
   const { supabase } = await getUser();
-  const [{ data: pessoas }, { data: admins }, { data: acs }, listaCursos, { data: plusRows }, { data: comprasRows }, { data: downloadsRows }] = await Promise.all([
+  const [{ data: pessoas }, { data: admins }, { data: acs }, listaCursos, { data: plusRows }, { data: comprasRows }, { data: downloadsRows }, a320Al, a320Pr, embAl, embPr] = await Promise.all([
     supabase.rpc("admin_publico_campanha"),
     supabase.from("profiles").select("id, nome, apelido, whatsapp, escola, created_at, avatar_em").eq("is_admin", true),
     supabase.from("acessos").select("user_id, produto, status, expira_em"),
@@ -37,7 +37,22 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
     supabase.from("plus_assinantes").select("user_id, ate"),
     supabase.from("compras").select("user_id, email, valor, status"),
     supabase.from("material_downloads").select("user_id, material, baixado_em"), // sem o SQL 0086, volta vazio
+    // cursos de familiarização (✈️ ao lado do nome): quem entrou no curso ou já tem progresso
+    supabase.from("a320_alunos").select("user_id, status").limit(20000),
+    supabase.from("a320_progresso").select("user_id, item").like("item", "aula-%").limit(100000),
+    supabase.from("embraer_alunos").select("user_id, status").limit(20000),
+    supabase.from("embraer_progresso").select("user_id, item").like("item", "aula-%").limit(100000),
   ]);
+  type Fam = { curso: "A320" | "Embraer"; aulas: number };
+  const familiar = new Map<string, Fam[]>();
+  const juntar = (curso: Fam["curso"], alunos: { data: unknown }, prog: { data: unknown }) => {
+    const aulas = new Map<string, number>();
+    for (const r of (prog.data ?? []) as { user_id: string }[]) aulas.set(r.user_id, (aulas.get(r.user_id) ?? 0) + 1);
+    const ids = new Set([...aulas.keys(), ...((alunos.data ?? []) as { user_id: string; status: string }[]).filter((a) => a.status !== "bloqueado").map((a) => a.user_id)]);
+    for (const id of ids) familiar.set(id, [...(familiar.get(id) ?? []), { curso, aulas: aulas.get(id) ?? 0 }]);
+  };
+  juntar("A320", a320Al, a320Pr);
+  juntar("Embraer", embAl, embPr);
   // quem baixou materiais grátis (📄 ao lado do nome)
   const baixou = new Map<string, string[]>();
   for (const d of (downloadsRows ?? []) as { user_id: string; material: string; baixado_em: string }[]) {
@@ -84,6 +99,9 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
         case "nenhum": return c.length === 0;
         case "comprou": return p.compras > 0;
         case "plus": return comPlus.has(p.id);
+        case "familiarizacao": return familiar.has(p.id);
+        case "a320": return !!familiar.get(p.id)?.some((f) => f.curso === "A320");
+        case "embraer": return !!familiar.get(p.id)?.some((f) => f.curso === "Embraer");
         default: return true;
       }
     })
@@ -207,6 +225,11 @@ export default async function UsuariosPage({ searchParams }: { searchParams: Pro
                   if (t === "cortesia") return <span title="Cortesia: acesso liberado sem pagamento" aria-label="Cortesia: acesso liberado sem pagamento" className="grid h-[22px] w-[22px] place-items-center rounded-full bg-soft text-[12px]">🎁</span>;
                   if (t === "reembolsado") return <span title="Reembolsado" aria-label="Reembolsado" className="grid h-[22px] w-[22px] place-items-center rounded-full bg-brand-soft text-[12px] font-bold text-brand-deep">↩</span>;
                   return null;
+                })()}
+                {familiar.has(p.id) && (() => {
+                  const fs = familiar.get(p.id)!;
+                  const dica = fs.map((f) => `Familiarização ${f.curso}: ${f.aulas ? `${f.aulas} de 50 aulas` : "ainda sem aulas concluídas"}`).join(" · ");
+                  return <span title={dica} aria-label={dica} className="inline-flex items-center gap-0.5 rounded-md bg-[#e6f4ff] px-1.5 py-0.5 text-[11px] font-bold text-[#0b5394]">✈️ {fs.map((f) => (f.curso === "A320" ? "A320" : "E195")).join("·")}</span>;
                 })()}
                 {comPlus.has(p.id) && (() => {
                   const ate = comPlus.get(p.id);
