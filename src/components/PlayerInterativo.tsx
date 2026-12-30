@@ -73,15 +73,35 @@ export default function PlayerInterativo({
   const seguinte = indice >= 0 ? modulos[indice + 1] : undefined;
   const aulasDoModulo = m ? m.aulas.filter((a) => !a.extra) : [];
   const ouvidas = m ? aulasDoModulo.filter((a) => feitas.has(`aula-${m.n}-${a.n}`)).length : 0;
-  const podeSeguir = livre || (m ? ouvidas === aulasDoModulo.length : true);
-  const destino = seguinte ? { href: `${base}/modulo/${seguinte.n}`, texto: `Próximo: ${seguinte.titulo}` } : { href: `${base}/modulo/simulado`, texto: "Fazer o simulado final" };
+  const todasOuvidas = m ? ouvidas === aulasDoModulo.length : true;
+  const posicao = typeof aulaAtual === "number" ? aulasDoModulo.findIndex((a) => a.n === aulaAtual) : -1;
+  const atualOuvida = m && typeof aulaAtual === "number" ? feitas.has(`aula-${m.n}-${aulaAtual}`) : false;
 
-  const rodape = m ? (
+  // próximo passo: aula seguinte → quiz do módulo → próximo módulo (ou simulado final)
+  let passo: { texto: string; pode: boolean; trava: string; ir?: number | "quiz"; href?: string } | null = null;
+  if (m && posicao >= 0 && posicao < aulasDoModulo.length - 1) {
+    const prox = aulasDoModulo[posicao + 1];
+    passo = { texto: `Próxima aula: ${prox.titulo}`, pode: livre || atualOuvida, trava: "Ouça esta aula até o fim para seguir", ir: prox.n };
+  } else if (m && posicao === aulasDoModulo.length - 1) {
+    passo = { texto: "Ir para o quiz do módulo", pode: livre || atualOuvida, trava: "Ouça esta aula até o fim para seguir", ir: "quiz" };
+  } else if (m) {
+    passo = { texto: seguinte ? `Próximo módulo: ${seguinte.titulo}` : "Fazer o simulado final", pode: livre || todasOuvidas, trava: "Ouça todas as aulas do módulo para seguir",
+      href: seguinte ? `${base}/modulo/${seguinte.n}` : `${base}/modulo/simulado` };
+  }
+
+  const seguir = (ir: number | "quiz") => {
+    frame.current?.contentWindow?.postMessage(ir === "quiz" ? { cc: "quiz" } : { cc: "ir", n: ir }, location.origin);
+    if (ir === "quiz" && m) { setAulaAtual("quiz"); history.replaceState(null, "", `${base}/modulo/${m.n}?aula=quiz`); }
+  };
+  const botao = "inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-strong px-6 font-display text-[16px] font-bold text-white hover:bg-brand-deep sm:w-auto";
+  const rodape = m && passo ? (
     <>
       <span className="hidden text-[14px] text-ink-2 sm:inline">{ouvidas} de {aulasDoModulo.length} aulas ouvidas{feitas.has(`quiz-${m.n}`) ? " · quiz feito" : ""}</span>
-      {podeSeguir
-        ? <Link href={destino.href} className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-strong px-6 sm:w-auto font-display text-[16px] font-bold text-white hover:bg-brand-deep">{destino.texto} →</Link>
-        : <span aria-disabled="true" title="Ouça todas as aulas deste módulo até o fim para seguir" className="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full sm:w-auto bg-[#e3e6ee] px-6 font-display text-[15px] font-bold text-muted">🔒 Ouça todas as aulas para seguir</span>}
+      {!passo.pode
+        ? <span aria-disabled="true" className="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#e3e6ee] px-6 font-display text-[15px] font-bold text-muted sm:w-auto">🔒 {passo.trava}</span>
+        : passo.href
+          ? <Link href={passo.href} className={botao}>{passo.texto} →</Link>
+          : <button type="button" onClick={() => seguir(passo!.ir!)} className={`${botao} cursor-pointer`}>{passo.texto} →</button>}
     </>
   ) : undefined;
 

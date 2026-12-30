@@ -77,7 +77,7 @@ const fimAula=()=>{const n=aula();if(n>0&&n<6&&!F.has(n)){F.add(n);pinta();if(EM
 if(au){au.addEventListener('timeupdate',()=>{if(!au.seeking)maxT=Math.max(maxT,au.currentTime);if(au.duration>5&&au.currentTime/au.duration>.92)fimAula()});
 au.addEventListener('ended',fimAula);
 au.addEventListener('emptied',()=>{maxT=0});au.addEventListener('loadstart',()=>{maxT=0});
-au.addEventListener('seeking',()=>{if(LIVRE||F.has(aula()))return;if(au.currentTime>maxT+2){au.currentTime=maxT;avisa('Na primeira vez, ouça a aula sem adiantar o áudio',1)}});}
+au.addEventListener('seeking',()=>{if(au.currentTime>maxT+1.5){au.currentTime=maxT;avisa('Não é possível adiantar o áudio. Para voltar, pode arrastar para trás.',1)}});}
 const OC=${js(ocultas)},bs=[...document.querySelectorAll('#aulas button')];
 if(OC.includes(1)){const k=[2,3,4,5].find(n=>!OC.includes(n));if(k)bs[k-1]?.click()}
 const pedida=+new URLSearchParams(location.search).get('aula');
@@ -90,6 +90,7 @@ const px=document.querySelector('.ccf a:not(.ccx)');if(px)trava(px,!VIS.every(n=
 const n=aula(),ok=F.has(n);
 document.querySelectorAll('button,a').forEach(el=>{if(el.closest('.ccb,.ccf,#aulas'))return;if(/pr[óo]xim|seguinte|avan[çc]ar/i.test(el.textContent||''))trava(el,!ok,'Ouça esta aula até o fim para seguir')})}
 if(pedida>1&&pedida<6&&!OC.includes(pedida)&&liberada(pedida))bs[pedida-1]?.click();
+if(EMB)addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;const d=e.data||{};if(d.cc==='ir'&&d.n>0&&d.n<6&&!OC.includes(d.n)){if(liberada(d.n)){bs[d.n-1]?.click();scrollTo({top:0,behavior:'smooth'})}else avisa('Ouça a aula anterior até o fim para liberar',1)}if(d.cc==='quiz'){const q=document.getElementById('res');(q?.closest('section')||q)?.scrollIntoView({behavior:'smooth',block:'start'})}});
 let ultAula=0;if(EMB)setInterval(()=>{const n=aula();if(n>0&&n!==ultAula){ultAula=n;parent.postMessage({cc:'aula',n},location.origin)}},500);
 pinta();if(!LIVRE)setInterval(pinta,800);
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-cc-trava]');if(el){e.preventDefault();e.stopImmediatePropagation();avisa(el.title||'Ouça o áudio da aula até o fim para seguir',1)}},true);
