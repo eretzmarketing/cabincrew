@@ -35,6 +35,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ cami
   }
 
   if (pagina) {
+    // o aluno estuda pela tela padrão do curso (lista lateral); a página solta fica para o admin revisar
+    if (!admin && req.nextUrl.searchParams.get("embed") !== "1") {
+      const aula = req.nextUrl.searchParams.get("aula");
+      return vai(`/a320/modulo/${qual}${aula ? `?aula=${encodeURIComponent(aula)}` : ""}`);
+    }
     const a = await arquivoA320(`${pasta}/index.html`);
     if (!a) return vai("/a320");
     const n = qual === "simulado" ? null : Number(qual);
@@ -44,7 +49,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ cami
     ]);
     // trava: a próxima aula só abre depois que a narração da atual chega ao fim (admin passa livre)
     const feitas = ((feitos.data ?? []) as { item: string }[]).map((x) => Number(x.item.split("-")[2])).filter((x) => x >= 1 && x <= 5);
-    const html = barraA320(n === null ? ajustarSimulado(original, c.modulos, quizzes) : ajustarModulo(original, c.modulos[n - 1], quizzes.get(n) ?? {}), n, c.visiveis, { feitas, livre: admin });
+    const html = barraA320(n === null ? ajustarSimulado(original, c.modulos, quizzes) : ajustarModulo(original, c.modulos[n - 1], quizzes.get(n) ?? {}), n, c.visiveis, { feitas, livre: admin, embed: req.nextUrl.searchParams.get("embed") === "1" });
     return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN" } });
   }
 

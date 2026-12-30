@@ -34,7 +34,7 @@ export default async function CursoA320() {
   const { data } = user ? await supabase.from("a320_progresso").select("item, acertos, total").eq("user_id", user.id) : { data: null };
   const r = resumoA320((data ?? []) as ItemA320[], curso.visiveis);
   const aberto = estado === "liberado" && !!pacote;
-  const continuar = r.proximo ? `/a320/aula/${r.proximo}/abrir` : "/a320/aula/simulado/abrir";
+  const continuar = r.proximo ? `/a320/modulo/${r.proximo}` : "/a320/modulo/simulado";
 
   return (
     <main className="bg-soft pb-20">
@@ -124,7 +124,7 @@ export default async function CursoA320() {
             const linha = "flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-5 sm:flex-nowrap sm:gap-x-5 md:px-7";
             return (
               <li key={m.n} className="border-b border-line last:border-b-0">
-                {aberto ? <><Link href={`/a320/aula/${m.n}/abrir`} prefetch={false} className={`${linha} hover:bg-soft`}>{texto}</Link>
+                {aberto ? <><Link href={`/a320/modulo/${m.n}`} prefetch={false} className={`${linha} hover:bg-soft`}>{texto}</Link>
                   {m.abertas.some((x) => x.extra) && (
                     <ul className="flex flex-wrap gap-2 px-5 pb-5 pl-[72px] md:pl-[84px]">
                       {m.abertas.map((x, k) => x.extra && <li key={x.n}><Link href={`/a320/extra/${m.n}.${x.n}`} prefetch={false} className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-[15px] font-semibold hover:border-navy">{m.ouvidas[k] ? "✓ " : ""}{x.titulo}</Link></li>)}
@@ -145,7 +145,7 @@ export default async function CursoA320() {
             <h2 className="font-display text-[22px] font-extrabold">Simulado final</h2>
             <p className="text-[15px] text-[#d7dbe6]">{r.simulado ? `Seu melhor resultado: ${r.simulado.acertos} de ${r.simulado.total}.` : "Perguntas de todos os módulos, com correção na hora e o que revisar no fim."}</p>
           </div>
-          {aberto && <Link href="/a320/aula/simulado/abrir" prefetch={false} className="inline-flex min-h-11 items-center rounded-full border-2 border-white/50 px-6 font-semibold hover:bg-white hover:text-navy">{r.simulado ? "Refazer" : "Abrir simulado"}</Link>}
+          {aberto && <Link href="/a320/modulo/simulado" prefetch={false} className="inline-flex min-h-11 items-center rounded-full border-2 border-white/50 px-6 font-semibold hover:bg-white hover:text-navy">{r.simulado ? "Refazer" : "Abrir simulado"}</Link>}
         </div>
         {estado === "liberado" && <div className="pt-5"><CertificadoCurso curso="a320" /></div>}
         <p className="max-w-[85ch] px-2 pt-6 text-[14px] leading-relaxed text-ink-2">Material educativo independente da Cabin Crew, sem vínculo com companhias aéreas ou com a Airbus. Não substitui o treinamento obrigatório da empresa. Na operação, vale sempre o manual e o checklist vigentes da sua companhia.</p>

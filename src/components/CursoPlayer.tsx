@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-export type TipoItem = "texto" | "video" | "pdf" | "simulado" | "audio" | "ao_vivo" | "treino";
+export type TipoItem = "texto" | "video" | "pdf" | "simulado" | "audio" | "ao_vivo" | "treino" | "quiz";
 export type ItemCurso = {
   href: string; titulo: string; tipo: TipoItem; minutos?: number | null;
   feita?: boolean; bloqueada?: boolean; atual?: boolean;
@@ -13,14 +13,14 @@ export type ItemCurso = {
 };
 export type SecaoCurso = { id: string; rotulo: string; titulo: string; href?: string; atual?: boolean; itens: ItemCurso[] };
 
-const ROTULO_TIPO: Record<TipoItem, string> = { texto: "Leitura", video: "Vídeo", pdf: "Material", simulado: "Simulado", audio: "Aula com áudio", ao_vivo: "Ao vivo", treino: "Treino" };
+const ROTULO_TIPO: Record<TipoItem, string> = { texto: "Leitura", video: "Vídeo", pdf: "Material", simulado: "Simulado", audio: "Aula com áudio", ao_vivo: "Ao vivo", treino: "Treino", quiz: "Quiz" };
 
 function IconeTipo({ tipo }: { tipo: TipoItem }) {
   const p = { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   switch (tipo) {
     case "video": return <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M10 8.5l5.5 3.5-5.5 3.5z" /></svg>;
     case "audio": return <svg {...p}><path d="M4 10v4h4l5 4V6L8 10z" /><path d="M16.5 9a4 4 0 010 6M19 6.5a7.5 7.5 0 010 11" /></svg>;
-    case "simulado": return <svg {...p}><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 12l2 2 4-4" /></svg>;
+    case "simulado": case "quiz": return <svg {...p}><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 12l2 2 4-4" /></svg>;
     case "ao_vivo": return <svg {...p}><circle cx="12" cy="12" r="2.5" /><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M5 5a10 10 0 000 14M19 5a10 10 0 010 14" /></svg>;
     case "pdf": return <svg {...p}><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>;
     case "treino": return <svg {...p}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" /></svg>;
@@ -46,7 +46,7 @@ function Estado({ i }: { i: ItemCurso }) {
 }
 
 export default function CursoPlayer({
-  curso, voltar, secoes, feitas, total, rodape, children,
+  curso, voltar, secoes, feitas, total, rodape, children, cheio = false,
 }: {
   curso: string;
   voltar: { href: string; rotulo: string };
@@ -55,6 +55,8 @@ export default function CursoPlayer({
   total: number;
   rodape?: React.ReactNode;
   children: React.ReactNode;
+  /** Conteúdo ocupando toda a área (ex.: aula interativa num iframe), sem largura máxima nem margens. */
+  cheio?: boolean;
 }) {
   const [aberto, setAberto] = useState(false);
   const path = usePathname();
@@ -157,11 +159,11 @@ export default function CursoPlayer({
           <span className="ml-auto text-[13px] font-semibold text-muted">{pct}%</span>
         </div>
 
-        <div className="mx-auto w-full max-w-[880px] flex-1 px-4 pt-6 pb-12 md:px-8 md:pt-10">{children}</div>
+        {cheio ? <div className="flex min-h-0 flex-1 flex-col">{children}</div> : <div className="mx-auto w-full max-w-[880px] flex-1 px-4 pt-6 pb-12 md:px-8 md:pt-10">{children}</div>}
 
         {rodape && (
-          <div className="sticky bottom-0 z-20 border-t border-line bg-white/95 backdrop-blur">
-            <div className="mx-auto flex w-full max-w-[880px] flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8">{rodape}</div>
+          <div className={`sticky z-20 border-t border-line bg-white/95 backdrop-blur ${cheio ? "bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-0" : "bottom-0"}`}>
+            <div className={`mx-auto flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8 ${cheio ? "" : "max-w-[880px]"}`}>{rodape}</div>
           </div>
         )}
       </div>
