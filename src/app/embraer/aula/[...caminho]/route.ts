@@ -35,6 +35,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ cami
   }
 
   if (pagina) {
+    // o aluno estuda pela tela padrão do curso (lista lateral); a página solta fica para o admin revisar
+    if (!admin && req.nextUrl.searchParams.get("embed") !== "1") {
+      const aula = req.nextUrl.searchParams.get("aula");
+      return vai(`/embraer/modulo/${qual}${aula ? `?aula=${encodeURIComponent(aula)}` : ""}`);
+    }
     const a = await arquivoEmbraer(`${pasta}/index.html`);
     if (!a) return vai("/embraer");
     const n = qual === "simulado" ? null : Number(qual);
