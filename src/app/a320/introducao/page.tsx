@@ -37,6 +37,15 @@ export default async function Introducao({ searchParams }: { searchParams: Promi
             </section>
           ))}
         </div>
+        <section role="note" aria-labelledby="regra-audio" className="flex gap-4 rounded-[20px] border-2 border-[#e0a100] bg-[#fff8e1] p-6 md:p-8">
+          <span aria-hidden className="text-[28px] leading-none">⚠️</span>
+          <div className="flex flex-col gap-2 text-[17px] leading-relaxed">
+            <h2 id="regra-audio" className="font-display text-[20px] font-extrabold text-navy-deep">Atenção: ouça cada aula até o final</h2>
+            <p>Uma aula só é marcada como <strong>concluída</strong> quando a narração é ouvida <strong>até o fim</strong>. Se você pular, adiantar ou pausar o áudio antes de terminar, a aula não conta.</p>
+            <p>Por isso, o botão para seguir para a próxima aula só fica disponível <strong>depois que o áudio da aula termina</strong>.</p>
+            <p>Sem todas as aulas concluídas, o curso não chega a 100% e o <strong>certificado não é liberado</strong>, mesmo que você faça os quizzes e o simulado final.</p>
+          </div>
+        </section>
         {falta ? (
           <form action={estouCienteA320} className="flex flex-col items-start gap-3">
             <input type="hidden" name="next" value={next} />

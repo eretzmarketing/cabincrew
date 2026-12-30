@@ -139,6 +139,7 @@ Nunca peça senha do banco, tokens ou chaves no chat. Se o Daniel colar um, avis
   Tela do aluno: `CertificadoCurso` / `LinkCertificado` (`src/lib/certificado-situacao.ts`).
 - QR code no certificado (sem SQL): campo tipo `qr` (`CAMPO_QR` em `src/lib/certificados.ts`, desenho em `src/components/QrCertificado.tsx` com o pacote `qrcode`).
   Abre `/autenticar?codigo=<código>` (`linkAutenticacao`). No editor: botão "+ QR code de verificação"; tamanho = lado em % da largura.
+- Trava das aulas (A320 e Embraer, sem SQL): a próxima aula, o botão "Próximo" do módulo e qualquer botão "Próxima" da página só liberam depois que a narração da aula atual chega ao fim; na 1ª vez não dá para adiantar o áudio. Feito na entrega (`barraA320`/`barraEmbraer` recebem `{ feitas, livre }`; admin passa livre). Aviso fixo (não editável) na introdução.
 - Familiarização Embraer (SQL 0102, `/embraer`): espelho do A320, com os mesmos recursos (progresso, editor, alunos, convites, introdução, preço, certificado).
   Arquivos iguais trocando `a320` por `embraer` (`src/lib/embraer*.ts`, `src/app/embraer/*`, `src/app/embraer-actions.ts`, `/admin/cursos/embraer`, tabelas e RPCs `embraer_*`, chaves `embraer_publicado`,
   `foto_embraer`, `embraer_capa`, `embraer_ajustes`, `embraer_preco`). Ações do painel em `src/app/embraer-painel-actions.ts`; os formulários são os do A320 (`AdminCursosForms.tsx`) recebendo `acao`.
