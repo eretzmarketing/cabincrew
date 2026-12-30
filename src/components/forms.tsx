@@ -63,27 +63,18 @@ export function ListaEsperaForm() {
   );
 }
 
-/* ---------- Escola: lista + "não está na lista" ---------- */
+/* ---------- Escola: só da lista (ou "Minha escola não está na lista") ---------- */
 function CampoEscola({ inicial = "", escolas }: { inicial?: string; escolas: string[] }) {
-  const naLista = !inicial || escolas.includes(inicial);
-  const [sel, setSel] = useState(naLista ? inicial : "__outra");
+  const valido = inicial === ESCOLA_OUTRA || escolas.includes(inicial);
   return (
-    <div className="flex flex-col gap-3">
-      <label className={label}>
-        Escola de aviação
-        <select name="escola" required value={sel} onChange={(e) => setSel(e.target.value)} className={input}>
-          <option value="" disabled>Selecione sua escola</option>
-          <option value="__outra">{ESCOLA_OUTRA}</option>
-          {escolas.map((e) => <option key={e} value={e}>{e}</option>)}
-        </select>
-      </label>
-      {sel === "__outra" && (
-        <label className={label}>
-          Nome da sua escola
-          <input name="escola_outra" required maxLength={120} defaultValue={naLista ? "" : inicial} placeholder="Digite o nome da escola" className={input} />
-        </label>
-      )}
-    </div>
+    <label className={label}>
+      Escola de aviação
+      <select name="escola" required defaultValue={valido ? inicial : ""} className={input}>
+        <option value="" disabled>Selecione sua escola</option>
+        <option value={ESCOLA_OUTRA}>{ESCOLA_OUTRA}</option>
+        {escolas.map((e) => <option key={e} value={e}>{e}</option>)}
+      </select>
+    </label>
   );
 }
 
@@ -175,7 +166,7 @@ export function PerfilForm({ p, escolas, alunoId, admin = false }: { p: { apelid
   // o aluno não troca WhatsApp nem escola depois de preenchidos: só o admin (ficha do aluno)
   const livre = !!alunoId || admin;
   const zapTravado = !livre && !!p.whatsapp;
-  const escolaTravada = !livre && !!p.escola?.trim();
+  const escolaTravada = !livre && !!p.escola?.trim() && p.escola !== ESCOLA_OUTRA;
   return (
     <form action={action} className="flex flex-col gap-4">
       {alunoId && (

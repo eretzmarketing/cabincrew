@@ -11,6 +11,15 @@ import { enviarEmailRecuperacao } from "@/lib/supabase/recuperacao";
 import { slugify } from "@/lib/forum";
 import { getConfig } from "@/lib/config";
 import { paisPorIso, telefoneInternacional } from "@/lib/paises";
+import { listaEscolas } from "@/lib/escolas-dados";
+import { ESCOLA_OUTRA } from "@/lib/escolas";
+
+/** Escola só da lista oficial (ou "Minha escola não está na lista"); qualquer outro texto é recusado. */
+async function escolaValida(valor: string): Promise<string | null> {
+  const v = valor.trim();
+  if (v === ESCOLA_OUTRA) return v;
+  return (await listaEscolas()).includes(v) ? v : null;
+}
 
 export type FormState = { ok?: boolean; erro?: string; msg?: string } | undefined;
 
@@ -68,14 +77,13 @@ export async function cadastrar(_: FormState, form: FormData): Promise<FormState
   const nome = String(form.get("nome") ?? "").trim().replace(/\s+/g, " ");
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const whatsapp = normalizarWhatsapp(form);
-  const escolaSel = String(form.get("escola") ?? "");
-  const escola = (escolaSel === "__outra" ? String(form.get("escola_outra") ?? "") : escolaSel).trim();
+  const escola = await escolaValida(String(form.get("escola") ?? ""));
   const senha = String(form.get("senha") ?? "");
 
   if (nome.length < 2 || nome.length > 80) return { erro: "Informe seu nome." };
   if (!EMAIL_RE.test(email)) return { erro: "Digite um e-mail válido." };
   if (!whatsapp) return { erro: "Digite um WhatsApp válido, com o DDD (ou o código de área do país)." };
-  if (escola.length < 2) return { erro: "Informe sua escola de aviação." };
+  if (!escola) return { erro: "Escolha sua escola de aviação na lista." };
   if (senha.length < 8) return { erro: "A senha precisa ter pelo menos 8 caracteres." };
   if (form.get("aceite") !== "on") return { erro: "Para criar a conta, aceite os Termos de Uso, a Política de Privacidade e as Regras do fórum." };
 
@@ -156,7 +164,7 @@ export async function salvarPerfil(_: FormState, form: FormData): Promise<FormSt
   const alvo = alunoId && profile?.is_admin && /^[0-9a-f-]{36}$/i.test(alunoId) ? alunoId : user.id;
   // o aluno não troca WhatsApp nem escola depois de preenchidos (só o admin; SQL 0095 garante no banco)
   const podeZap = alvo !== user.id || !!profile?.is_admin || !profile?.whatsapp;
-  const podeEscola = alvo !== user.id || !!profile?.is_admin || !profile?.escola?.trim();
+  const podeEscola = alvo !== user.id || !!profile?.is_admin || !profile?.escola?.trim() || profile.escola === ESCOLA_OUTRA;
   const dados: Record<string, string> = { nome };
   if (podeZap) {
     const whatsapp = normalizarWhatsapp(form);
@@ -164,10 +172,9 @@ export async function salvarPerfil(_: FormState, form: FormData): Promise<FormSt
     dados.whatsapp = whatsapp;
   }
   if (podeEscola) {
-    const escolaSel = String(form.get("escola") ?? "");
-    const escola = (escolaSel === "__outra" ? String(form.get("escola_outra") ?? "") : escolaSel).trim();
-    if (escola.length < 2) return { erro: "Informe sua escola de aviação." };
-    dados.escola = escola.slice(0, 120);
+    const escola = await escolaValida(String(form.get("escola") ?? ""));
+    if (!escola) return { erro: "Escolha sua escola de aviação na lista." };
+    dados.escola = escola;
   }
   if (alvo !== user.id) {
     const apelido = String(form.get("apelido") ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
