@@ -117,13 +117,20 @@ export function RegrasLembretesForm({ regras }: { regras: RegrasLembretes }) {
   );
 }
 
-export function BotoesLembretes({ ligado }: { ligado: boolean }) {
+export function BotoesLembretes({ ligado, telefone }: { ligado: boolean; telefone: string }) {
   const [s, setS] = useState<Estado>({});
+  const [numero, setNumero] = useState(telefone);
   const [pend, iniciar] = useTransition();
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
+      <label className="flex max-w-sm flex-col gap-1.5 text-[14px] font-semibold text-navy-deep">
+        WhatsApp para receber o teste
+        <input type="tel" inputMode="tel" value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="(11) 98765-4321"
+          className="h-11 rounded-xl border-2 border-line bg-white px-3 text-[15px] font-normal focus:border-navy focus:outline-none" />
+        <span className="text-[13px] font-normal text-ink-2">Já vem com o WhatsApp da sua conta. Pode trocar por outro número.</span>
+      </label>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={pend} onClick={() => iniciar(async () => setS(await testarLembrete()))} className={`${btnSecundario} disabled:opacity-60`}>Mandar um teste para mim</button>
+        <button type="button" disabled={pend} onClick={() => iniciar(async () => setS(await testarLembrete(numero)))} className={`${btnSecundario} disabled:opacity-60`}>Mandar um teste para mim</button>
         <button type="button" disabled={pend || !ligado} onClick={() => { if (confirm("Enviar agora para quem está na lista? Pode levar alguns minutos.")) iniciar(async () => setS(await enviarLembretesAgora())); }}
           className={`${btnSecundario} disabled:opacity-50`}>{pend ? "Enviando…" : "Enviar uma rodada agora"}</button>
       </div>

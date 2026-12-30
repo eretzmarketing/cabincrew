@@ -14,12 +14,13 @@ type Envio = { id: number; user_id: string | null; evento: string; status: strin
 const data = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 export default async function LembretesAdmin() {
-  const { supabase } = await exigirLogin("/admin/lembretes", true);
-  const [cfg, prev, envs] = await Promise.all([
+  const { supabase, user } = await exigirLogin("/admin/lembretes", true);
+  const [cfg, prev, envs, eu] = await Promise.all([
     supabase.from("configuracoes").select("valor").eq("chave", "lembretes").maybeSingle(),
     supabase.rpc("admin_lembretes_previa"),
     supabase.from("whatsapp_envios").select("id, user_id, evento, status, erro, created_at, profiles(nome, apelido)")
       .in("evento", ["lembrete_curso", "lembrete_anac"]).order("created_at", { ascending: false }).limit(60),
+    supabase.from("profiles").select("whatsapp").eq("id", user.id).maybeSingle(),
   ]);
   const regras = lerRegras(cfg.data?.valor);
   const previa = (prev.data ?? []) as Previa[];
@@ -46,7 +47,7 @@ export default async function LembretesAdmin() {
       <Card className="flex flex-col gap-3">
         <h2 className="font-display text-lg font-extrabold">Textos e testes</h2>
         <p className="text-[15px] text-ink-2">Os textos ficam em <Link href="/admin/whatsapp" className="font-semibold text-navy underline">WhatsApp e SMS › Avisos</Link> (“Lembrete: voltar a estudar um curso” e “Lembrete: voltar aos Simulados ANAC”). Lá também dá para escolher WhatsApp, SMS ou os dois.</p>
-        <BotoesLembretes ligado={regras.ligado} />
+        <BotoesLembretes ligado={regras.ligado} telefone={(eu.data?.whatsapp as string | null) ?? ""} />
       </Card>
 
       <Card className="flex flex-col gap-3">

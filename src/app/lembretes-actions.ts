@@ -44,7 +44,7 @@ export async function enviarLembretesAgora(): Promise<Estado> {
 }
 
 /** Admin: recebe um lembrete de exemplo no próprio WhatsApp e celular (não entra no histórico). */
-export async function testarLembrete(): Promise<Estado> {
+export async function testarLembrete(numero?: string): Promise<Estado> {
   const { supabase, user, profile } = await admin();
   const f = frasesLembrete({ nome: (profile?.nome || "").split(" ")[0], publico: "curso", curso: "head-hunter", curso_nome: "Head Hunter", comecou: true, dias: 5 });
   const { data: m } = await supabase.from("whatsapp_modelos").select("texto").eq("evento", "lembrete_curso").maybeSingle();
@@ -54,7 +54,13 @@ export async function testarLembrete(): Promise<Estado> {
     .replaceAll("{nome}", (profile?.nome || "").split(" ")[0] || "tudo bem").replaceAll("{situacao}", f.situacao).replaceAll("{dica}", f.dica)
     .replaceAll("{curso}", "Head Hunter").replaceAll("{dias}", "5").replaceAll("{link}", link).replaceAll("{sair}", link.replace("/head-hunter", "/conta/notificacoes"));
   const partes: string[] = [];
-  if (p?.whatsapp && whatsappConfigurado()) { const r = await enviarWhatsapp(p.whatsapp, `[TESTE] ${texto}`); partes.push(r.ok ? "WhatsApp enviado" : `WhatsApp: ${r.erro}`); }
+  // número digitado na tela (ou o WhatsApp da conta do admin)
+  const dig = (numero ?? "").replace(/\D/g, "");
+  const destino = dig ? `+${dig.length <= 11 ? `55${dig}` : dig}` : p?.whatsapp ?? "";
+  if (dig && (dig.length < 10 || dig.length > 13)) return { erro: "Número inválido. Digite com DDD, por exemplo (11) 98765-4321." };
+  if (!destino) partes.push("sem WhatsApp: digite um número no campo");
+  else if (!whatsappConfigurado()) partes.push("WhatsApp não está conectado no admin");
+  else { const r = await enviarWhatsapp(destino, `[TESTE] ${texto}`); partes.push(r.ok ? `WhatsApp enviado para ${destino}` : `WhatsApp para ${destino}: ${r.erro}`); }
   const push = await enviarPush(supabase, [user!.id], { titulo: f.titulo, texto: f.texto, url: "/head-hunter" });
   partes.push(push.enviados ? "notificação enviada ao seu celular" : "sem celular com notificações ativas nesta conta");
   return { ok: true, msg: `Teste: ${partes.join(" · ")}.` };
